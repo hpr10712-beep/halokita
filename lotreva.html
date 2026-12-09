@@ -310,7 +310,11 @@ h3{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.4px;text-tra
 .bdg{position:absolute;top:6px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--felt)}
 body.logged-in .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 
-.foot{text-align:center;font-size:12px;color:var(--mute);padding:8px 0 30px;line-height:1.6}
+.foot{max-width:620px;margin:0 auto;padding:20px 16px 30px;font-size:12.5px;line-height:1.65;color:var(--mute);text-align:left}
+.foot p{margin:0 0 10px}
+.foot p:last-child{margin-bottom:0}
+.foot .footTitle{font-size:14px;font-weight:800;color:var(--ink);letter-spacing:.2px;margin-bottom:12px;text-align:center}
+.foot .footWarn{color:var(--ink);font-weight:700}
 /* ===== Toast, dialog profil, efek ===== */
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9;display:flex;align-items:center;gap:10px;background:var(--felt);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;box-shadow:0 16px 30px -12px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .25s;max-width:92vw;text-align:center}
 body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
@@ -390,16 +394,25 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #pageAccount .bitem .st{padding:3px 9px}
 #pageAccount .bitem .st .ball.mini{width:21px;height:21px;font-size:10px}
 
-/* ===== QR deposit & tujuan penarikan ===== */
+/* ===== QR deposit & rekening penarikan ===== */
 .qrbox{display:grid;justify-items:center;gap:10px;padding:14px;margin:4px 0 14px;border-radius:16px;background:var(--soft2);border:1px dashed var(--line)}
 .qrbox img{width:100%;max-width:240px;height:auto;display:block;border-radius:12px;background:#fff;padding:8px;box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
 .qrbox p{margin:0;text-align:center;font-size:12.5px;color:var(--mute);line-height:1.5}
-#wDestBox{margin-bottom:10px}
-#wDestBox label{display:block;font-size:13px;color:var(--mute);font-weight:700;margin-bottom:6px}
-#wDest{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-weight:700}
-#wDest::placeholder{color:var(--mute);font-weight:600}
-#wDestHelp{margin-top:8px;font-size:12.5px;line-height:1.5}
-#wDestHelp b{color:var(--ink)}
+.qrload{display:grid;justify-items:center;gap:10px;padding:30px 14px}
+.qrload p{margin:0;text-align:center;font-size:13px;color:var(--mute)}
+.spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--jade);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#wQRPanel{margin:4px 0 14px}
+#wQRInfo{margin-top:10px}
+#wQRTimer.warn{color:var(--bad);font-weight:800}
+.bankcard{margin:4px 0 14px;padding:14px;border-radius:16px;background:var(--soft2);border:1px solid var(--line)}
+.bankcard .row{margin-bottom:8px}
+.bankcard .lbl{color:var(--mute)}
+.bankcard .tg{background:rgba(242,195,91,.22);color:var(--gold-d)}
+.bankForm label{display:block;margin:12px 0 4px;font-weight:700;font-size:13px;color:var(--mute)}
+.bankForm label:first-of-type{margin-top:4px}
+.bankForm .field{margin:0}
+#bankErr{min-height:0}
 </style>
 </head>
 <body>
@@ -607,10 +620,18 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
           <button data-m="wd" role="tab" aria-selected="false">Withdraw</button>
         </div>
 
-        <!-- QR pembayaran: hanya tampil di mode Deposit -->
-        <div class="qrbox" id="wDepBox">
-          <img src="https://i.ibb.co/4gXzQ0xc/IMG-20261012-160202.jpg" alt="QR pembayaran deposit" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.textContent='QR pembayaran belum tersedia. Hubungi admin untuk detail pembayaran.';">
-          <p>Scan QR di atas untuk melakukan pembayaran deposit, lalu ajukan permintaan di bawah. Koin ditambahkan setelah admin menyetujui.</p>
+        <!-- Rekening penarikan: hanya tampil di mode Withdraw -->
+        <div id="wBankSection" hidden>
+          <div id="wBankSaved" hidden class="bankcard">
+            <div class="row">
+              <span class="lbl">Rekening tujuan</span>
+              <span class="tg">🔒 Terkunci</span>
+            </div>
+            <b id="wBankType" style="font-size:17px;display:block"></b>
+            <p id="wBankNum" style="font-size:16px;font-variant-numeric:tabular-nums;margin-top:4px;font-weight:700"></p>
+            <p id="wBankOwner" style="font-size:13px;color:var(--mute);margin-top:2px"></p>
+          </div>
+          <button class="btn wide" id="wAddBank">+ Tambahkan Rekening</button>
         </div>
 
         <h2 id="wTitle">Jumlah deposit</h2>
@@ -618,15 +639,29 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
           <input class="stakeIn" id="wIn" type="number" min="1" inputmode="numeric" placeholder="Lainnya" aria-label="Jumlah koin lain">
         </div>
 
-        <!-- Tujuan penarikan: hanya tampil di mode Withdraw -->
-        <div id="wDestBox" hidden>
-          <label for="wDest">Tujuan penarikan</label>
-          <input id="wDest" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="Contoh: BCA 1234567890 a.n. Budi" aria-describedby="wDestHelp">
-          <p class="note" id="wDestHelp">Format: <b>Bank/E-Wallet NomorRekening a.n. NamaPemilik</b>.<br>Contoh: <b>BCA 1234567890 a.n. Budi Santoso</b> atau <b>DANA 08123456789 a.n. Budi</b>.</p>
+        <!-- Panel QR deposit: tersembunyi sampai tombol Buat QR diklik -->
+        <div id="wQRPanel" hidden>
+          <div class="qrbox">
+            <div id="wQRLoading" class="qrload">
+              <span class="spin"></span>
+              <p>Memuat QR pembayaran…</p>
+            </div>
+            <img id="wQRImg" hidden alt="QR pembayaran" referrerpolicy="no-referrer">
+            <p id="wQRText"></p>
+          </div>
+          <div id="wQRInfo" hidden>
+            <div class="kv"><span>Nominal transfer</span><b id="wQRAmount">0</b></div>
+            <div class="kv"><span>Sisa waktu</span><b id="wQRTimer">03:00</b></div>
+            <label class="mute" for="wQRtx" style="display:block;margin-top:12px;font-weight:700;font-size:13px">ID Transaksi (opsional)</label>
+            <div class="field"><input id="wQRtx" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: 20261209ABC123"></div>
+            <p class="note">Isi ID transaksi agar admin cepat memverifikasi. Transfer tepat sesuai nominal sebelum waktu habis.</p>
+            <button class="btn wide" id="wQRConfirm">Saya sudah transfer</button>
+          </div>
+          <button class="ghost wide" id="wQRCancel">Batalkan</button>
         </div>
 
         <p class="note" id="wNote"></p>
-        <button class="btn wide" id="wGo">Deposit</button>
+        <button class="btn wide" id="wGo">Buat QR</button>
       </section>
       <section class="panel">
         <div class="row"><div>
@@ -690,7 +725,13 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
     <button data-page="pageWallet" aria-label="Dompet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1"/><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M21 12.5h-4.5a1.75 1.75 0 0 0 0 3.5H21"/></svg></span><span>Dompet</span></button>
     <button data-page="pageAccount" aria-label="Akun"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 4.2-6 7-6s6 2 7 6"/></svg></span><span>Akun</span><i class="bdg" id="bdg" hidden></i></button>
   </nav>
-  <p class="foot">Permainan simulasi dengan koin virtual, bukan perjudian uang asli.<br>Main dengan bijak. Tidak ada strategi yang menjamin menang.</p>
+
+  <footer class="foot">
+    <p class="footTitle">Peringatan Risiko Pembelian Lotre</p>
+    <p>Pembelian lotre memiliki risiko yang perlu diperhatikan sebelum Anda memutuskan untuk berpartisipasi. Setiap pembelian dilakukan atas keputusan dan tanggung jawab masing-masing pengguna. Hasil yang diperoleh tidak dapat dipastikan, sehingga terdapat kemungkinan mengalami kerugian atau kehilangan seluruh koin virtual yang telah digunakan.</p>
+    <p>Pastikan Anda memahami mekanisme permainan, mempertimbangkan risiko yang ada, serta menggunakan koin secara bijak. Jangan melakukan pembelian secara berlebihan atau menggunakan sumber daya yang tidak seharusnya dipertaruhkan.</p>
+    <p class="footWarn">Harap bermain dengan bijak dan pahami seluruh risiko sebelum melakukan pembelian.</p>
+  </footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
@@ -700,6 +741,29 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   <label class="mute" for="pIn">Ganti username</label>
   <div class="field"><span class="pre">@</span><input id="pIn" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn" id="pSave">Simpan</button></div>
   <p class="note" id="pNote"></p>
+</dialog>
+
+<dialog class="prof" id="bankDialog" aria-labelledby="bankTitle">
+  <div class="row"><h2 id="bankTitle">Tambah Rekening</h2><button class="ghost" id="bankClose">Tutup</button></div>
+  <div id="bankStep1" class="bankForm">
+    <label for="bankType">Jenis Bank / E-Wallet</label>
+    <div class="field"><input id="bankType" maxlength="30" placeholder="BCA, DANA, OVO, dll"></div>
+    <label for="bankNum">Nomor Rekening</label>
+    <div class="field"><input id="bankNum" maxlength="30" inputmode="numeric" placeholder="Contoh: 1234567890"></div>
+    <label for="bankName">Nama Pemilik Rekening</label>
+    <div class="field"><input id="bankName" maxlength="60" autocomplete="off" placeholder="Sesuai buku tabungan"></div>
+    <p class="note bad" id="bankErr"></p>
+    <button class="btn wide" id="bankNext">Lanjutkan</button>
+  </div>
+  <div id="bankStep2" hidden>
+    <p class="note" style="margin-top:0">Periksa kembali data rekening. <b>Setelah disimpan, rekening tidak bisa diubah.</b></p>
+    <div class="kv"><span>Jenis</span><b id="bankReviewType">-</b></div>
+    <div class="kv"><span>Nomor</span><b id="bankReviewNum">-</b></div>
+    <div class="kv"><span>Nama</span><b id="bankReviewName">-</b></div>
+    <p class="note" style="font-weight:700;color:var(--ink);margin-top:14px">Apakah rekening sudah benar?</p>
+    <button class="btn wide" id="bankSave">Ya, Simpan</button>
+    <button class="ghost wide" id="bankBack" style="margin-top:8px">Kembali</button>
+  </div>
 </dialog>
 
 <script type="module">
@@ -741,6 +805,8 @@ const ROUND = 300000, CLOSE = 5000, START = 1000, DAILY = 200, STAKES = [10, 50,
 const RING = 2 * Math.PI * 36; /* keliling lingkaran hitung mundur */
 const MULT = { n: 70, c: 4, s: 1.9 }; /* pengali bayaran per jenis taruhan */
 const OK_NAME = /^[a-z0-9_]{3,16}$/;
+const QR_URL = "https://i.ibb.co/4gXzQ0xc/IMG-20261012-160202.jpg";
+const QR_LIFETIME = 180000; /* 3 menit */
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
@@ -1177,9 +1243,14 @@ for (const b of $("bnav").children) b.onclick = () => {
 addEventListener("hashchange", () => { if (me) showPage(fromHash()); });
 document.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => { location.hash = SLUG[b.dataset.go]; }; });
 
-/* Dompet: deposit dan withdraw berupa permintaan yang disetujui admin. Withdraw menahan koin lebih dulu lewat transaksi agar saldo tidak pernah minus */
+/* Dompet: deposit via QR + withdraw ke rekening tersimpan. Withdraw menahan koin lebih dulu lewat transaksi agar saldo tidak pernah minus */
 const WAMT = { dep: [2000, 5000, 10000, 50000], wd: [100, 500, 1000, 5000] }, WMAX = 1000000, DMIN = 2000;
 let wMode = "dep", wAmt = WAMT.dep[0], wBusy = false, wds = {}, dps = {};
+let bankAcc = null;          /* { type, num, name, at } dari users/{uid}/bankAccount */
+let qrAmount = 0;            /* nominal yang di-lock saat tombol Buat QR diklik */
+let qrDeadline = 0;          /* waktu (ms) batas transfer */
+let qrTimer = null;          /* interval countdown */
+
 function buildChips() {
   $("wChips").querySelectorAll(".chip").forEach(c => c.remove());
   WAMT[wMode].forEach(v => {
@@ -1191,63 +1262,217 @@ function buildChips() {
 }
 buildChips();
 $("wIn").oninput = e => { wAmt = Math.max(0, Math.floor(+e.target.value) || 0); renderWallet(); };
-$("wDest").oninput = () => renderWallet();
 $("wTabs").onclick = e => {
   const b = e.target.closest("button");
-  if (b && b.dataset.m !== wMode) { wMode = b.dataset.m; wAmt = WAMT[wMode][0]; $("wIn").value = ""; buildChips(); renderWallet(); }
+  if (b && b.dataset.m !== wMode) {
+    if (qrAmount) resetQRUI(); /* buang QR aktif bila pindah tab */
+    wMode = b.dataset.m;
+    wAmt = WAMT[wMode][0];
+    $("wIn").value = "";
+    buildChips();
+    renderWallet();
+  }
 };
+
 function renderWallet() {
-  const dep = wMode === "dep", after = coins + (dep ? wAmt : -wAmt);
-  $("wDepBox").hidden = !dep;
-  $("wDestBox").hidden = dep;
+  const dep = wMode === "dep";
+  const after = coins + (dep ? wAmt : -wAmt);
+  /* Tabs */
   for (const b of $("wTabs").children) {
     const on = b.dataset.m === wMode;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on);
   }
+  /* Chips */
   for (const c of $("wChips").children) if (c.dataset.v) c.classList.toggle("on", +c.dataset.v === wAmt);
-  const dest = ($("wDest").value || "").trim();
+  /* Bank section (hanya untuk withdraw) */
+  $("wBankSection").hidden = dep;
+  const hasBank = !!bankAcc;
+  $("wBankSaved").hidden = !hasBank;
+  $("wAddBank").hidden = hasBank;
+  if (hasBank) {
+    $("wBankType").textContent = bankAcc.type || "-";
+    $("wBankNum").textContent = bankAcc.num || "-";
+    $("wBankOwner").textContent = "a.n. " + (bankAcc.name || "-");
+  }
+  /* Validasi */
   const pend = Object.values(dep ? dps : wds).filter(w => w.status === "pending").length;
-  const err =
-    !wAmt ? "Pilih atau isi jumlah koin." :
-    dep && wAmt < DMIN ? `Minimal deposit ${fmt(DMIN)} koin.` :
-    wAmt > WMAX ? `Maksimal ${fmt(WMAX)} koin per transaksi.` :
-    !dep && after < 0 ? "Koin tidak cukup untuk withdraw ini." :
-    !dep && dest.length < 5 ? "Isi tujuan penarikan: bank/e-wallet, nomor, a.n. nama." :
-    pend >= 3 ? "Maksimal 3 permintaan menunggu. Tunggu admin memprosesnya." :
-    "";
+  let err = "";
+  if (!wAmt) err = "Pilih atau isi jumlah koin.";
+  else if (dep && wAmt < DMIN) err = `Minimal deposit ${fmt(DMIN)} koin.`;
+  else if (wAmt > WMAX) err = `Maksimal ${fmt(WMAX)} koin per transaksi.`;
+  else if (!dep && after < 0) err = "Koin tidak cukup untuk withdraw ini.";
+  else if (!dep && !hasBank) err = "Tambahkan rekening tujuan terlebih dahulu.";
+  else if (pend >= 3) err = "Maksimal 3 permintaan menunggu. Tunggu admin memprosesnya.";
   $("wBal").textContent = fmt(coins);
   $("wTitle").textContent = dep ? "Jumlah deposit" : "Jumlah withdraw";
-  $("wGo").textContent = dep ? "Ajukan deposit" : "Ajukan withdraw";
+  $("wGo").textContent = dep ? "Buat QR" : "Ajukan withdraw";
   $("wGo").disabled = !!err;
-  $("wNote").textContent = err || (dep ? `Koin bertambah ${fmt(wAmt)} setelah admin menyetujui.` : `Saldo setelah ditahan: ${fmt(after)} koin. Dikembalikan jika ditolak admin.`);
+  $("wNote").textContent = err || (dep
+    ? `Nominal ${fmt(wAmt)} koin akan ditampilkan pada QR. QR berlaku 3 menit.`
+    : `Saldo setelah ditahan: ${fmt(after)} koin. Dikembalikan jika ditolak admin.`);
   $("wNote").classList.toggle("bad", !!err && wAmt > 0);
 }
-$("wGo").onclick = async () => {
-  if (!me || wBusy || $("wGo").disabled) return;
-  const dep = wMode === "dep", amt = wAmt, cref = ref(db, `users/${me}/coins`), req = { uid: me, name: meName, amount: amt, status: "pending", at: now() };
-  if (!dep) req.dest = ($("wDest").value || "").trim();
-  wBusy = true;
+
+/* ===== Rekening: dialog tambah + kunci setelah disimpan ===== */
+function openBankDialog() {
+  if (bankAcc) return toast("Rekening sudah tersimpan dan terkunci.", true);
+  $("bankType").value = "";
+  $("bankNum").value = "";
+  $("bankName").value = "";
+  $("bankErr").textContent = "";
+  $("bankStep1").hidden = false;
+  $("bankStep2").hidden = true;
+  $("bankDialog").showModal();
+}
+$("wAddBank").onclick = openBankDialog;
+$("bankClose").onclick = () => $("bankDialog").close();
+
+$("bankNext").onclick = () => {
+  const type = $("bankType").value.trim();
+  const num = $("bankNum").value.trim();
+  const name = $("bankName").value.trim();
+  const digits = num.replace(/\D/g, "");
+  let err = "";
+  if (type.length < 2) err = "Isi jenis bank / e-wallet (min. 2 karakter).";
+  else if (digits.length < 4 || digits.length > 30) err = "Nomor rekening 4–30 digit (boleh pakai spasi/strip).";
+  else if (name.length < 2) err = "Isi nama pemilik rekening (min. 2 karakter).";
+  $("bankErr").textContent = err;
+  if (err) return;
+  $("bankReviewType").textContent = type;
+  $("bankReviewNum").textContent = num;
+  $("bankReviewName").textContent = name;
+  $("bankStep1").hidden = true;
+  $("bankStep2").hidden = false;
+};
+$("bankBack").onclick = () => { $("bankStep1").hidden = false; $("bankStep2").hidden = true; };
+$("bankSave").onclick = async () => {
+  if (!me || bankAcc) return;
+  const data = {
+    type: $("bankReviewType").textContent,
+    num: $("bankReviewNum").textContent,
+    name: $("bankReviewName").textContent,
+    at: now()
+  };
   try {
-    if (dep) {
-      await set(push(ref(db, "deposits")), req);
-      toast(`Permintaan deposit ${fmt(amt)} koin terkirim, menunggu admin`);
-    } else {
-      const res = await runTransaction(cref, c => c !== null && c >= amt ? c - amt : undefined);
-      if (!res.committed) toast("Koin tidak cukup untuk withdraw ini", true);
-      else {
-        try {
-          await set(push(ref(db, "withdraws")), req);
-          toast(`Permintaan withdraw ${fmt(amt)} koin terkirim, menunggu admin`);
-        } catch (e) { await runTransaction(cref, c => (c || 0) + amt); throw e; }
-      }
-    }
+    const res = await runTransaction(ref(db, `users/${me}/bankAccount`), v => v === null ? data : undefined);
+    if (!res.committed) { toast("Rekening sudah tersimpan sebelumnya.", true); $("bankDialog").close(); return; }
+    toast("Rekening disimpan dan terkunci.");
+    $("bankDialog").close();
   } catch (e) { fail(); }
-  wBusy = false;
 };
 
-/* Format permintaan di withdraws/{id} dan deposits/{id}: { uid, name, amount, status: "pending" | "approved" | "rejected", at, doneAt?, note? }
-   Withdraw juga menyertakan dest (tujuan penarikan: bank/e-wallet + nomor + atas nama).
+/* ===== Deposit: tombol Buat QR → loading → QR + nominal + timer 3 menit ===== */
+function resetQRUI() {
+  stopQRTimer();
+  $("wQRPanel").hidden = true;
+  $("wQRLoading").hidden = false;
+  $("wQRImg").hidden = true;
+  $("wQRImg").removeAttribute("src");
+  $("wQRInfo").hidden = true;
+  $("wQRText").textContent = "";
+  $("wQRtx").value = "";
+  $("wTitle").hidden = false;
+  $("wChips").hidden = false;
+  $("wNote").hidden = false;
+  $("wGo").hidden = false;
+  qrAmount = 0;
+  qrDeadline = 0;
+}
+function stopQRTimer() {
+  if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
+}
+function startDepositQR() {
+  if (!me || !wAmt || $("wGo").disabled) return;
+  qrAmount = wAmt;
+  /* Sembunyikan pemilih nominal & tombol, tampilkan panel QR dengan loading */
+  $("wTitle").hidden = true;
+  $("wChips").hidden = true;
+  $("wNote").hidden = true;
+  $("wGo").hidden = true;
+  $("wQRPanel").hidden = false;
+  $("wQRLoading").hidden = false;
+  $("wQRImg").hidden = true;
+  $("wQRInfo").hidden = true;
+  $("wQRText").textContent = "";
+  $("wQRtx").value = "";
+  /* Muat QR dari ImgBB */
+  const img = $("wQRImg");
+  img.onload = () => {
+    if (!qrAmount) return; /* user keburu batalkan */
+    $("wQRLoading").hidden = true;
+    img.hidden = false;
+    $("wQRText").textContent = "Scan QR untuk transfer. Transfer tepat sesuai nominal di bawah.";
+    $("wQRInfo").hidden = false;
+    $("wQRAmount").textContent = fmt(qrAmount) + " koin";
+    $("wQRTimer").classList.remove("warn");
+    qrDeadline = Date.now() + QR_LIFETIME;
+    updateQRTimer();
+    qrTimer = setInterval(updateQRTimer, 1000);
+  };
+  img.onerror = () => {
+    if (!qrAmount) return;
+    $("wQRLoading").hidden = true;
+    img.hidden = true;
+    $("wQRText").textContent = "Gagal memuat QR. Coba lagi atau hubungi admin.";
+    $("wQRInfo").hidden = true;
+  };
+  img.src = QR_URL;
+}
+function updateQRTimer() {
+  const left = Math.max(0, qrDeadline - Date.now());
+  const s = Math.ceil(left / 1000);
+  $("wQRTimer").textContent = pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+  $("wQRTimer").classList.toggle("warn", s <= 30);
+  if (left <= 0) cancelDepositQR();
+}
+function cancelDepositQR() {
+  resetQRUI();
+  renderWallet();
+  toast("Waktu transfer habis. Deposit dibatalkan.", true);
+}
+$("wQRCancel").onclick = () => { resetQRUI(); renderWallet(); };
+
+$("wGo").onclick = async () => {
+  if (!me || wBusy) return;
+  if (wMode === "dep") return startDepositQR();
+  return submitWithdraw();
+};
+
+$("wQRConfirm").onclick = async () => {
+  if (!me || !qrAmount) return;
+  if (Date.now() >= qrDeadline) return cancelDepositQR();
+  const amt = qrAmount;
+  const txid = $("wQRtx").value.trim();
+  const req = { uid: me, name: meName, amount: amt, status: "pending", at: now() };
+  if (txid) req.txid = txid;
+  try {
+    await set(push(ref(db, "deposits")), req);
+    toast(`Permintaan deposit ${fmt(amt)} koin terkirim, menunggu admin.`);
+    resetQRUI();
+    renderWallet();
+  } catch (e) { fail(); }
+};
+
+async function submitWithdraw() {
+  if (!me || wBusy || !bankAcc) return;
+  if ($("wGo").disabled) return;
+  const amt = wAmt;
+  const dest = `${bankAcc.type} ${bankAcc.num} a.n. ${bankAcc.name}`;
+  const req = { uid: me, name: meName, amount: amt, status: "pending", at: now(), dest, bank: { type: bankAcc.type, num: bankAcc.num, name: bankAcc.name } };
+  wBusy = true;
+  try {
+    const res = await runTransaction(ref(db, `users/${me}/coins`), c => c !== null && c >= amt ? c - amt : undefined);
+    if (!res.committed) return toast("Koin tidak cukup untuk withdraw ini", true);
+    try {
+      await set(push(ref(db, "withdraws")), req);
+      toast(`Permintaan withdraw ${fmt(amt)} koin terkirim, menunggu admin`);
+    } catch (e) { await runTransaction(ref(db, `users/${me}/coins`), c => (c || 0) + amt); throw e; }
+  } catch (e) { fail(); }
+  wBusy = false;
+}
+
+/* Format permintaan di withdraws/{id} dan deposits/{id}: { uid, name, amount, status: "pending" | "approved" | "rejected", at, doneAt?, note?, txid?, dest?, bank? }
    Panel admin cukup mengubah status (dan boleh mengisi note). Deposit approved menambah koin, withdraw rejected mengembalikan koin;
    keduanya dikerjakan halaman pemain satu kali saja (penanda credited / refunded) */
 const stOf = (t, s) => s === "approved" ? ["win", t === "Deposit" ? "Koin masuk" : "Disetujui"] : s === "rejected" ? ["lose", t === "Deposit" ? "Ditolak" : "Ditolak, koin kembali"] : ["wait", "Menunggu admin"];
@@ -1258,7 +1483,8 @@ function renderWd() {
   $("wList").innerHTML = rows.slice(0, 10).map(w => {
     const [cls, txt] = stOf(w.t, w.status);
     const dest = w.t === "Withdraw" && w.dest ? `<small>Ke: ${esc(w.dest)}</small>` : "";
-    return `<li class="bitem"><div class="bmeta"><small>${w.t} · ${new Date(w.at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small><span class="bstake">${fmt(w.amount)} koin</span>${dest}${w.note ? `<small>${esc(w.note)}</small>` : ""}</div><div class="bres"><span class="st ${cls}">${txt}</span></div></li>`;
+    const txid = w.t === "Deposit" && w.txid ? `<small>TX: ${esc(w.txid)}</small>` : "";
+    return `<li class="bitem"><div class="bmeta"><small>${w.t} · ${new Date(w.at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small><span class="bstake">${fmt(w.amount)} koin</span>${dest}${txid}${w.note ? `<small>${esc(w.note)}</small>` : ""}</div><div class="bres"><span class="st ${cls}">${txt}</span></div></li>`;
   }).join("") || `<li class="emptybox">Belum ada permintaan. Ajukan deposit atau withdraw di atas.</li>`;
   renderWallet();
 }
@@ -1366,6 +1592,10 @@ async function login(u) {
     paint();
     renderLb();
   }, fail));
+  subs.push(onValue(ref(db, `users/${me}/bankAccount`), s => {
+    bankAcc = s.val() || null;
+    renderWallet();
+  }, fail));
   subs.push(onValue(query(ref(db, "bets5/" + me), orderByKey(), limitToLast(20)), s => {
     bets = s.val() || {};
     renderBets();
@@ -1391,8 +1621,10 @@ async function login(u) {
 $("logout").onclick = () => {
   subs.forEach(u => u());
   if (me) set(ref(db, "online/" + me), null).catch(() => {});
-  subs = []; me = null; bets = {}; wds = {}; dps = {}; meName = ""; nameAt = 0; coins = 0; stats = {}; created = 0; dailyAt = "";
+  resetQRUI();
+  subs = []; me = null; bets = {}; wds = {}; dps = {}; meName = ""; nameAt = 0; coins = 0; stats = {}; created = 0; dailyAt = ""; bankAcc = null;
   if ($("prof").open) $("prof").close();
+  if ($("bankDialog").open) $("bankDialog").close();
   signOut(auth).catch(() => {});
   $("game").hidden = true;
   $("userBox").hidden = true;
