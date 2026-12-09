@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d3b2d">
-<title>LotreVa · Tempat pembelian lotre 2D</title>
+<title>LotreVa · Simulasi 2D</title>
 <link rel="icon" type="image/png" sizes="128x128" href="https://i.ibb.co/1GQWYtsG/file-0000000015a482119e61e415896ff5da.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://i.ibb.co/1GQWYtsG/file-0000000015a482119e61e415896ff5da.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -438,7 +438,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       <h1>Tebak dua angka, menangkan 70× Coin</h1>
       <p class="lead">Pilih angka 00–99, pasang koin, lalu tunggu hasil undian berikutnya. Hasilnya acak dan sama untuk semua pemain.</p>
       <ul class="perks">
-        <li><i>1</i><span>Bonus harian 200 koin setiap hari</span></li>
+        <li><i>1</i><span>Bonus harian 50 koin setiap hari</span></li>
         <li><i>2</i><span>Riwayat, statistik, dan papan peringkat lengkap</span></li>
       </ul>
       <button class="btn wide" id="go"><span class="gico" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Masuk dengan Google</button>
@@ -799,7 +799,7 @@ auth.languageCode = "id";
 const gp = new GoogleAuthProvider();
 
 /* Putaran 5 menit disimpan di jalur results5 dan bets5 agar tidak tercampur data putaran 1 menit yang lama */
-const ROUND = 300000, CLOSE = 5000, DAILY = 200, STAKES = [10, 50, 100, 500], WEEK = 6048e5;
+const ROUND = 300000, CLOSE = 5000, DAILY = 50, STAKES = [10, 50, 100, 500], WEEK = 6048e5;
 const RING = 2 * Math.PI * 36; /* keliling lingkaran hitung mundur */
 const MULT = { n: 70, c: 4, s: 1.9 }; /* pengali bayaran per jenis taruhan */
 const OK_NAME = /^[a-z0-9_]{3,16}$/;
@@ -1241,7 +1241,7 @@ addEventListener("hashchange", () => { if (me) showPage(fromHash()); });
 document.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => { location.hash = SLUG[b.dataset.go]; }; });
 
 /* Dompet: deposit via QR + withdraw ke rekening tersimpan. Withdraw menahan koin lebih dulu lewat transaksi agar saldo tidak pernah minus */
-const WAMT = { dep: [2000, 5000, 10000, 50000], wd: [100, 500, 1000, 5000] }, WMAX = 1000000, DMIN = 2000;
+const WAMT = { dep: [2000, 5000, 10000, 50000], wd: [15000, 50000, 100000, 500000] }, WMAX = 1000000, DMIN = 2000, WDMIN = 15000;
 let wMode = "dep", wAmt = WAMT.dep[0], wBusy = false, wds = {}, dps = {};
 let bankAcc = null;          /* { type, num, name, at } dari users/{uid}/bankAccount */
 let qrAmount = 0;            /* nominal yang di-lock saat tombol Buat QR diklik */
@@ -1297,6 +1297,7 @@ function renderWallet() {
   let err = "";
   if (!wAmt) err = "Pilih atau isi jumlah koin.";
   else if (dep && wAmt < DMIN) err = `Minimal deposit ${fmt(DMIN)} koin.`;
+  else if (!dep && wAmt < WDMIN) err = `Minimal withdraw ${fmt(WDMIN)} koin.`;
   else if (wAmt > WMAX) err = `Maksimal ${fmt(WMAX)} koin per transaksi.`;
   else if (!dep && after < 0) err = "Koin tidak cukup untuk withdraw ini.";
   else if (!dep && !hasBank) err = "Tambahkan rekening tujuan terlebih dahulu.";
