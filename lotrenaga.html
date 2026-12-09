@@ -3,90 +3,180 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lotre 2D: simulasi Coin</title>
+<meta name="theme-color" content="#0d3b2d">
+<title>Lotre Hijau · Simulasi 2D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f2c35b'/%3E%3Ctext x='32' y='41' font-size='22' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230d3b2d'%3E2D%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e9f3ec;--paper:#fbfdfb;--ink:#10291e;--mute:#587466;--line:#cfe2d5;--soft:#deeee3;--jade:#1e8a5a;--jade-d:#146843;--felt:#0f3d2e;--gold:#e8b64c;--bad:#b4471f;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081a12;--paper:#0f2419;--ink:#e4f3ea;--mute:#93b4a2;--line:#1f3d2d;--soft:#163122;--jade:#2fae72;--jade-d:#238d5b;--felt:#0b2e22;--bad:#d0673f;color-scheme:dark}}
+:root{
+  --bg:#e7f1e9;--paper:#fdfefd;--ink:#0e2a1f;--mute:#5a7a6b;--line:#d2e4d8;--soft:#e3f0e7;--soft2:#eff8f2;
+  --jade:#1e8a5a;--jade-d:#146843;--jade-l:#6fe3a3;--jade-rgb:30 138 90;
+  --felt:#0d3b2d;--felt-2:#1a5a44;--gold:#f2c35b;--gold-d:#c9962c;--bad:#c2502a;--violet:#6e52c9;
+  --shadow:0 1px 0 rgba(255,255,255,.7) inset,0 14px 30px -18px rgba(8,40,28,.35);--r:18px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#071a12;--paper:#0e2219;--ink:#e6f4ec;--mute:#94b7a4;--line:#1d3b2c;--soft:#143024;--soft2:#112a1f;
+    --jade:#2fae72;--jade-d:#238d5b;--jade-l:#7fe9b1;--jade-rgb:47 174 114;
+    --felt:#0a2c21;--felt-2:#14503d;--gold:#f2c35b;--gold-d:#c9962c;--bad:#e0724b;--violet:#9a84f0;
+    --shadow:0 18px 40px -22px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;min-height:100vh;overflow-x:hidden;position:relative;padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 480px at 8% -8%,rgba(30,138,90,.22),transparent 60%),radial-gradient(700px 460px at 105% 12%,rgba(242,195,91,.16),transparent 60%)}
 button,input{font:inherit;color:inherit;border:0;background:none}
-button{cursor:pointer}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .2s ease,box-shadow .2s ease,color .2s ease,filter .2s ease}
+button:active{transform:scale(.97)}
+button:disabled{cursor:not-allowed}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 10px;background:var(--felt);color:#fff}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
-.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--felt);font-size:15px}
-.user{display:flex;align-items:center;gap:8px;font-size:14px}
-.coin{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums}
-.coin::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--gold)}
-.dot{width:8px;height:8px;border-radius:50%;background:#e06c4b}.dot.on{background:#6fe3a3}
-.wrap{max-width:1060px;margin:0 auto;padding:18px}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-.grid2{display:grid;gap:0 18px}
-@media(min-width:880px){.grid2{grid-template-columns:1.45fr 1fr}}
-h1{font-size:30px;line-height:1.1;margin-bottom:10px}
-h2{font-size:17px;margin-bottom:12px}
+
+/* Header */
+.top{position:sticky;top:0;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:linear-gradient(180deg,var(--felt-2),var(--felt));color:#fff;box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(242,195,91,.7),transparent)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#ffe49a,var(--gold) 55%,var(--gold-d));color:var(--felt);font-weight:800;font-size:15px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 6px 14px -6px rgba(242,195,91,.7);transform:rotate(-4deg)}
+.brand-t{display:grid;line-height:1.1;min-width:0}
+.brand-t b{font-size:18px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.brand-t small{font-size:11px;color:#a9d3bd;white-space:nowrap}
+.user{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}
+.pBtn{display:flex;align-items:center;gap:8px;padding:3px 9px 3px 3px;border-radius:99px;background:rgba(255,255,255,.08);min-width:0}
+.pBtn:hover{background:rgba(255,255,255,.14)}
+#uName{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.coin{position:relative;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:99px;background:linear-gradient(180deg,rgba(242,195,91,.28),rgba(242,195,91,.12));border:1px solid rgba(242,195,91,.4);color:#ffeab0;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.coin::before{content:"";width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,var(--gold) 55%,var(--gold-d));box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.dot{width:8px;height:8px;border-radius:50%;background:#e06c4b;box-shadow:0 0 0 3px rgba(224,108,75,.2);flex:none}
+.dot.on{background:#6fe3a3;box-shadow:0 0 0 3px rgba(111,227,163,.2)}
+.ghost{border:1px solid var(--line);padding:6px 12px;border-radius:10px;font-size:14px;font-weight:600}
+.ghost:hover{background:var(--soft)}
+.top .ghost{border-color:rgba(255,255,255,.28);color:#fff}
+.top .ghost:hover{background:rgba(255,255,255,.1)}
+
+/* Avatar */
+.av{position:relative;overflow:hidden;display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(145deg,hsl(var(--h,42) 85% 62%),hsl(calc(var(--h,42) + 35) 70% 42%));color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av.sm{width:34px;height:34px;font-size:14px}
+.av.lg{width:54px;height:54px;font-size:21px}
+.av.xl{width:66px;height:66px;font-size:27px}
+
+/* Layout & panel */
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 0}
+body.logged-in .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.panel{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.split{display:grid;gap:0}
+h1{font-size:30px;line-height:1.08;letter-spacing:-.4px;margin-bottom:10px}
+h2{font-size:17px;letter-spacing:-.1px;margin-bottom:10px}
+h3{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin:18px 0 8px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.row h2{margin:0}.panel>.row{margin-bottom:12px}
-.btn{background:var(--jade);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px}
-.btn:hover{background:var(--jade-d)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.ghost{border:1px solid var(--line);padding:6px 12px;border-radius:10px;font-size:14px}
-.top .ghost{border-color:rgba(255,255,255,.3);color:#fff}
+.row h2{margin:0}
+.mute{color:var(--mute);font-size:13px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
-.login{max-width:470px;margin:48px auto}
-.login p{color:var(--mute)}
-.field{display:flex;gap:8px;margin:18px 0 4px}
-.field input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
-.draw{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:var(--felt) radial-gradient(circle at 50% 40%,rgba(232,182,76,.2),transparent 60%);color:#fff;border:0;border-radius:22px;padding:26px 16px;text-align:center}
-.draw small{display:block;color:#a9d3bd;font-size:13px}
-.draw b{font-size:26px;font-variant-numeric:tabular-nums}
-.cd.closing{color:var(--gold)}
-.ball{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-weight:800;color:var(--felt);background:radial-gradient(circle at 34% 28%,#fff6d8 0 12%,var(--gold) 45%,#b9861f 100%);font-variant-numeric:tabular-nums}
-.ball.big{width:128px;height:128px;font-size:58px;margin:0 auto 8px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.note.bad{color:var(--bad)}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+.mt{margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--soft);font-size:12px;font-weight:700;color:var(--jade);white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:11px;letter-spacing:1px;color:var(--jade);background:rgb(var(--jade-rgb) / .12);padding:4px 9px;border-radius:99px}
+.live i{width:7px;height:7px;border-radius:50%;background:#ff6b5b;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,107,91,.7)}70%{box-shadow:0 0 0 8px rgba(255,107,91,0)}100%{box-shadow:0 0 0 0 rgba(255,107,91,0)}}
+
+/* Tombol */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;overflow:hidden;background:linear-gradient(180deg,#2aa56f,var(--jade-d));color:#fff;font-weight:800;padding:12px 20px;border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 22px -12px rgba(20,104,67,.9)}
+.btn::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-60%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-20deg);animation:shine 4s infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.btn:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn:disabled::after{display:none}
+.wide{width:100%}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--soft);font-size:13px;font-weight:700;white-space:nowrap}
+.chipbtn:hover{box-shadow:inset 0 0 0 1.5px var(--jade)}
+.chipbtn.sub{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.link{color:var(--jade);font-weight:700;font-size:13px;white-space:nowrap}
+.qbtns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===== Hero undian ===== */
+.draw{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;color:#fff;border:0;border-radius:24px;padding:22px 18px;background:radial-gradient(circle at 50% 28%,rgba(242,195,91,.28),transparent 58%),linear-gradient(160deg,var(--felt-2),var(--felt));box-shadow:0 26px 44px -26px rgba(4,30,20,.85)}
+.draw::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 26px)}
+.draw::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:30%;pointer-events:none;z-index:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);animation:sweep 6s ease-in-out infinite}
+@keyframes sweep{0%{left:-30%}60%,100%{left:120%}}
+.draw>*{position:relative;z-index:1}
+.dside{display:grid;gap:5px;justify-items:start;min-width:0}
+.dside.r{justify-items:end;text-align:right}
+.lbl{color:#b5dcc8;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.rid{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}
+.dsub{display:flex;align-items:center;gap:6px;color:#d6efe2;font-size:12.5px;font-weight:600;white-space:nowrap}
+.dsub i{width:7px;height:7px;border-radius:50%;background:#6fe3a3;box-shadow:0 0 0 3px rgba(111,227,163,.25);flex:none}
+.dmid{display:grid;justify-items:center;gap:10px;text-align:center}
+.ring{position:relative;width:84px;height:84px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.ring .trk{stroke:rgba(255,255,255,.14)}
+.ring .prg{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:226.19;stroke-dashoffset:0;transition:stroke-dashoffset .5s linear,stroke .3s}
+.ring .prg.shut{stroke:#ff8a6b}
+.cd{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.cd.closing{color:#ffb199}
+.ball{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;font-weight:800;color:var(--felt);font-variant-numeric:tabular-nums;background:radial-gradient(circle at 34% 28%,#fff8df 0 10%,#ffd977 38%,var(--gold) 58%,var(--gold-d) 100%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),0 4px 10px -4px rgba(0,0,0,.4)}
+.ball.big{width:118px;height:118px;font-size:52px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12),0 18px 36px -12px rgba(0,0,0,.6)}
+.ball.mini{width:26px;height:26px;font-size:11px;box-shadow:none}
 .ball.roll{animation:roll .25s linear infinite}
 @keyframes roll{50%{transform:rotate(10deg) scale(1.05)}}
+.ball.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.ball.roll{animation:none}}
-.nums{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
-.nums button{aspect-ratio:1;border-radius:50%;background:var(--soft);font-weight:600;font-size:clamp(12px,2.6vw,16px);font-variant-numeric:tabular-nums}
-.nums button:hover{box-shadow:inset 0 0 0 2px var(--jade)}
-.nums button.on{background:var(--jade);color:#fff}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
-.chip.on{background:var(--gold);border-color:var(--gold);color:var(--felt)}
-.slip{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
-.sum{font-size:14px;color:var(--mute);text-align:right}.sum b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-.wide{width:100%;margin-top:14px}
-.list{list-style:none}
-.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-.list li:first-child{border-top:0}
-.list .me{color:var(--jade);font-weight:700}
-.list small{color:var(--mute)}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.tag{background:var(--soft);border-radius:8px;padding:2px 8px;font-weight:700;font-size:13px}
-.tag i{font-style:normal;font-weight:400;color:var(--mute);margin-left:4px}
-.win{color:var(--jade);font-weight:800}.lose{color:var(--mute);font-size:13px;white-space:nowrap}
-.hist{display:flex;flex-wrap:wrap;gap:12px}
-.hist div{display:grid;justify-items:center;gap:3px;font-size:11px;color:var(--mute)}
-.empty{color:var(--mute);font-size:14px}
-.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:14px;overflow-x:auto}
-.tabs button{flex:1;padding:8px 10px;border-radius:9px;font-weight:600;font-size:14px;white-space:nowrap}
-.tabs button.on{background:var(--paper);color:var(--jade);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+
+/* ===== Tab & papan angka ===== */
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;padding:9px 12px;border-radius:10px;font-weight:700;font-size:14px;white-space:nowrap;color:var(--mute)}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--paper);color:var(--jade);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 4px 12px -6px rgba(8,40,28,.45)}
+.mh{align-items:flex-start;margin-bottom:14px}
+.mh h2{margin-bottom:2px}
+.mh p{margin-top:0}
+.nums{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.nums button{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--paper),var(--soft));border:1px solid var(--line);box-shadow:0 2px 0 var(--line);font-weight:700;font-size:clamp(12px,2.6vw,16px);font-variant-numeric:tabular-nums}
+.nums button:hover{box-shadow:0 0 0 2px var(--jade-l) inset,0 2px 0 var(--line)}
+.nums button.on{background:radial-gradient(circle at 35% 28%,#5fd198,var(--jade) 55%,var(--jade-d));color:#fff;border-color:transparent;box-shadow:0 6px 14px -6px rgba(20,104,67,.9),inset 0 -2px 0 rgba(0,0,0,.15);transform:translateY(-1px)}
 .nums.few{grid-template-columns:repeat(5,1fr)}
-.nums.two{grid-template-columns:1fr 1fr}
-.nums.two button{aspect-ratio:auto;border-radius:14px;padding:24px 0;font-size:20px}
-.stakeIn{width:92px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--soft)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:14px}
-.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.stats small,.mute{color:var(--mute);font-size:13px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.hc{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
-.hc .ball{width:34px;height:34px;font-size:14px}
-.hc.cold .ball{background:var(--soft);color:var(--ink)}
-.foot{text-align:center;font-size:12px;color:var(--mute);padding:6px 0 28px}
-.info{font-size:15px}
+.nums.few button{font-size:clamp(16px,3.4vw,22px)}
+.nums.two{grid-template-columns:1fr 1fr;gap:10px}
+.nums.two button{aspect-ratio:auto;border-radius:16px;padding:22px 0;font-size:20px}
+.picks{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;margin-top:12px;align-items:center}
+.pick{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 11px;border-radius:99px;background:rgb(var(--jade-rgb) / .12);color:var(--jade);font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;animation:rise .25s ease both}
+.pick button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1;color:var(--mute);background:var(--paper)}
+.pick button:hover{color:var(--bad)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--gold-d)}
+.chip.on{background:linear-gradient(180deg,#ffe08a,var(--gold));border-color:var(--gold);color:var(--felt);box-shadow:0 6px 14px -8px rgba(201,150,44,.9)}
+.stakeIn{width:120px;padding:8px 12px;border:1px dashed var(--line);border-radius:99px;background:var(--soft);font-weight:700;font-variant-numeric:tabular-nums}
+.stakeIn::placeholder{color:var(--mute)}
+.slip{margin-top:14px;padding-top:14px;border-top:2px dashed var(--line)}
+.slip>.row{align-items:center;margin-bottom:6px}
+.totbox{text-align:right;font-size:13px;color:var(--mute)}
+.totbox b{display:block;font-size:26px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mute);padding:8px 0;border-top:1px dashed var(--line)}
+.kv b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.kv b.neg{color:var(--bad)}
+.kv b.pos{color:var(--jade)}
+.slip .btn{margin-top:10px}
+
+/* ===== Panel samping & kartu kecil ===== */
+.side{display:grid;align-content:start}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:9px;padding:4px 9px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.tag i{font-style:normal;font-weight:700;color:var(--jade);background:var(--paper);border-radius:6px;padding:0 5px;font-size:12px}
+.tg{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--mute);letter-spacing:.2px;white-space:nowrap}
+.tg.hot{background:rgb(var(--jade-rgb) / .14);color:var(--jade)}
+.tg.alt{background:rgba(242,195,91,.22);color:var(--gold-d)}
+.last5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.mres{display:grid;justify-items:center;gap:5px;padding:8px 2px;border-radius:14px;background:var(--soft2);border:1px solid var(--line);font-size:11px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums}
+.emptybox{grid-column:1/-1;display:grid;justify-items:center;gap:6px;padding:22px 14px;border:1px dashed var(--line);border-radius:16px;color:var(--mute);font-size:14px;text-align:center}
+.info{font-size:14px}
 .info summary{position:relative;padding-right:30px;cursor:pointer;list-style:none}
 .info summary::-webkit-details-marker{display:none}
 .info summary::after{content:"+";position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:22px;line-height:1;color:var(--mute)}
@@ -102,148 +192,470 @@ h2{font-size:17px;margin-bottom:12px}
 .pay td:first-child{font-weight:700;white-space:nowrap}
 .pay th:last-child,.pay td:last-child{text-align:right;white-space:nowrap}
 .pay td:last-child{font-weight:800;color:var(--jade);font-variant-numeric:tabular-nums}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--felt);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;transition:.25s;max-width:92vw;z-index:9}
-.toast.show{transform:translate(-50%,0);opacity:1}.toast.bad{background:var(--bad)}
-@media(max-width:520px){#uName{display:none}.draw b{font-size:20px}.ball.big{width:104px;height:104px;font-size:46px}}
-.note.bad{color:var(--bad)}
-.pBtn{display:flex;align-items:center;gap:8px}
-.av{position:relative;overflow:hidden;display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--felt);font-weight:800;font-size:14px}
-.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.av.big{width:56px;height:56px;font-size:22px}
-.prof{margin:auto;width:min(420px,calc(100% - 32px));background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px}
-.prof::backdrop{background:rgba(8,26,18,.55)}
-.prof>.row{margin-bottom:14px}
-.pHead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.pHead b{display:block;font-size:18px}.pHead small{display:block}
-.prof .field{margin-top:6px}
-@media(max-width:400px){.user{gap:5px}.top{gap:8px}}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:2px;background:var(--felt);padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 26px rgba(0,0,0,.28)}
-.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px 6px;border-radius:14px;color:#9fc4b1;font-size:10.5px;font-weight:700}
-.bnav .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;transition:background .18s,transform .15s}
-.bnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.bnav button.on{color:var(--gold)}
-.bnav button.on .ic{background:rgba(232,182,76,.16);transform:translateY(-2px)}
-body.logged-in .wrap{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
-body.logged-in .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
-.bnav button{position:relative}
-.bdg{position:absolute;top:1px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/17px system-ui,sans-serif;font-style:normal;text-align:center}
-.draw{position:relative;padding-bottom:36px}
-.draw::after{content:"";position:absolute;left:18px;right:18px;bottom:14px;height:4px;border-radius:9px;background:linear-gradient(90deg,var(--gold) calc(var(--p,0)*1%),rgba(255,255,255,.16) 0)}
-.bnav{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(368px,calc(100% - 24px));gap:10px;padding:9px;border-radius:34px;box-shadow:0 8px 22px rgba(0,0,0,.3)}
-.bnav button{height:60px;padding:0;gap:0;justify-content:center;border-radius:22px;background:rgba(255,255,255,.1);color:#d3eadf;transition:transform .12s,background .15s}
-.bnav button:active{transform:scale(.95)}
-.bnav button.on{background:var(--gold);color:var(--felt)}
+.rtp{display:grid;gap:8px;margin:12px 0 4px}
+.rtp div{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;font-size:13px}
+.rtp b{text-align:right;font-variant-numeric:tabular-nums}
+.rtp .bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.rtp .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--jade),var(--jade-l))}
+
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page:not([hidden]){animation:rise .35s ease both}
+
+/* ===== Riwayat hasil ===== */
+.fchips{margin:12px 0 14px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchips .chip{flex:none;padding:6px 12px;font-size:13px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.hcard{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;padding:10px;border-radius:16px;background:var(--soft2);border:1px solid var(--line);animation:rise .3s ease both}
+.hcard.latest{border-color:rgba(242,195,91,.65);box-shadow:0 0 0 3px rgba(242,195,91,.15)}
+.hcard .ball{width:40px;height:40px;font-size:16px}
+.hmeta{display:grid;gap:2px;min-width:0}
+.hmeta b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hmeta small{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.hcard .tags{grid-column:1/-1;margin-top:0;gap:4px}
+.hcard .tg{font-size:10.5px;padding:2px 7px}
+.latest-badge{font-size:10px;font-weight:800;letter-spacing:.4px;color:var(--gold-d);text-transform:uppercase}
+
+/* ===== Statistik undian ===== */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+@media (min-width:520px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{padding:12px 13px;border-radius:16px;background:var(--soft2);border:1px solid var(--line);min-width:0}
+.tile small{display:block;font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{display:block;margin-top:4px;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.hl{background:linear-gradient(160deg,var(--felt-2),var(--felt));color:#fff;border-color:transparent}
+.tile.hl small{color:#b5dcc8}
+.meterrow{margin-bottom:12px}
+.meter{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--soft);box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.meter i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.meter .a{background:linear-gradient(90deg,var(--jade),var(--jade-l))}
+.meter .b{background:linear-gradient(90deg,var(--gold-d),var(--gold))}
+.mlab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:7px;font-variant-numeric:tabular-nums}
+.mlab b{color:var(--ink)}
+.mlab span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c,var(--jade))}
+.heat{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.hc{position:relative;aspect-ratio:1.15;border-radius:7px;display:grid;place-items:center;font-size:clamp(9.5px,1.9vw,12px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);background:rgb(var(--jade-rgb) / calc(.08 + var(--a,0) * .82))}
+.hc.hi{color:#fff}
+.hc:hover{outline:2px solid var(--gold);outline-offset:1px;z-index:1}
+.legendbar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);margin-top:9px}
+.legendbar i{flex:1;height:8px;border-radius:99px;background:linear-gradient(90deg,rgb(var(--jade-rgb) / .08),rgb(var(--jade-rgb) / .9))}
+.split2{display:grid;gap:4px 14px;grid-template-columns:1fr}
+@media (min-width:520px){.split2{grid-template-columns:1fr 1fr}}
+.hl-row{display:flex;flex-wrap:wrap;gap:8px}
+.hlb{display:grid;justify-items:center;gap:2px;padding:6px 9px 5px;border-radius:12px;background:var(--soft);min-width:54px;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.hlb small{font-size:10.5px;font-weight:700;color:var(--mute)}
+.hl-row.cold .hlb{background:var(--soft2);border:1px dashed var(--line)}
+.digits{display:grid;gap:7px}
+.drow{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.drow b{font-weight:800;text-align:center}
+.drow span{text-align:right;color:var(--mute);white-space:nowrap;min-width:92px}
+.dbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.dbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--jade),var(--jade-l));transition:width .6s}
+
+/* ===== Papan: kemenangan & peringkat ===== */
+.flist,.lblist,.blist{list-style:none}
+.fitem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);animation:rise .3s ease both}
+.fitem:first-child{border-top:0}
+.fmeta{min-width:0;display:grid;gap:3px}
+.fmeta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmeta small{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.win{color:var(--jade);font-weight:800;font-variant-numeric:tabular-nums}
+.fitem .win{font-size:16px;white-space:nowrap}
+.lbrow{display:grid;grid-template-columns:32px auto 1fr auto;gap:10px;align-items:center;padding:9px 10px;border-radius:14px;margin-bottom:6px;background:var(--soft2);border:1px solid transparent;animation:rise .3s ease both}
+.lbrow.me{border-color:rgba(242,195,91,.7);background:linear-gradient(90deg,rgba(242,195,91,.2),transparent 85%)}
+.lname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.lname em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--gold-d);background:rgba(242,195,91,.2);padding:1px 6px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.lcoin{font-variant-numeric:tabular-nums;font-size:16px;font-weight:800;white-space:nowrap}
+.rk{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--soft);font-weight:800;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.rk.g{background:linear-gradient(145deg,#ffe49a,var(--gold-d));color:#3d2a00;box-shadow:0 6px 12px -8px rgba(201,150,44,.9)}
+.rk.s{background:linear-gradient(145deg,#f4f8f6,#a9bab1);color:#23332c}
+.rk.b{background:linear-gradient(145deg,#f7c694,#b26b2f);color:#3a1f06}
+
+/* ===== Akun saya & taruhan ===== */
+.phero{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.pinfo{min-width:0;flex:1;display:grid;gap:2px}
+.pinfo b{font-size:20px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.balcard{position:relative;overflow:hidden;display:grid;gap:14px;color:#fff;padding:18px;border-radius:20px;background:radial-gradient(circle at 92% 0%,rgba(242,195,91,.3),transparent 55%),linear-gradient(150deg,var(--felt-2),var(--felt));box-shadow:0 22px 40px -26px rgba(4,30,20,.9)}
+.balcard .lbl{display:block}
+.balcard b{display:block;font-size:40px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.5px;margin-top:8px;color:#ffe49a}
+.bcta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bcta .ghost{border-color:rgba(255,255,255,.3);color:#fff}
+.bcta .ghost:hover{background:rgba(255,255,255,.1)}
+.bnote{width:100%;font-size:12.5px;color:#b5dcc8}
+.bitem{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);animation:rise .3s ease both}
+.bitem:first-child{border-top:0}
+.bmeta{min-width:0;display:grid;gap:5px}
+.bmeta small{font-size:12.5px;color:var(--mute);font-weight:600}
+.bres{display:grid;justify-items:end;gap:5px;text-align:right;flex:none}
+.bres small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st.win{background:rgb(var(--jade-rgb) / .15);color:var(--jade);font-size:14px}
+.st.lose{background:rgba(194,80,42,.12);color:var(--bad)}
+.st.wait{background:rgba(242,195,91,.2);color:var(--gold-d)}
+.st.calc{background:var(--soft);color:var(--mute)}
+.rsum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+.rsum span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--soft2);border:1px solid var(--line);font-size:12.5px;color:var(--mute);font-weight:600}
+.rsum b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ===== Navigasi bawah ===== */
+.bnav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;display:flex;gap:10px;width:min(372px,calc(100% - 24px));padding:9px;border-radius:34px;background:rgba(13,59,45,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 30px -10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.bnav button{position:relative;flex:1;height:60px;display:grid;place-items:center;border-radius:22px;background:rgba(255,255,255,.08);color:#d3eadf;transition:transform .12s,background .15s,color .15s,box-shadow .2s}
+.bnav button:hover{background:rgba(255,255,255,.15)}
+.bnav button.on{background:linear-gradient(180deg,#ffe08a,var(--gold));color:var(--felt);box-shadow:0 8px 18px -8px rgba(242,195,91,.9)}
+.bnav .ic{display:grid;place-items:center}
+.bnav svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bnav button>span:not(.ic){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.bnav .ic{width:auto;height:auto;border-radius:0}
-.bnav button.on .ic{background:none;transform:none}
-.bnav svg{width:28px;height:28px}
-.bdg{top:6px;left:calc(50% + 8px)}
-body.logged-in .wrap{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+.bdg{position:absolute;top:6px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--felt)}
+body.logged-in .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+
+.foot{text-align:center;font-size:12px;color:var(--mute);padding:8px 0 30px;line-height:1.6}
+/* ===== Toast, dialog profil, efek ===== */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9;display:flex;align-items:center;gap:10px;background:var(--felt);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;box-shadow:0 16px 30px -12px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .25s;max-width:92vw;text-align:center}
 body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.toast::before{content:"\2726";color:var(--gold)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.bad{background:var(--bad)}
+.toast.bad::before{content:"!";color:#fff}
+.prof{margin:auto;width:min(420px,calc(100% - 32px));background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.prof::backdrop{background:rgba(6,30,22,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.pHead{display:flex;align-items:center;gap:14px;margin:14px 0 16px}
+.pHead b{display:block;font-size:19px}
+.pHead small{display:block;font-size:13px;word-break:break-all}
+.field{display:flex;gap:8px;align-items:center;margin:8px 0 4px}
+.field .pre{color:var(--mute);font-weight:800;margin-left:4px}
+.field input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-weight:700}
+.field input:disabled{opacity:.55}
+.field .btn{padding:12px 16px}
+.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}
+.cf{position:absolute;top:-16px;width:9px;height:13px;border-radius:2px;animation:fall var(--d,2.2s) cubic-bezier(.3,.1,.6,1) forwards}
+@keyframes fall{to{transform:translate(var(--x,0),108vh) rotate(var(--r1,540deg));opacity:.15}}
+
+/* ===== Halaman masuk ===== */
+.login{overflow:hidden;padding:0;background:radial-gradient(circle at 100% 0%,rgba(242,195,91,.2),transparent 55%),var(--paper);max-width:480px;margin:36px auto}
+.lg{position:relative;z-index:1;padding:26px 24px 22px}
+.kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--jade);background:var(--soft);padding:5px 11px;border-radius:99px;margin-bottom:12px}
+.login h1{font-size:clamp(28px,6.4vw,36px)}
+.lead{color:var(--mute);font-size:15px;margin-bottom:6px}
+.perks{list-style:none;display:grid;gap:10px;margin:18px 0 22px}
+.perks li{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600}
+.perks i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--jade);font-style:normal;font-weight:800}
+.gico{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;padding:3px;flex:none}
+.gico svg{width:100%;height:100%}
+.login .btn{gap:10px}
+.fl{position:absolute;z-index:0;border-radius:50%;pointer-events:none;animation:bob 7s ease-in-out infinite}
+.fl.f1{width:96px;height:96px;right:-22px;top:-22px;background:radial-gradient(circle at 35% 30%,#fff8df,var(--gold) 55%,var(--gold-d));box-shadow:0 10px 24px -10px rgba(0,0,0,.4)}
+.fl.f2{width:48px;height:48px;right:92px;top:66px;background:radial-gradient(circle at 35% 30%,#d7ffe9,var(--jade) 60%,var(--jade-d));animation-delay:-2s}
+.fl.f3{width:28px;height:28px;right:30px;top:148px;background:radial-gradient(circle at 35% 30%,#fff,var(--violet));animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-10px) rotate(8deg)}}
+
+/* ===== Responsif & gerak ===== */
+@media (min-width:880px){
+  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+  .grid2>.panel{margin-bottom:14px}
+}
+@media (max-width:520px){
+  .draw{grid-template-columns:1fr 1fr;padding:18px 14px;gap:14px}
+  .dmid{grid-column:1/-1;order:-1}
+  .ball.big{width:100px;height:100px;font-size:44px}
+  .ring{width:72px;height:72px}
+  .rid{font-size:19px}
+  #uName{display:none}
+  .drow{grid-template-columns:20px 1fr auto}
+  .last5{gap:6px}
+}
+@media (max-width:520px){.tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.tabs button{padding:9px 6px;font-size:13.5px}}
+@media (max-width:400px){.user{gap:5px}.top{gap:8px}.brand-t small{display:none}.coin{padding:6px 9px 6px 7px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
+<div class="fx" id="fx" aria-hidden="true"></div>
 <header class="top">
-  <div class="brand"><span class="logo">2D</span>Lotre Hijau</div>
+  <div class="brand">
+    <span class="logo" aria-hidden="true">2D</span>
+    <span class="brand-t"><b>Lotre Hijau</b><small>Simulasi koin virtual</small></span>
+  </div>
   <div class="user" id="userBox" hidden>
     <span class="dot" id="dot" title="Status koneksi database"></span>
     <button class="pBtn" id="profBtn" aria-label="Profil"><span class="av" id="av"></span><span id="uName"></span></button>
-    <span class="coin" id="uCoins">0</span>
+    <span class="coin" id="uCoins" title="Saldo koin">0</span>
     <button class="ghost" id="logout">Keluar</button>
   </div>
 </header>
 
 <main class="wrap">
   <section class="panel login" id="login">
-    <h1>Tebak dua angka, menangkan 70× Coin</h1>
-    <p>Undian berjalan setiap 5 menit.</p>
-    <button class="btn wide" id="go">Masuk dengan Google</button>
-    <p class="note">Coin hanya untuk simulasi, tidak bernilai uang dan tidak dapat ditukar.</p>
+    <span class="fl f1" aria-hidden="true"></span><span class="fl f2" aria-hidden="true"></span><span class="fl f3" aria-hidden="true"></span>
+    <div class="lg">
+      <span class="kicker">● Undian tiap 5 menit</span>
+      <h1>Tebak dua angka, menangkan 70× Coin</h1>
+      <p class="lead">Pilih angka 00–99, pasang koin, lalu tunggu hasil undian berikutnya. Hasilnya acak dan sama untuk semua pemain.</p>
+      <ul class="perks">
+        <li><i>1</i><span>Dapat 1.000 koin virtual saat pertama masuk</span></li>
+        <li><i>2</i><span>Bonus harian 200 koin setiap hari</span></li>
+        <li><i>3</i><span>Riwayat, statistik, dan papan peringkat lengkap</span></li>
+      </ul>
+      <button class="btn wide" id="go"><span class="gico" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Masuk dengan Google</button>
+      <p class="note">Coin hanya untuk simulasi, tidak bernilai uang dan tidak dapat ditukar.</p>
+    </div>
   </section>
 
   <div id="game" hidden>
+    <!-- ===== Halaman utama: undian & pasang taruhan ===== -->
     <section class="page" id="pageMain">
-      <section class="panel draw">
-        <div><small>Putaran</small><b id="rId">--.--</b></div>
-        <div><div class="ball big" id="lastBall">--</div><small id="lastLbl" aria-live="polite">Belum ada hasil</small></div>
-        <div><small>Undian dalam</small><b class="cd" id="cd">--</b><small id="online"></small></div>
-      </section>
-      <section class="panel">
-        <div class="tabs" id="tabs" aria-label="Jenis taruhan"></div>
-        <div class="row">
-          <h2 id="modeTitle">Pilih angka 00–99</h2>
-          <div class="row"><button class="ghost" id="rand">Acak</button><button class="ghost" id="repeat">Ulangi terakhir</button><button class="ghost" id="clear">Kosongkan</button></div>
+      <section class="panel draw" aria-label="Undian">
+        <div class="dside">
+          <span class="lbl">Putaran</span>
+          <b class="rid" id="rId">--.--</b>
+          <div class="dsub"><i></i><span id="online">0 pemain online</span></div>
         </div>
-        <div class="nums" id="nums"></div>
-        <div class="slip">
-          <div class="row">
-            <div class="chips" id="chips" aria-label="Coin per pilihan"><input class="stakeIn" id="stakeIn" type="number" min="1" inputmode="numeric" placeholder="Lainnya" aria-label="Jumlah Coin lain"></div>
-            <div class="sum">Total taruhan<b id="total">0</b></div>
+        <div class="dmid">
+          <div class="ball big" id="lastBall">--</div>
+          <span class="lbl" id="lastLbl" aria-live="polite">Belum ada hasil</span>
+        </div>
+        <div class="dside r">
+          <span class="lbl">Undian dalam</span>
+          <div class="ring">
+            <svg viewBox="0 0 86 86" aria-hidden="true"><circle class="trk" cx="43" cy="43" r="36"/><circle class="prg" id="ringPrg" cx="43" cy="43" r="36"/></svg>
+            <b class="cd" id="cd">--</b>
           </div>
-          <button class="btn wide" id="place">Pasang taruhan</button>
-          <p class="note" id="payNote"></p>
         </div>
       </section>
-      <details class="panel info" id="info">
-        <summary><h2>Cara main dan bayaran</h2></summary>
-        <p>Setiap putaran berlangsung 5 menit. Saat putaran berakhir, browser pemain yang sedang online mengundi satu angka acak 00–99. Hasil itu berlaku untuk semua pemain dan tidak bisa diubah lagi.</p>
-        <table class="pay">
-          <thead><tr><th>Jenis</th><th>Menang jika</th><th>Bayaran</th></tr></thead>
-          <tbody>
-            <tr><td>2D</td><td>Angkamu sama persis dengan hasil</td><td>70×</td></tr>
-            <tr><td>Colok</td><td>Digitmu muncul di hasil (digit 3 menang untuk 37, 83, atau 33)</td><td>4×</td></tr>
-            <tr><td>Besar/Kecil</td><td>Besar 50–99, kecil 00–49</td><td>1,9×</td></tr>
-            <tr><td>Ganjil/Genap</td><td>Sesuai sifat angka hasil (00 dihitung genap)</td><td>1,9×</td></tr>
-          </tbody>
-        </table>
-        <p>Koin langsung dipotong saat kamu memasang taruhan. Bayaran dihitung dari koin yang dipasang di tiap pilihan, lalu dijumlahkan. Contohnya, kamu pasang 10 koin di angka 07 dan 10 koin di 42, jadi totalnya 20 koin. Kalau yang keluar 42, kamu menerima 700 koin, untung bersih 680. Kemenangan otomatis masuk ke saldo setelah hasil keluar. Kalau saat itu kamu sedang offline, kemenangan dihitung begitu halaman dibuka lagi.</p>
-        <p>Kalau dirata-rata dalam jangka panjang, koin yang kembali ke pemain:</p>
-        <ul>
-          <li>2D: 70% (peluang 1 dari 100)</li>
-          <li>Colok: 76% (digit muncul di 19 dari 100 angka)</li>
-          <li>Besar/Kecil dan Ganjil/Genap: 95%</li>
-        </ul>
-        <p>Artinya koin pemain cenderung berkurang seiring waktu, sama seperti lotre sungguhan.</p>
-      </details>
+
+      <div class="grid2">
+        <section class="panel">
+          <div class="tabs" id="tabs" aria-label="Jenis taruhan"></div>
+          <div class="row mh">
+            <div>
+              <h2 id="modeTitle">Pilih angka 00–99</h2>
+              <p class="mute" id="modeDesc"></p>
+            </div>
+            <div class="qbtns">
+              <button class="chipbtn" id="rand"><span aria-hidden="true">🎲</span>Acak</button>
+              <button class="chipbtn" id="repeat"><span aria-hidden="true">↺</span>Ulangi</button>
+              <button class="chipbtn sub" id="clear">Kosongkan</button>
+            </div>
+          </div>
+          <div class="nums" id="nums"></div>
+          <div class="picks" id="picks" aria-live="polite"></div>
+
+          <div class="slip">
+            <div class="row">
+              <div class="chips" id="chips" aria-label="Koin per pilihan">
+                <input class="stakeIn" id="stakeIn" type="number" min="1" inputmode="numeric" placeholder="Lainnya" aria-label="Jumlah Coin lain">
+              </div>
+              <div class="totbox">Total taruhan<b id="total">0</b></div>
+            </div>
+            <div class="kv"><span>Jumlah pilihan</span><b id="pickCount">0</b></div>
+            <div class="kv"><span>Bayaran jika kena (per pilihan)</span><b id="perPick">–</b></div>
+            <div class="kv"><span>Sisa saldo setelah pasang</span><b id="after">–</b></div>
+            <button class="btn wide" id="place">Pasang taruhan</button>
+            <p class="note" id="payNote"></p>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="panel">
+            <div class="row">
+              <h2>Taruhanmu di putaran ini</h2>
+              <span class="pill" id="rdRound">--.--</span>
+            </div>
+            <div class="tags" id="rdList"></div>
+            <div class="kv"><span>Jumlah pilihan</span><b id="rdCount">Belum ada</b></div>
+            <div class="kv"><span>Total dipasang</span><b id="rdSum">0</b></div>
+          </section>
+
+          <section class="panel">
+            <div class="row">
+              <h2>5 hasil terakhir</h2>
+              <button class="link" data-go="pageHist">Lihat riwayat →</button>
+            </div>
+            <div class="last5" id="last5"></div>
+          </section>
+
+          <details class="panel info" id="info">
+            <summary><h2>Cara main dan bayaran</h2></summary>
+            <p>Setiap putaran berlangsung 5 menit. Saat putaran berakhir, browser pemain yang sedang online mengundi satu angka acak 00–99. Hasil itu berlaku untuk semua pemain dan tidak bisa diubah lagi.</p>
+            <table class="pay">
+              <thead><tr><th>Jenis</th><th>Menang jika</th><th>Bayaran</th></tr></thead>
+              <tbody>
+                <tr><td>2D</td><td>Angkamu sama persis dengan hasil</td><td>70×</td></tr>
+                <tr><td>Colok</td><td>Digitmu muncul di hasil (digit 3 menang untuk 37, 83, atau 33)</td><td>4×</td></tr>
+                <tr><td>Besar/Kecil</td><td>Besar 50–99, kecil 00–49</td><td>1,9×</td></tr>
+                <tr><td>Ganjil/Genap</td><td>Sesuai sifat angka hasil (00 dihitung genap)</td><td>1,9×</td></tr>
+              </tbody>
+            </table>
+            <p>Koin langsung dipotong saat kamu memasang taruhan. Bayaran dihitung dari koin yang dipasang di tiap pilihan, lalu dijumlahkan. Contoh: kamu pasang 10 koin di angka 07 dan 10 koin di 42, total 20 koin. Jika yang keluar 42, kamu menerima 700 koin, untung bersih 680. Kemenangan otomatis masuk ke saldo setelah hasil keluar. Jika saat itu kamu offline, kemenangan dihitung begitu halaman dibuka lagi.</p>
+            <p>Dalam jangka panjang, koin yang kembali ke pemain:</p>
+            <div class="rtp">
+              <div><span>2D</span><span class="bar"><i style="width:70%"></i></span><b>70%</b></div>
+              <div><span>Colok</span><span class="bar"><i style="width:76%"></i></span><b>76%</b></div>
+              <div><span>Besar/Kecil</span><span class="bar"><i style="width:95%"></i></span><b>95%</b></div>
+              <div><span>Ganjil/Genap</span><span class="bar"><i style="width:95%"></i></span><b>95%</b></div>
+            </div>
+            <p class="note">Artinya koin pemain cenderung berkurang seiring waktu, sama seperti lotre sungguhan. Setiap undian berdiri sendiri dan tidak dipengaruhi hasil sebelumnya.</p>
+          </details>
+        </aside>
+      </div>
     </section>
+
+    <!-- ===== Riwayat & statistik ===== -->
     <section class="page" id="pageHist" hidden>
-      <section class="panel"><div class="row"><h2>Riwayat hasil</h2><button class="ghost" id="histMore" hidden></button></div><div class="hist" id="hist"><p class="empty">Belum ada hasil.</p></div></section>
-      <section class="panel"><h2>Statistik 60 undian</h2>
-        <small class="mute">Paling sering keluar</small><div class="hc" id="hot"></div>
-        <small class="mute">Paling jarang keluar</small><div class="hc cold" id="cold"></div>
+      <section class="panel">
+        <div class="row">
+          <div>
+            <h2>Riwayat hasil</h2>
+            <p class="mute" id="hCount">Belum ada hasil.</p>
+          </div>
+          <button class="ghost" id="histMore" hidden></button>
+        </div>
+        <div class="chips fchips" id="hf" role="group" aria-label="Filter hasil"></div>
+        <div class="hgrid" id="hist"><div class="emptybox">Belum ada hasil.</div></div>
+      </section>
+
+      <section class="panel">
+        <div class="row">
+          <div>
+            <h2 id="stTitle">Statistik undian</h2>
+            <p class="mute">Dihitung dari hasil yang tersimpan, untuk melihat pola sebaran angka.</p>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><small>Undian dihitung</small><b id="stDraws">0</b></div>
+          <div class="tile"><small>Angka unik keluar</small><b id="stUniq">0 / 100</b></div>
+          <div class="tile"><small>Rata-rata per angka</small><b id="stAvg">0</b></div>
+          <div class="tile hl"><small>Paling sering keluar</small><b id="stMost">--</b></div>
+        </div>
+
+        <h3>Besar vs kecil · ganjil vs genap</h3>
+        <div class="meterrow">
+          <div class="meter" id="mBS"></div>
+          <div class="mlab" id="tBS"></div>
+        </div>
+        <div class="meterrow">
+          <div class="meter" id="mOE"></div>
+          <div class="mlab" id="tOE"></div>
+        </div>
+
+        <h3>Peta frekuensi 00–99</h3>
+        <div class="heat" id="heat"></div>
+        <div class="legendbar"><span>Jarang</span><i></i><span>Sering</span></div>
+
+        <div class="split2">
+          <div>
+            <h3>Paling sering keluar</h3>
+            <div class="hl-row" id="hot"></div>
+          </div>
+          <div>
+            <h3>Paling jarang keluar</h3>
+            <div class="hl-row cold" id="cold"></div>
+          </div>
+        </div>
+
+        <h3>Digit untuk Colok (muncul di berapa undian)</h3>
+        <div class="digits" id="digits"></div>
         <p class="note" id="ratio">Belum ada data undian.</p>
       </section>
     </section>
+
+    <!-- ===== Papan: kemenangan terbaru & peringkat koin ===== -->
     <section class="page" id="pageBoard" hidden>
-      <section class="panel"><h2>Kemenangan terbaru</h2><ul class="list" id="feed"></ul></section>
-      <section class="panel"><h2>Peringkat koin</h2><ol class="list" id="lb"></ol></section>
-    </section>
-    <section class="page" id="pageAccount" hidden>
-      <section class="panel"><h2>Akun saya</h2>
-        <div class="stats"><div><b id="stBet">0</b><small>Total dipasang</small></div><div><b id="stWin">0</b><small>Total menang</small></div><div><b id="stCnt">0</b><small>Kali menang</small></div></div>
-        <div class="acts"><button class="btn" id="daily">Klaim bonus harian</button><button class="ghost" id="refill" hidden>Isi ulang 500 koin</button><button class="ghost" id="profBtn2">Profil &amp; username</button></div>
+      <section class="panel">
+        <div class="row">
+          <div>
+            <h2>Kemenangan terbaru</h2>
+            <p class="mute" id="feedSum">Belum ada pemenang.</p>
+          </div>
+          <span class="live"><i></i>LIVE</span>
+        </div>
+        <ul class="flist" id="feed"></ul>
       </section>
-      <section class="panel"><div class="row"><h2>Taruhan saya</h2><button class="ghost" id="betsMore" hidden></button></div><ul class="list" id="myBets"></ul></section>
+
+      <section class="panel">
+        <div class="row">
+          <div>
+            <h2>Peringkat koin</h2>
+            <p class="mute">10 pemain dengan koin terbanyak</p>
+          </div>
+        </div>
+        <ol class="lblist" id="lb"></ol>
+        <p class="note" id="lbNote"></p>
+      </section>
+    </section>
+
+    <!-- ===== Akun saya & taruhan saya ===== -->
+    <section class="page" id="pageAccount" hidden>
+      <section class="panel">
+        <div class="phero">
+          <span class="av xl" id="aAv"></span>
+          <div class="pinfo">
+            <b id="aName">Pemain</b>
+            <small class="mute" id="aMail"></small>
+            <small class="mute" id="aJoin"></small>
+          </div>
+          <button class="ghost" id="profBtn2">Profil</button>
+        </div>
+
+        <div class="balcard">
+          <div>
+            <span class="lbl">Saldo koin</span>
+            <b id="aBal">0</b>
+          </div>
+          <div class="bcta">
+            <button class="btn" id="daily">Klaim bonus harian</button>
+            <button class="ghost" id="refill" hidden>Isi ulang 500 koin</button>
+            <p class="bnote" id="dailyNote"></p>
+          </div>
+        </div>
+
+        <div class="tiles">
+          <div class="tile"><small>Total dipasang</small><b id="stBet">0</b></div>
+          <div class="tile"><small>Total menang</small><b id="stWin">0</b></div>
+          <div class="tile"><small>Kali menang</small><b id="stCnt">0</b></div>
+          <div class="tile"><small>Untung / rugi</small><b id="stNet">0</b></div>
+        </div>
+        <p class="note">Koin yang kembali ke kamu: <b id="stRtp">–</b> dari total yang dipasang. Rata-rata jangka panjang: 2D 70%, Colok 76%, Besar/Kecil dan Ganjil/Genap 95%.</p>
+      </section>
+
+      <section class="panel">
+        <div class="row">
+          <div>
+            <h2>Taruhan saya</h2>
+            <p class="mute" id="betsSum">Belum ada taruhan. Pilih angka lalu pasang.</p>
+          </div>
+          <button class="ghost" id="betsMore" hidden></button>
+        </div>
+        <ul class="blist" id="myBets"></ul>
+      </section>
     </section>
   </div>
+
   <nav class="bnav" id="bnav" aria-label="Navigasi utama" hidden>
-    <button data-page="pageMain" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1.1" fill="currentColor" stroke="none"/></svg></span><span>Main</span></button>
-    <button data-page="pageHist"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span>Riwayat</span></button>
-    <button data-page="pageBoard"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"/><path d="M12 13v3M9 20h6M10 20v-2h4v2"/></svg></span><span>Papan</span></button>
-    <button data-page="pageAccount"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 4.2-6 7-6s6 2 7 6"/></svg></span><span>Akun</span><i class="bdg" id="bdg" hidden></i></button>
+    <button data-page="pageMain" class="on" aria-label="Main"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1.1" fill="currentColor" stroke="none"/></svg></span><span>Main</span></button>
+    <button data-page="pageHist" aria-label="Riwayat"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span>Riwayat</span></button>
+    <button data-page="pageBoard" aria-label="Papan"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"/><path d="M12 13v3M9 20h6M10 20v-2h4v2"/></svg></span><span>Papan</span></button>
+    <button data-page="pageAccount" aria-label="Akun"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 4.2-6 7-6s6 2 7 6"/></svg></span><span>Akun</span><i class="bdg" id="bdg" hidden></i></button>
   </nav>
-  <p class="foot">Permainan simulasi dengan koin virtual, bukan perjudian uang asli.</p>
+  <p class="foot">Permainan simulasi dengan koin virtual, bukan perjudian uang asli.<br>Main dengan bijak. Tidak ada strategi yang menjamin menang.</p>
 </main>
 <div class="toast" id="toast" role="status"></div>
+
 <dialog class="prof" id="prof" aria-labelledby="pTitle">
   <div class="row"><h2 id="pTitle">Profil</h2><button class="ghost" id="pClose">Tutup</button></div>
-  <div class="pHead"><span class="av big" id="pAv"></span><div><b id="pName"></b><small class="mute" id="pMail"></small></div></div>
+  <div class="pHead"><span class="av xl" id="pAv"></span><div><b id="pName"></b><small class="mute" id="pMail"></small></div></div>
   <label class="mute" for="pIn">Ganti username</label>
-  <div class="field"><input id="pIn" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn" id="pSave">Simpan</button></div>
+  <div class="field"><span class="pre">@</span><input id="pIn" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn" id="pSave">Simpan</button></div>
   <p class="note" id="pNote"></p>
 </dialog>
 
 <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import { getDatabase, ref, get, set, push, update, onValue, onDisconnect, runTransaction, query, orderByKey, orderByChild, limitToLast, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
 /* Tempel aturan ini di Firebase Console > Realtime Database > Rules:
 {
   "rules": {
@@ -253,11 +665,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   }
 }
 Aturan ini terbuka (mode uji), cukup untuk simulasi. */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-import { getDatabase, ref, get, set, push, update, onValue, onDisconnect, runTransaction, query, orderByKey, orderByChild, limitToLast, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
 const firebaseConfig = {
   apiKey: "AIzaSyBEPzUM9EresZ-yvphzDusVs7AUqdLuCNQ",
   authDomain: "mygame-68b24.firebaseapp.com",
@@ -276,19 +683,36 @@ auth.languageCode = "id";
 const gp = new GoogleAuthProvider();
 
 /* Putaran 5 menit disimpan di jalur results5 dan bets5 agar tidak tercampur data putaran 1 menit yang lama */
-const ROUND = 300000, CLOSE = 5000, PAY = 70, START = 1000, STAKES = [10, 50, 100, 500];
+const ROUND = 300000, CLOSE = 5000, START = 1000, DAILY = 200, STAKES = [10, 50, 100, 500], WEEK = 6048e5;
+const RING = 2 * Math.PI * 36; /* keliling lingkaran hitung mundur */
+const MULT = { n: 70, c: 4, s: 1.9 }; /* pengali bayaran per jenis taruhan */
+const OK_NAME = /^[a-z0-9_]{3,16}$/;
+
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const fmt = n => Number(n || 0).toLocaleString("id-ID");
-const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const rnd = () => pad(crypto.getRandomValues(new Uint32Array(1))[0] % 100);
 const label = r => new Date((r + 1) * ROUND).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-const DAILY = 200, today = () => new Date(now()).toLocaleDateString("sv-SE");
+const dateLabel = r => new Date((r + 1) * ROUND).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const today = () => new Date(now()).toLocaleDateString("sv-SE");
+const hue = s => { let h = 0; for (const c of String(s ?? "")) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const initial = s => (String(s ?? "?").trim()[0] || "?").toUpperCase();
+const tagsOf = n => [+n >= 50 ? "Besar" : "Kecil", +n % 2 ? "Ganjil" : "Genap"];
+const dsum = n => +n[0] + +n[1];
+const winOf = (id, a) => id === "s" ? Math.floor(a * MULT.s) : a * MULT[id];
+const ago = t => {
+  const s = Math.max(0, Math.floor((now() - t) / 1000));
+  if (s < 45) return "baru saja";
+  if (s < 3600) return Math.floor(s / 60) + " menit lalu";
+  if (s < 86400) return Math.floor(s / 3600) + " jam lalu";
+  return Math.floor(s / 86400) + " hari lalu";
+};
 const MODES = [
-  { id: "n", name: "2D", title: "Pilih angka 00–99", opts: [...Array(100).keys()].map(pad), note: "Tebak angka persis, menang 70× koin." },
-  { id: "c", name: "Colok", title: "Pilih digit 0–9", opts: [..."0123456789"], cls: "few", note: "Menang 4× jika digit itu muncul di hasil, misal 3 pada hasil 37 atau 83." },
-  { id: "s", name: "Besar/Kecil", title: "Besar 50–99, kecil 00–49", opts: ["besar", "kecil"], cls: "two", note: "Menang 1,9× jika tebakan besar atau kecil tepat." },
-  { id: "s", name: "Ganjil/Genap", title: "Tebak ganjil atau genap", opts: ["ganjil", "genap"], cls: "two", note: "Menang 1,9× jika tebakan ganjil atau genap tepat." }
+  { id: "n", name: "2D", title: "Pilih angka 00–99", desc: "Peluang 1 dari 100 · bayaran 70×", opts: [...Array(100).keys()].map(pad), note: "Tebak angka persis, menang 70× koin." },
+  { id: "c", name: "Colok", title: "Pilih digit 0–9", desc: "Digit muncul di sekitar 19 dari 100 angka · bayaran 4×", opts: [..."0123456789"], cls: "few", note: "Menang 4× jika digit itu muncul di hasil, misal 3 pada hasil 37 atau 83." },
+  { id: "s", name: "Besar/Kecil", title: "Besar 50–99, kecil 00–49", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["besar", "kecil"], cls: "two", note: "Menang 1,9× jika tebakan besar atau kecil tepat." },
+  { id: "s", name: "Ganjil/Genap", title: "Tebak ganjil atau genap", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["ganjil", "genap"], cls: "two", note: "Menang 1,9× jika tebakan ganjil atau genap tepat." }
 ];
 function payout(k, a, n) {
   const p = k[0], o = k.slice(1), v = +n;
@@ -297,7 +721,11 @@ function payout(k, a, n) {
   if (p === "s") return { besar: v >= 50, kecil: v < 50, ganjil: v % 2 === 1, genap: v % 2 === 0 }[o] ? Math.floor(a * 1.9) : 0;
   return 0;
 }
+
+/* Status aplikasi */
 let offset = 0, me = null, bets = {}, board = [], stake = STAKES[0], lastR = 0, lastKey = null, busy = false, subs = [], mode = MODES[0], lastBet = null;
+let coins = 0, onlineN = 0, hist = [], have = new Set(), histAll = false, histFilter = "all", betsAll = false, feedArr = [], created = 0, dailyAt = "", meName = "", nameAt = 0, gUser = null;
+let stats = {};
 const picked = new Set();
 const now = () => Date.now() + offset;
 const roundOf = t => Math.floor(t / ROUND);
@@ -311,6 +739,19 @@ function toast(msg, bad) {
 }
 const fail = () => toast("Database menolak akses. Periksa Rules di Firebase Console.", true);
 
+/* Efek konfeti kecil saat menang */
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const fx = $("fx"), cols = ["#f2c35b", "#6fe3a3", "#1e8a5a", "#ffffff", "#ff8a6b", "#9a84f0"];
+  for (let i = 0; i < 46; i++) {
+    const el = document.createElement("i");
+    el.className = "cf";
+    el.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;background:${cols[i % cols.length]};--d:${(1.8 + Math.random() * 1.6).toFixed(2)}s;--x:${(Math.random() * 120 - 60).toFixed(0)}px;--r1:${(360 + Math.random() * 720).toFixed(0)}deg;animation-delay:${(Math.random() * 0.4).toFixed(2)}s`;
+    fx.append(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+}
+
 onValue(ref(db, ".info/serverTimeOffset"), s => { offset = s.val() || 0; });
 onValue(ref(db, ".info/connected"), s => { $("dot").classList.toggle("on", !!s.val()); if (s.val()) goOnline(); });
 function goOnline() {
@@ -318,15 +759,24 @@ function goOnline() {
   const p = ref(db, "online/" + me);
   onDisconnect(p).remove().then(() => set(p, true)).catch(() => {});
 }
-onValue(ref(db, "online"), s => { $("online").textContent = Object.keys(s.val() || {}).length + " pemain online"; });
+onValue(ref(db, "online"), s => {
+  onlineN = Object.keys(s.val() || {}).length;
+  $("online").textContent = onlineN + " pemain online";
+});
 
-/* Papan angka 00–99 dan pilihan koin */
+/* Nama tampilan angka, label tombol, dan papan pilihan */
 const optLabel = o => o.length > 2 ? o[0].toUpperCase() + o.slice(1) : o;
-const tagName = k => k[0] === "c" ? "Colok " + k.slice(1) : optLabel(k.slice(1));
+const tagName = k => {
+  const o = k.slice(1);
+  if (k[0] === "n") return "2D " + o;
+  if (k[0] === "c") return "Colok " + o;
+  return optLabel(o);
+};
 function buildBoard() {
   $("nums").className = "nums " + (mode.cls || "");
   $("nums").innerHTML = mode.opts.map(o => `<button data-n="${mode.id + o}" aria-pressed="false">${optLabel(o)}</button>`).join("");
   $("modeTitle").textContent = mode.title;
+  $("modeDesc").textContent = mode.desc;
   $("payNote").textContent = mode.note + " Taruhan ditutup 5 detik sebelum undian.";
   for (const t of $("tabs").children) t.classList.toggle("on", t.textContent === mode.name);
   picked.clear();
@@ -341,23 +791,38 @@ MODES.forEach(m => {
 $("nums").onclick = e => {
   const n = e.target.dataset && e.target.dataset.n;
   if (!n) return;
-  picked.has(n) ? picked.delete(n) : picked.add(n);
+  if (picked.has(n)) picked.delete(n); else picked.add(n);
   paint();
+};
+$("picks").onclick = e => {
+  const k = e.target.dataset && e.target.dataset.k;
+  if (k) { picked.delete(k); paint(); }
 };
 STAKES.forEach(v => {
   const c = document.createElement("button");
   c.className = "chip"; c.textContent = fmt(v); c.dataset.v = v;
   c.onclick = () => { stake = v; $("stakeIn").value = ""; paint(); };
-  $("chips").append(c);
+  $("chips").insertBefore(c, $("stakeIn"));
 });
+$("stakeIn").oninput = e => { const v = Math.floor(+e.target.value); if (v > 0) { stake = v; paint(); } };
+
 function paint() {
   for (const b of $("nums").children) {
     const on = picked.has(b.dataset.n);
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on);
   }
-  for (const c of $("chips").children) c.classList.toggle("on", +c.dataset.v === stake);
-  $("total").textContent = fmt(picked.size * stake);
+  for (const c of $("chips").children) if (c.dataset.v) c.classList.toggle("on", +c.dataset.v === stake);
+  const cnt = picked.size, total = cnt * stake, left = coins - total;
+  $("total").textContent = fmt(total);
+  $("pickCount").textContent = cnt;
+  $("perPick").textContent = fmt(winOf(mode.id, stake)) + " koin";
+  $("after").textContent = fmt(left) + " koin";
+  $("after").className = left < 0 ? "neg" : "";
+  $("picks").innerHTML = [...picked].sort().map(k => {
+    const t = esc(tagName(k));
+    return `<span class="pick">${t}<button data-k="${esc(k)}" aria-label="Hapus ${t}">×</button></span>`;
+  }).join("") || `<span class="mute">Belum ada pilihan. Ketuk angka di atas untuk memilih.</span>`;
 }
 $("rand").onclick = () => { picked.add(mode.id + mode.opts[Math.floor(Math.random() * mode.opts.length)]); paint(); };
 $("clear").onclick = () => { picked.clear(); paint(); };
@@ -368,35 +833,26 @@ $("repeat").onclick = () => {
   stake = lastBet.stake; $("stakeIn").value = STAKES.includes(stake) ? "" : stake;
   paint();
 };
-$("chips").append($("stakeIn"));
-$("stakeIn").oninput = e => { const v = Math.floor(+e.target.value); if (v > 0) { stake = v; paint(); } };
-buildBoard();
-/* Panel cara main langsung terbuka di layar lebar, ringkas di ponsel */
-if (matchMedia("(min-width:880px)").matches) $("info").open = true;
 
-/* Navigasi bawah: tiap tombol menukar halaman yang tampil */
-const PAGES = ["pageMain", "pageHist", "pageBoard", "pageAccount"];
-const SLUG = { pageMain: "main", pageHist: "riwayat", pageBoard: "papan", pageAccount: "akun" };
-const fromHash = () => PAGES.find(p => SLUG[p] === location.hash.slice(1)) || "pageMain";
-function showPage(id) {
-  PAGES.forEach(p => { $(p).hidden = p !== id; });
-  for (const b of $("bnav").children) {
-    const on = b.dataset.page === id;
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-current", on ? "page" : "false");
+/* Hitung mundur, lingkaran progres, dan pergantian putaran */
+function tick() {
+  const t = now(), r = roundOf(t), left = ROUND - (t % ROUND), sec = Math.ceil(left / 1000), shut = left < CLOSE;
+  $("rId").textContent = label(r);
+  $("cd").textContent = pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
+  $("cd").classList.toggle("closing", shut);
+  $("ringPrg").style.strokeDashoffset = (RING * (1 - left / ROUND)).toFixed(2);
+  $("ringPrg").classList.toggle("shut", shut);
+  $("place").disabled = shut;
+  $("place").textContent = shut ? "Taruhan ditutup" : "Pasang taruhan";
+  if (r !== lastR) {
+    lastR = r;
+    renderRound();
+    draw(r - 1).then(() => { renderBets(); settle(); });
   }
-  scrollTo(0, 0);
 }
-for (const b of $("bnav").children) b.onclick = () => {
-  navigator.vibrate && navigator.vibrate(8);
-  const h = SLUG[b.dataset.page];
-  location.hash === "#" + h ? showPage(b.dataset.page) : (location.hash = h);
-};
-addEventListener("hashchange", () => { if (me) showPage(fromHash()); });
 
 /* Undian: klien pertama yang melihat putaran berakhir menulis hasilnya (transaksi = hanya sekali) */
 const drawing = {};
-let have = new Set(), hist = [], histAll = false;
 function draw(r) {
   if (r >= roundOf(now()) || have.has(r)) return Promise.resolve();
   return drawing[r] || (drawing[r] = runTransaction(ref(db, "results5/" + r), cur => cur === null ? { n: rnd(), t: now() } : undefined)
@@ -408,89 +864,165 @@ function backfill() {
   const cur = roundOf(now());
   for (let r = cur - 60; r < cur; r++) draw(r);
 }
+
+/* ===== Undian: riwayat, statistik, papan, akun, dan taruhan ===== */
+const FILTERS = { all: "Semua", big: "Besar", small: "Kecil", odd: "Ganjil", even: "Genap" };
+const passes = ([, n]) => {
+  const v = +n;
+  return histFilter === "all" || (histFilter === "big" && v >= 50) || (histFilter === "small" && v < 50) || (histFilter === "odd" && v % 2 === 1) || (histFilter === "even" && v % 2 === 0);
+};
+const stakeOf = b => Object.keys(b).filter(k => k !== "res").reduce((s, k) => s + (+b[k] || 0), 0);
+const pctOf = (x, t) => (x / t * 100).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "%";
+
 function renderHist() {
-  const list = histAll ? hist : hist.slice(0, 12);
+  const latestR = hist.length ? hist[0][0] : null;
+  const all = hist.filter(passes);
+  const list = histAll ? all : all.slice(0, 12);
+  $("hf").innerHTML = Object.entries(FILTERS).map(([k, v]) => `<button class="chip${histFilter === k ? " on" : ""}" data-f="${k}">${v}</button>`).join("");
   $("hist").innerHTML = list.length
-    ? list.map(([r, n]) => `<div><span class="ball">${esc(n)}</span>${label(r)}</div>`).join("")
-    : `<p class="empty">Belum ada hasil.</p>`;
-  $("histMore").hidden = hist.length <= 12;
-  $("histMore").textContent = histAll ? "Lebih sedikit" : `Lihat ${hist.length} hasil`;
+    ? list.map(([r, n]) => `
+      <div class="hcard${r === latestR ? " latest" : ""}">
+        <span class="ball">${esc(n)}</span>
+        <div class="hmeta"><b>${label(r)}</b><small>${r === latestR ? "Hasil terbaru" : dateLabel(r)}</small></div>
+        <div class="tags">${tagsOf(n).map(t => `<span class="tg">${t}</span>`).join("")}<span class="tg alt">Jumlah ${dsum(n)}</span></div>
+      </div>`).join("")
+    : `<div class="emptybox">${hist.length ? "Tidak ada hasil untuk filter ini." : "Belum ada hasil."}</div>`;
+  $("hCount").textContent = hist.length ? `${all.length} dari ${hist.length} hasil tersimpan` : "Belum ada hasil.";
+  $("histMore").hidden = all.length <= 12;
+  $("histMore").textContent = histAll ? "Lebih sedikit" : `Lihat ${all.length} hasil`;
+  $("last5").innerHTML = hist.slice(0, 5).map(([r, n]) => `<div class="mres"><span class="ball mini">${esc(n)}</span><span>${label(r)}</span></div>`).join("")
+    || `<div class="emptybox">Belum ada hasil.</div>`;
 }
+$("hf").onclick = e => {
+  const f = e.target.dataset && e.target.dataset.f;
+  if (!f) return;
+  histFilter = f; histAll = false; renderHist();
+};
 $("histMore").onclick = () => { histAll = !histAll; renderHist(); };
 
-function showBall([r, n]) {
-  if (r === lastKey) return;
-  const el = $("lastBall"), first = lastKey === null;
-  lastKey = r;
-  $("lastLbl").textContent = "Hasil " + label(r);
-  if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = n; return; }
-  let k = 0;
-  el.classList.add("roll");
-  const iv = setInterval(() => {
-    el.textContent = rnd();
-    if (++k > 14) { clearInterval(iv); el.textContent = n; el.classList.remove("roll"); }
-  }, 80);
-}
-
-onValue(query(ref(db, "results5"), orderByKey(), limitToLast(60)), s => {
-  const arr = [];
-  s.forEach(c => { arr.unshift([+c.key, (c.val() || {}).n]); });
-  hist = arr;
-  have = new Set(arr.map(([r]) => r));
-  renderHist();
-  if (!backfill.done) { backfill.done = true; backfill(); }
-  if (arr[0]) showBall(arr[0]);
-  renderStats(arr);
-  settle();
-}, fail);
-
-onValue(query(ref(db, "users"), orderByChild("coins"), limitToLast(10)), s => {
-  board = [];
-  s.forEach(c => { board.unshift([c.key, (c.val() || {}).coins || 0, (c.val() || {}).name || c.key]); });
-  renderLb();
-}, fail);
 function renderStats(arr) {
-  if (!arr.length) return;
+  const t = arr.length;
+  if (!t) {
+    $("heat").innerHTML = "";
+    $("hot").innerHTML = "";
+    $("cold").innerHTML = "";
+    $("digits").innerHTML = "";
+    $("ratio").textContent = "Belum ada data undian.";
+    return;
+  }
   const f = {};
   arr.forEach(([, n]) => { f[n] = (f[n] || 0) + 1; });
-  const all = [...Array(100).keys()].map(pad).sort((a, b) => (f[b] || 0) - (f[a] || 0));
-  const ball = n => `<span class="ball" title="Keluar ${f[n] || 0} kali">${n}</span>`;
-  $("hot").innerHTML = all.slice(0, 5).map(ball).join("");
-  $("cold").innerHTML = all.slice(-5).map(ball).join("");
-  const t = arr.length, big = arr.filter(([, n]) => +n >= 50).length, odd = arr.filter(([, n]) => +n % 2 === 1).length, pc = x => Math.round(x / t * 100) + "%";
-  $("ratio").textContent = `Besar ${pc(big)}, kecil ${pc(t - big)}. Ganjil ${pc(odd)}, genap ${pc(t - odd)}.`;
+  const counts = [...Array(100).keys()].map(pad).map(n => [n, f[n] || 0]);
+  const sorted = [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const max = Math.max(1, ...counts.map(c => c[1]));
+  const big = arr.filter(([, n]) => +n >= 50).length;
+  const odd = arr.filter(([, n]) => +n % 2 === 1).length;
+
+  $("stTitle").textContent = `Statistik ${t} undian`;
+  $("stDraws").textContent = t;
+  $("stUniq").textContent = `${Object.keys(f).length} / 100`;
+  $("stAvg").textContent = (t / 100).toLocaleString("id-ID", { maximumFractionDigits: 2 });
+  $("stMost").textContent = `${sorted[0][0]} · ${sorted[0][1]}×`;
+
+  $("mBS").innerHTML = `<i class="a" style="width:${big / t * 100}%"></i><i class="b" style="width:${(t - big) / t * 100}%"></i>`;
+  $("tBS").innerHTML = `<span style="--c:var(--jade)">Besar <b>${pctOf(big, t)}</b></span><span style="--c:var(--gold)">Kecil <b>${pctOf(t - big, t)}</b></span>`;
+  $("mOE").innerHTML = `<i class="a" style="width:${odd / t * 100}%"></i><i class="b" style="width:${(t - odd) / t * 100}%"></i>`;
+  $("tOE").innerHTML = `<span style="--c:var(--jade)">Ganjil <b>${pctOf(odd, t)}</b></span><span style="--c:var(--gold)">Genap <b>${pctOf(t - odd, t)}</b></span>`;
+
+  $("heat").innerHTML = counts.map(([n, c]) => {
+    const a = c / max;
+    return `<span class="hc${a > 0.6 ? " hi" : ""}" style="--a:${a.toFixed(2)}" title="${n}: keluar ${c} kali">${n}</span>`;
+  }).join("");
+
+  const hl = ([n, c]) => `<span class="hlb" title="${n} keluar ${c} kali">${n}<small>${c}×</small></span>`;
+  $("hot").innerHTML = sorted.slice(0, 5).map(hl).join("");
+  $("cold").innerHTML = sorted.slice(-5).reverse().map(hl).join("");
+
+  const dc = Array(10).fill(0);
+  arr.forEach(([, n]) => { const a = +n[0], b = +n[1]; dc[a]++; if (b !== a) dc[b]++; });
+  const dm = Math.max(1, ...dc);
+  $("digits").innerHTML = dc.map((c, d) => `<div class="drow"><b>${d}</b><div class="dbar"><i style="width:${(c / dm * 100).toFixed(1)}%"></i></div><span>${c}× · ${pctOf(c, t)}</span></div>`).join("");
+
+  $("ratio").textContent = "Setiap undian berdiri sendiri. Statistik ini hanya merangkum hasil yang sudah lewat dan tidak memprediksi hasil berikutnya. Secara teoritis, tiap digit muncul di sekitar 19% undian.";
 }
-onValue(query(ref(db, "feed"), orderByKey(), limitToLast(6)), s => {
-  const a = [];
-  s.forEach(c => { a.unshift(c.val() || {}); });
-  $("feed").innerHTML = a.map(w => `<li><span>${esc(w.u)} <small>hasil ${esc(w.n)}</small></span><span class="win">+${fmt(w.win)}</span></li>`).join("")
-    || `<li class="empty">Belum ada pemenang.</li>`;
-}, fail);
+
+function renderFeed() {
+  const sum = feedArr.reduce((s, w) => s + (+w.win || 0), 0);
+  $("feedSum").textContent = feedArr.length ? `${feedArr.length} pemenang terakhir · total ${fmt(sum)} koin` : "Belum ada kemenangan tercatat.";
+  $("feed").innerHTML = feedArr.map(w => `
+    <li class="fitem">
+      <span class="av sm" style="--h:${hue(w.u)}">${esc(initial(w.u))}</span>
+      <div class="fmeta"><b>${esc(w.u || "pemain")}</b><small>hasil <span class="ball mini">${esc(w.n)}</span> · ${ago(+w.t || now())}</small></div>
+      <span class="win">+${fmt(w.win)}</span>
+    </li>`).join("") || `<li class="emptybox">Belum ada kemenangan tercatat.</li>`;
+}
+
 function renderLb() {
-  $("lb").innerHTML = board.map(([k, c, n], i) =>
-    `<li class="${k === me ? "me" : ""}"><span>${["🥇", "🥈", "🥉"][i] || (i + 1) + "."} ${esc(n)}</span><b>${fmt(c)}</b></li>`
-  ).join("") || `<li class="empty">Belum ada pemain.</li>`;
+  const inTop = !!me && board.some(([k]) => k === me);
+  $("lb").innerHTML = board.map(([k, c, n], i) => `
+    <li class="lbrow${k === me ? " me" : ""}">
+      <span class="rk${i < 3 ? " " + ["g", "s", "b"][i] : ""}">${i + 1}</span>
+      <span class="av sm" style="--h:${hue(n)}">${esc(initial(n))}</span>
+      <span class="lname">${esc(n)}${k === me ? "<em>kamu</em>" : ""}</span>
+      <span class="lcoin">${fmt(c)}</span>
+    </li>`).join("") || `<li class="emptybox">Belum ada pemain.</li>`;
+  $("lbNote").textContent = !me ? "" : inTop ? "Kamu termasuk 10 besar saat ini." : `Kamu belum masuk 10 besar. Saldo kamu: ${fmt(coins)} koin.`;
+}
+
+function renderRound() {
+  const cur = roundOf(now()), b = bets[cur] || {};
+  const keys = Object.keys(b).filter(k => k !== "res").sort();
+  $("rdRound").textContent = label(cur);
+  $("rdList").innerHTML = keys.map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("") || `<span class="mute">Belum ada taruhan di putaran ini.</span>`;
+  $("rdCount").textContent = keys.length ? keys.length + " pilihan" : "Belum ada";
+  $("rdSum").textContent = fmt(stakeOf(b)) + " koin";
 }
 
 function renderBets() {
-  const pend = Object.values(bets).filter(b => !b.res).length;
-  $("bdg").hidden = !pend; $("bdg").textContent = pend;
-  $("betsMore").hidden = Object.keys(bets).length <= 6;
-  $("betsMore").textContent = betsAll ? "Lebih sedikit" : "Lihat semua";
   const cur = roundOf(now());
-  const rows = Object.entries(bets).sort((a, b) => b[0] - a[0]).slice(0, betsAll ? 20 : 6);
-  $("myBets").innerHTML = rows.map(([r, b]) => {
-    const tags = Object.keys(b).filter(k => k !== "res").sort()
-      .map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("");
+  const entries = Object.entries(bets).sort((a, b) => b[0] - a[0]);
+  const pend = entries.filter(([, b]) => !b.res).length;
+  const sumStake = entries.reduce((s, [, b]) => s + stakeOf(b), 0);
+  $("bdg").hidden = !pend;
+  $("bdg").textContent = pend;
+  $("betsSum").textContent = entries.length
+    ? `${entries.length} putaran · ${pend} menunggu hasil · total dipasang ${fmt(sumStake)} koin`
+    : "Belum ada taruhan. Pilih angka lalu pasang.";
+  $("betsMore").hidden = entries.length <= 6;
+  $("betsMore").textContent = betsAll ? "Lebih sedikit" : `Lihat semua (${Math.min(entries.length, 20)})`;
+  $("myBets").innerHTML = entries.slice(0, betsAll ? 20 : 6).map(([r, b]) => {
+    const keys = Object.keys(b).filter(k => k !== "res").sort();
+    const tags = keys.map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("");
     const st = b.res
-      ? (b.res.win ? `<span class="win">+${fmt(b.res.win)}</span>` : `<span class="lose">Keluar ${esc(b.res.n)}</span>`)
-      : `<span class="lose">${+r >= cur ? "Menunggu undian" : "Menghitung…"}</span>`;
-    return `<li><div><small>Putaran ${label(+r)}</small><div class="tags">${tags}</div></div>${st}</li>`;
-  }).join("") || `<li class="empty">Belum ada taruhan. Pilih angka lalu pasang.</li>`;
+      ? (b.res.win ? `<span class="st win">+${fmt(b.res.win)}</span>` : `<span class="st lose">Keluar <span class="ball mini">${esc(b.res.n)}</span></span>`)
+      : (+r >= cur ? `<span class="st wait">Menunggu undian</span>` : `<span class="st calc">Menghitung…</span>`);
+    return `<li class="bitem"><div class="bmeta"><small>Putaran ${dateLabel(+r)}</small><div class="tags">${tags}</div></div><div class="bres">${st}<small>${fmt(stakeOf(b))} koin</small></div></li>`;
+  }).join("") || `<li class="emptybox">Belum ada taruhan. Pilih angka lalu pasang.</li>`;
+  renderRound();
 }
-
-let betsAll = false;
 $("betsMore").onclick = () => { betsAll = !betsAll; renderBets(); };
+
+function renderAccount() {
+  const bet = +stats.bet || 0, win = +stats.win || 0, cnt = +stats.wins || 0, net = win - bet;
+  $("aBal").textContent = fmt(coins);
+  $("aName").textContent = meName || "Pemain";
+  $("aMail").textContent = (gUser && gUser.email) || "";
+  setAv($("aAv"), meName, gUser && gUser.photoURL);
+  $("stBet").textContent = fmt(bet);
+  $("stWin").textContent = fmt(win);
+  $("stCnt").textContent = fmt(cnt);
+  $("stNet").textContent = (net > 0 ? "+" : "") + fmt(net);
+  $("stNet").style.color = net < 0 ? "var(--bad)" : net > 0 ? "var(--jade)" : "";
+  $("stRtp").textContent = bet ? pctOf(win, bet) : "–";
+  $("aJoin").textContent = created ? "Bergabung sejak " + new Date(created).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
+  $("refill").hidden = coins >= 50;
+  const claimed = dailyAt === today();
+  $("daily").disabled = claimed;
+  $("daily").textContent = claimed ? "Bonus hari ini sudah diklaim" : `Klaim bonus harian ${fmt(DAILY)} koin`;
+  $("dailyNote").textContent = claimed
+    ? "Bonus berikutnya tersedia besok, setelah pukul 00.00 waktu setempat."
+    : "Bonus bisa diklaim sekali per hari, reset pukul 00.00 waktu setempat.";
+}
 
 /* Hitung kemenangan untuk putaran yang sudah selesai (juga saat pemain baru kembali online) */
 async function settle() {
@@ -511,6 +1043,7 @@ async function settle() {
         await update(ref(db), { [`users/${who}/coins`]: increment(win), [`users/${who}/stats/win`]: increment(win), [`users/${who}/stats/wins`]: increment(1) });
         push(ref(db, "feed"), { u: meName || who, n, win, t: now() }).catch(() => {});
         navigator.vibrate && navigator.vibrate([40, 60, 40]);
+        confetti();
         toast(`Angka ${n} keluar. Kamu menang ${fmt(win)} koin!`);
       }
     }
@@ -518,22 +1051,83 @@ async function settle() {
   finally { busy = false; }
 }
 
-function tick() {
-  const t = now(), r = roundOf(t), left = ROUND - (t % ROUND), sec = Math.ceil(left / 1000), shut = left < CLOSE;
-  $("rId").textContent = label(r);
-  $("cd").textContent = pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
-  $("cd").classList.toggle("closing", shut);
-  document.querySelector(".draw").style.setProperty("--p", (100 - left / ROUND * 100).toFixed(1));
-  $("place").disabled = shut;
-  $("place").textContent = shut ? "Taruhan ditutup" : "Pasang taruhan";
-  if (r !== lastR) {
-    lastR = r;
-    draw(r - 1).then(() => { renderBets(); settle(); });
-  }
-}
-setInterval(tick, 500);
-tick();
+/* Pemakaian data dari Firebase: setiap perubahan langsung memperbarui tampilan */
+onValue(query(ref(db, "results5"), orderByKey(), limitToLast(60)), s => {
+  const arr = [];
+  s.forEach(c => { arr.unshift([+c.key, (c.val() || {}).n]); });
+  hist = arr;
+  have = new Set(arr.map(([r]) => r));
+  renderHist();
+  if (!backfill.done) { backfill.done = true; backfill(); }
+  if (arr[0]) showBall(arr[0]);
+  renderStats(arr);
+  renderBets();
+  settle();
+}, fail);
 
+onValue(query(ref(db, "users"), orderByChild("coins"), limitToLast(10)), s => {
+  board = [];
+  s.forEach(c => { board.unshift([c.key, (c.val() || {}).coins || 0, (c.val() || {}).name || c.key]); });
+  renderLb();
+}, fail);
+
+onValue(query(ref(db, "feed"), orderByKey(), limitToLast(12)), s => {
+  feedArr = [];
+  s.forEach(c => { feedArr.unshift(c.val() || {}); });
+  renderFeed();
+}, fail);
+setInterval(() => { if (me) renderFeed(); }, 30000); /* perbarui teks "x menit lalu" */
+
+/* Animasi hasil: bola berputar sebentar sebelum berhenti di angka pemenang */
+function showBall([r, n]) {
+  if (r === lastKey) return;
+  const el = $("lastBall"), first = lastKey === null;
+  lastKey = r;
+  $("lastLbl").textContent = "Hasil " + label(r);
+  el.classList.remove("pop");
+  if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = n; el.classList.add("pop"); return; }
+  let k = 0;
+  el.classList.add("roll");
+  const iv = setInterval(() => {
+    el.textContent = rnd();
+    if (++k > 14) {
+      clearInterval(iv);
+      el.textContent = n;
+      el.classList.remove("roll");
+      el.classList.add("pop");
+    }
+  }, 80);
+}
+
+/* Navigasi bawah: tiap tombol menukar halaman yang tampil */
+const PAGES = ["pageMain", "pageHist", "pageBoard", "pageAccount"];
+const SLUG = { pageMain: "main", pageHist: "riwayat", pageBoard: "papan", pageAccount: "akun" };
+const fromHash = () => PAGES.find(p => SLUG[p] === location.hash.slice(1)) || "pageMain";
+function showPage(id) {
+  PAGES.forEach(p => { $(p).hidden = p !== id; });
+  for (const b of $("bnav").children) {
+    const on = b.dataset.page === id;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-current", on ? "page" : "false");
+  }
+  scrollTo(0, 0);
+}
+for (const b of $("bnav").children) b.onclick = () => {
+  navigator.vibrate && navigator.vibrate(8);
+  const h = SLUG[b.dataset.page];
+  location.hash === "#" + h ? showPage(b.dataset.page) : (location.hash = h);
+};
+addEventListener("hashchange", () => { if (me) showPage(fromHash()); });
+document.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => { location.hash = SLUG[b.dataset.go]; }; });
+
+/* Avatar: huruf pertama dengan warna tetap per nama, atau foto akun Google jika ada */
+function setAv(el, name, photo) {
+  el.textContent = initial(name);
+  el.style.setProperty("--h", hue(name));
+  if (photo) el.insertAdjacentHTML("beforeend", `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`);
+}
+
+/* Pasang taruhan: koin dipotong dulu (transaksi), lalu taruhan dicatat */
 $("place").onclick = async () => {
   if (!me) return;
   if (!picked.size) return toast("Pilih minimal satu angka dulu", true);
@@ -570,8 +1164,6 @@ $("refill").onclick = async () => {
 };
 
 /* Masuk hanya dengan akun Google. Data pemain disimpan per uid, username unik dicatat di usernames/{nama} */
-let meName = "", nameAt = 0, gUser = null;
-const WEEK = 6048e5, OK_NAME = /^[a-z0-9_]{3,16}$/;
 async function claimName(name, uid) {
   if ((await get(ref(db, "users/" + name))).exists()) return false; /* nama akun lama tetap dianggap terpakai */
   const tr = await runTransaction(ref(db, "usernames/" + name), v => v === null || v === uid ? uid : undefined);
@@ -579,7 +1171,7 @@ async function claimName(name, uid) {
 }
 function baseName(u) {
   const s = (u.displayName || (u.email || "").split("@")[0] || "").toLowerCase().normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 12);
+    .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 12);
   return s.length >= 3 ? s : "pemain";
 }
 async function login(u) {
@@ -610,27 +1202,24 @@ async function login(u) {
   document.body.classList.add("logged-in");
   showPage(fromHash());
   $("uName").textContent = meName;
-  subs.push(onValue(ref(db, `users/${me}/name`), s => { meName = s.val() || meName; $("uName").textContent = meName; setAv($("av")); }, fail));
+  setAv($("av"), meName, gUser.photoURL);
+  subs.push(onValue(ref(db, `users/${me}/name`), s => { meName = s.val() || meName; $("uName").textContent = meName; setAv($("av"), meName, gUser && gUser.photoURL); }, fail));
   subs.push(onValue(ref(db, `users/${me}/nameAt`), s => { nameAt = s.val() || 0; }, fail));
+  subs.push(onValue(ref(db, `users/${me}/created`), s => { created = s.val() || 0; renderAccount(); }, fail));
   subs.push(onValue(ref(db, `users/${me}/coins`), s => {
-    const c = s.val() || 0;
-    $("uCoins").textContent = fmt(c);
-    $("refill").hidden = c >= 50;
+    coins = s.val() || 0;
+    $("uCoins").textContent = fmt(coins);
+    renderAccount();
+    paint();
+    renderLb();
   }, fail));
   subs.push(onValue(query(ref(db, "bets5/" + me), orderByKey(), limitToLast(20)), s => {
     bets = s.val() || {};
     renderBets();
     settle();
   }, fail));
-  subs.push(onValue(ref(db, `users/${me}/stats`), s => {
-    const v = s.val() || {};
-    $("stBet").textContent = fmt(v.bet); $("stWin").textContent = fmt(v.win); $("stCnt").textContent = fmt(v.wins);
-  }, fail));
-  subs.push(onValue(ref(db, `users/${me}/daily`), s => {
-    const done = s.val() === today();
-    $("daily").disabled = done;
-    $("daily").textContent = done ? "Bonus hari ini sudah diklaim" : `Klaim bonus harian ${DAILY} koin`;
-  }, fail));
+  subs.push(onValue(ref(db, `users/${me}/stats`), s => { stats = s.val() || {}; renderAccount(); }, fail));
+  subs.push(onValue(ref(db, `users/${me}/daily`), s => { dailyAt = s.val() || ""; renderAccount(); }, fail));
   goOnline();
   renderLb();
   toast(fresh ? "Selamat datang! 1.000 koin virtual sudah masuk." : "Halo lagi, " + meName);
@@ -639,29 +1228,26 @@ async function login(u) {
 $("logout").onclick = () => {
   subs.forEach(u => u());
   if (me) set(ref(db, "online/" + me), null).catch(() => {});
-  subs = []; me = null; bets = {}; meName = ""; nameAt = 0;
+  subs = []; me = null; bets = {}; meName = ""; nameAt = 0; coins = 0; stats = {}; created = 0; dailyAt = "";
   if ($("prof").open) $("prof").close();
   signOut(auth).catch(() => {});
   $("game").hidden = true;
   $("userBox").hidden = true;
   $("login").hidden = false;
   $("bnav").hidden = true;
+  $("bdg").hidden = true;
   document.body.classList.remove("logged-in");
+  picked.clear();
   renderLb();
 };
 
 /* Menu profil: ganti username 1x seminggu */
-function setAv(el) {
-  el.textContent = (meName[0] || "?").toUpperCase();
-  const p = gUser && gUser.photoURL;
-  if (p) el.insertAdjacentHTML("beforeend", `<img src="${esc(p)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`);
-}
 const pMsg = (m, bad) => { $("pNote").textContent = m; $("pNote").classList.toggle("bad", !!bad); };
 function openProf() {
   const next = nameAt + WEEK, wait = next > now();
   $("pName").textContent = meName;
   $("pMail").textContent = (gUser && gUser.email) || "";
-  setAv($("pAv"));
+  setAv($("pAv"), meName, gUser && gUser.photoURL);
   $("pIn").value = meName;
   $("pIn").disabled = $("pSave").disabled = wait;
   pMsg(wait
@@ -704,6 +1290,12 @@ $("go").onclick = async () => {
   }
 };
 onAuthStateChanged(auth, u => { gUser = u; if (u) login(u); else if (me) $("logout").onclick(); });
+
+/* Jalankan tampilan awal setelah semua fungsi dan status siap */
+if (matchMedia("(min-width:880px)").matches) $("info").open = true;
+buildBoard();
+tick();
+setInterval(tick, 500);
 </script>
 </body>
 </html>
