@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lotre 2D: simulasi Coin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f3ec;--paper:#fbfdfb;--ink:#10291e;--mute:#587466;--line:#cfe2d5;--soft:#deeee3;--jade:#1e8a5a;--jade-d:#146843;--felt:#0f3d2e;--gold:#e8b64c;--bad:#b4471f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081a12;--paper:#0f2419;--ink:#e4f3ea;--mute:#93b4a2;--line:#1f3d2d;--soft:#163122;--jade:#2fae72;--jade-d:#238d5b;--felt:#0b2e22;--bad:#d0673f;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 10px;background:var(--felt);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--felt);font-size:15px}
+.user{display:flex;align-items:center;gap:8px;font-size:14px}
+.coin{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums}
+.coin::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.dot{width:8px;height:8px;border-radius:50%;background:#e06c4b}.dot.on{background:#6fe3a3}
+.wrap{max-width:1060px;margin:0 auto;padding:18px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid2{display:grid;gap:0 18px}
+@media(min-width:880px){.grid2{grid-template-columns:1.45fr 1fr}}
+h1{font-size:30px;line-height:1.1;margin-bottom:10px}
+h2{font-size:17px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row h2{margin:0}.panel>.row{margin-bottom:12px}
+.btn{background:var(--jade);color:#fff;font-weight:700;padding:12px 20px;border-radius:12px}
+.btn:hover{background:var(--jade-d)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.ghost{border:1px solid var(--line);padding:6px 12px;border-radius:10px;font-size:14px}
+.top .ghost{border-color:rgba(255,255,255,.3);color:#fff}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.login{max-width:470px;margin:48px auto}
+.login p{color:var(--mute)}
+.field{display:flex;gap:8px;margin:18px 0 4px}
+.field input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.draw{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:var(--felt) radial-gradient(circle at 50% 40%,rgba(232,182,76,.2),transparent 60%);color:#fff;border:0;border-radius:22px;padding:26px 16px;text-align:center}
+.draw small{display:block;color:#a9d3bd;font-size:13px}
+.draw b{font-size:26px;font-variant-numeric:tabular-nums}
+.cd.closing{color:var(--gold)}
+.ball{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-weight:800;color:var(--felt);background:radial-gradient(circle at 34% 28%,#fff6d8 0 12%,var(--gold) 45%,#b9861f 100%);font-variant-numeric:tabular-nums}
+.ball.big{width:128px;height:128px;font-size:58px;margin:0 auto 8px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ball.roll{animation:roll .25s linear infinite}
+@keyframes roll{50%{transform:rotate(10deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.ball.roll{animation:none}}
+.nums{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.nums button{aspect-ratio:1;border-radius:50%;background:var(--soft);font-weight:600;font-size:clamp(12px,2.6vw,16px);font-variant-numeric:tabular-nums}
+.nums button:hover{box-shadow:inset 0 0 0 2px var(--jade)}
+.nums button.on{background:var(--jade);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
+.chip.on{background:var(--gold);border-color:var(--gold);color:var(--felt)}
+.slip{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+.sum{font-size:14px;color:var(--mute);text-align:right}.sum b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.wide{width:100%;margin-top:14px}
+.list{list-style:none}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.list li:first-child{border-top:0}
+.list .me{color:var(--jade);font-weight:700}
+.list small{color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{background:var(--soft);border-radius:8px;padding:2px 8px;font-weight:700;font-size:13px}
+.tag i{font-style:normal;font-weight:400;color:var(--mute);margin-left:4px}
+.win{color:var(--jade);font-weight:800}.lose{color:var(--mute);font-size:13px;white-space:nowrap}
+.hist{display:flex;flex-wrap:wrap;gap:12px}
+.hist div{display:grid;justify-items:center;gap:3px;font-size:11px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:14px;overflow-x:auto}
+.tabs button{flex:1;padding:8px 10px;border-radius:9px;font-weight:600;font-size:14px;white-space:nowrap}
+.tabs button.on{background:var(--paper);color:var(--jade);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.nums.few{grid-template-columns:repeat(5,1fr)}
+.nums.two{grid-template-columns:1fr 1fr}
+.nums.two button{aspect-ratio:auto;border-radius:14px;padding:24px 0;font-size:20px}
+.stakeIn{width:92px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:14px}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats small,.mute{color:var(--mute);font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hc{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.hc .ball{width:34px;height:34px;font-size:14px}
+.hc.cold .ball{background:var(--soft);color:var(--ink)}
+.foot{text-align:center;font-size:12px;color:var(--mute);padding:6px 0 28px}
+.info{font-size:15px}
+.info summary{position:relative;padding-right:30px;cursor:pointer;list-style:none}
+.info summary::-webkit-details-marker{display:none}
+.info summary::after{content:"+";position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:22px;line-height:1;color:var(--mute)}
+.info[open] summary::after{content:"\2212"}
+.info[open] summary{margin-bottom:12px}
+.info summary h2{margin:0}
+.info p,.info ul{margin-bottom:10px}
+.info ul{padding-left:20px}
+.info>:last-child{margin-bottom:0}
+.pay{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:14px}
+.pay th,.pay td{text-align:left;vertical-align:top;padding:9px 6px;border-top:1px solid var(--line)}
+.pay th{border-top:0;font-weight:600;color:var(--mute)}
+.pay td:first-child{font-weight:700;white-space:nowrap}
+.pay th:last-child,.pay td:last-child{text-align:right;white-space:nowrap}
+.pay td:last-child{font-weight:800;color:var(--jade);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--felt);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;transition:.25s;max-width:92vw;z-index:9}
+.toast.show{transform:translate(-50%,0);opacity:1}.toast.bad{background:var(--bad)}
+@media(max-width:520px){#uName{display:none}.draw b{font-size:20px}.ball.big{width:104px;height:104px;font-size:46px}}
+.note.bad{color:var(--bad)}
+.pBtn{display:flex;align-items:center;gap:8px}
+.av{position:relative;overflow:hidden;display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--felt);font-weight:800;font-size:14px}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av.big{width:56px;height:56px;font-size:22px}
+.prof{margin:auto;width:min(420px,calc(100% - 32px));background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px}
+.prof::backdrop{background:rgba(8,26,18,.55)}
+.prof>.row{margin-bottom:14px}
+.pHead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.pHead b{display:block;font-size:18px}.pHead small{display:block}
+.prof .field{margin-top:6px}
+@media(max-width:400px){.user{gap:5px}.top{gap:8px}}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:2px;background:var(--felt);padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 26px rgba(0,0,0,.28)}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px 6px;border-radius:14px;color:#9fc4b1;font-size:10.5px;font-weight:700}
+.bnav .ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;transition:background .18s,transform .15s}
+.bnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bnav button.on{color:var(--gold)}
+.bnav button.on .ic{background:rgba(232,182,76,.16);transform:translateY(-2px)}
+body.logged-in .wrap{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+body.logged-in .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">2D</span>Lotre Hijau</div>
+  <div class="user" id="userBox" hidden>
+    <span class="dot" id="dot" title="Status koneksi database"></span>
+    <button class="pBtn" id="profBtn" aria-label="Profil"><span class="av" id="av"></span><span id="uName"></span></button>
+    <span class="coin" id="uCoins">0</span>
+    <button class="ghost" id="logout">Keluar</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel login" id="login">
+    <h1>Tebak dua angka, menangkan 70× Coin</h1>
+    <p>Undian berjalan setiap 5 menit.</p>
+    <button class="btn wide" id="go">Masuk dengan Google</button>
+    <p class="note">Coin hanya untuk simulasi, tidak bernilai uang dan tidak dapat ditukar.</p>
+  </section>
+
+  <div id="game" hidden>
+    <section class="page" id="pageMain">
+      <section class="panel draw">
+        <div><small>Putaran</small><b id="rId">--.--</b></div>
+        <div><div class="ball big" id="lastBall">--</div><small id="lastLbl" aria-live="polite">Belum ada hasil</small></div>
+        <div><small>Undian dalam</small><b class="cd" id="cd">--</b><small id="online"></small></div>
+      </section>
+      <section class="panel">
+        <div class="tabs" id="tabs" aria-label="Jenis taruhan"></div>
+        <div class="row">
+          <h2 id="modeTitle">Pilih angka 00–99</h2>
+          <div class="row"><button class="ghost" id="rand">Acak</button><button class="ghost" id="repeat">Ulangi terakhir</button><button class="ghost" id="clear">Kosongkan</button></div>
+        </div>
+        <div class="nums" id="nums"></div>
+        <div class="slip">
+          <div class="row">
+            <div class="chips" id="chips" aria-label="Coin per pilihan"><input class="stakeIn" id="stakeIn" type="number" min="1" inputmode="numeric" placeholder="Lainnya" aria-label="Jumlah Coin lain"</div>
+            <div class="sum">Total taruhan<b id="total">0</b></div>
+          </div>
+          <button class="btn wide" id="place">Pasang taruhan</button>
+          <p class="note" id="payNote"></p>
+        </div>
+      </section>
+      <details class="panel info" id="info">
+        <summary><h2>Cara main dan bayaran</h2></summary>
+        <p>Setiap putaran berlangsung 5 menit. Saat putaran berakhir, browser pemain yang sedang online mengundi satu angka acak 00–99. Hasil itu berlaku untuk semua pemain dan tidak bisa diubah lagi.</p>
+        <table class="pay">
+          <thead><tr><th>Jenis</th><th>Menang jika</th><th>Bayaran</th></tr></thead>
+          <tbody>
+            <tr><td>2D</td><td>Angkamu sama persis dengan hasil</td><td>70×</td></tr>
+            <tr><td>Colok</td><td>Digitmu muncul di hasil (digit 3 menang untuk 37, 83, atau 33)</td><td>4×</td></tr>
+            <tr><td>Besar/Kecil</td><td>Besar 50–99, kecil 00–49</td><td>1,9×</td></tr>
+            <tr><td>Ganjil/Genap</td><td>Sesuai sifat angka hasil (00 dihitung genap)</td><td>1,9×</td></tr>
+          </tbody>
+        </table>
+        <p>Koin langsung dipotong saat kamu memasang taruhan. Bayaran dihitung dari koin yang dipasang di tiap pilihan, lalu dijumlahkan. Contohnya, kamu pasang 10 koin di angka 07 dan 10 koin di 42, jadi totalnya 20 koin. Kalau yang keluar 42, kamu menerima 700 koin, untung bersih 680. Kemenangan otomatis masuk ke saldo setelah hasil keluar. Kalau saat itu kamu sedang offline, kemenangan dihitung begitu halaman dibuka lagi.</p>
+        <p>Kalau dirata-rata dalam jangka panjang, koin yang kembali ke pemain:</p>
+        <ul>
+          <li>2D: 70% (peluang 1 dari 100)</li>
+          <li>Colok: 76% (digit muncul di 19 dari 100 angka)</li>
+          <li>Besar/Kecil dan Ganjil/Genap: 95%</li>
+        </ul>
+        <p>Artinya koin pemain cenderung berkurang seiring waktu, sama seperti lotre sungguhan.</p>
+      </details>
+    </section>
+    <section class="page" id="pageHist" hidden>
+      <section class="panel"><div class="row"><h2>Riwayat hasil</h2><button class="ghost" id="histMore" hidden></button></div><div class="hist" id="hist"><p class="empty">Belum ada hasil.</p></div></section>
+      <section class="panel"><h2>Statistik 60 undian</h2>
+        <small class="mute">Paling sering keluar</small><div class="hc" id="hot"></div>
+        <small class="mute">Paling jarang keluar</small><div class="hc cold" id="cold"></div>
+        <p class="note" id="ratio">Belum ada data undian.</p>
+      </section>
+    </section>
+    <section class="page" id="pageBoard" hidden>
+      <section class="panel"><h2>Kemenangan terbaru</h2><ul class="list" id="feed"></ul></section>
+      <section class="panel"><h2>Peringkat koin</h2><ol class="list" id="lb"></ol></section>
+    </section>
+    <section class="page" id="pageAccount" hidden>
+      <section class="panel"><h2>Akun saya</h2>
+        <div class="stats"><div><b id="stBet">0</b><small>Total dipasang</small></div><div><b id="stWin">0</b><small>Total menang</small></div><div><b id="stCnt">0</b><small>Kali menang</small></div></div>
+        <div class="acts"><button class="btn" id="daily">Klaim bonus harian</button><button class="ghost" id="refill" hidden>Isi ulang 500 koin</button></div>
+      </section>
+      <section class="panel"><h2>Taruhan saya</h2><ul class="list" id="myBets"></ul></section>
+    </section>
+  </div>
+  <nav class="bnav" id="bnav" aria-label="Navigasi utama" hidden>
+    <button data-page="pageMain" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1.1" fill="currentColor" stroke="none"/></svg></span><span>Main</span></button>
+    <button data-page="pageHist"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span>Riwayat</span></button>
+    <button data-page="pageBoard"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3"/><path d="M12 13v3M9 20h6M10 20v-2h4v2"/></svg></span><span>Papan</span></button>
+    <button data-page="pageAccount"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 4.2-6 7-6s6 2 7 6"/></svg></span><span>Akun</span></button>
+  </nav>
+  <p class="foot">Permainan simulasi dengan koin virtual, bukan perjudian uang asli.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<dialog class="prof" id="prof" aria-labelledby="pTitle">
+  <div class="row"><h2 id="pTitle">Profil</h2><button class="ghost" id="pClose">Tutup</button></div>
+  <div class="pHead"><span class="av big" id="pAv"></span><div><b id="pName"></b><small class="mute" id="pMail"></small></div></div>
+  <label class="mute" for="pIn">Ganti username</label>
+  <div class="field"><input id="pIn" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn" id="pSave">Simpan</button></div>
+  <p class="note" id="pNote"></p>
+</dialog>
+
+<script type="module">
+/* Tempel aturan ini di Firebase Console > Realtime Database > Rules:
+{
+  "rules": {
+    ".read": true,
+    ".write": true,
+    "users": { ".indexOn": ["coins"] }
+  }
+}
+Aturan ini terbuka (mode uji), cukup untuk simulasi. */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import { getDatabase, ref, get, set, push, update, onValue, onDisconnect, runTransaction, query, orderByKey, orderByChild, limitToLast, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBEPzUM9EresZ-yvphzDusVs7AUqdLuCNQ",
+  authDomain: "mygame-68b24.firebaseapp.com",
+  databaseURL: "https://mygame-68b24-default-rtdb.firebaseio.com",
+  projectId: "mygame-68b24",
+  storageBucket: "mygame-68b24.firebasestorage.app",
+  messagingSenderId: "1003182873390",
+  appId: "1:1003182873390:web:aabf3248f759cbc9d678bf",
+  measurementId: "G-4C0MYZ19YW"
+};
+const app = initializeApp(firebaseConfig);
+isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
+const db = getDatabase(app);
+const auth = getAuth(app);
+auth.languageCode = "id";
+const gp = new GoogleAuthProvider();
+
+/* Putaran 5 menit disimpan di jalur results5 dan bets5 agar tidak tercampur data putaran 1 menit yang lama */
+const ROUND = 300000, CLOSE = 5000, PAY = 70, START = 1000, STAKES = [10, 50, 100, 500];
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const fmt = n => Number(n || 0).toLocaleString("id-ID");
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const rnd = () => pad(crypto.getRandomValues(new Uint32Array(1))[0] % 100);
+const label = r => new Date((r + 1) * ROUND).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+const DAILY = 200, today = () => new Date(now()).toLocaleDateString("sv-SE");
+const MODES = [
+  { id: "n", name: "2D", title: "Pilih angka 00–99", opts: [...Array(100).keys()].map(pad), note: "Tebak angka persis, menang 70× koin." },
+  { id: "c", name: "Colok", title: "Pilih digit 0–9", opts: [..."0123456789"], cls: "few", note: "Menang 4× jika digit itu muncul di hasil, misal 3 pada hasil 37 atau 83." },
+  { id: "s", name: "Besar/Kecil", title: "Besar 50–99, kecil 00–49", opts: ["besar", "kecil"], cls: "two", note: "Menang 1,9× jika tebakan besar atau kecil tepat." },
+  { id: "s", name: "Ganjil/Genap", title: "Tebak ganjil atau genap", opts: ["ganjil", "genap"], cls: "two", note: "Menang 1,9× jika tebakan ganjil atau genap tepat." }
+];
+function payout(k, a, n) {
+  const p = k[0], o = k.slice(1), v = +n;
+  if (p === "n") return o === n ? a * 70 : 0;
+  if (p === "c") return String(n).includes(o) ? a * 4 : 0;
+  if (p === "s") return { besar: v >= 50, kecil: v < 50, ganjil: v % 2 === 1, genap: v % 2 === 0 }[o] ? Math.floor(a * 1.9) : 0;
+  return 0;
+}
+let offset = 0, me = null, bets = {}, board = [], stake = STAKES[0], lastR = 0, lastKey = null, busy = false, subs = [], mode = MODES[0], lastBet = null;
+const picked = new Set();
+const now = () => Date.now() + offset;
+const roundOf = t => Math.floor(t / ROUND);
+
+function toast(msg, bad) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => { t.className = "toast"; }, 2800);
+}
+const fail = () => toast("Database menolak akses. Periksa Rules di Firebase Console.", true);
+
+onValue(ref(db, ".info/serverTimeOffset"), s => { offset = s.val() || 0; });
+onValue(ref(db, ".info/connected"), s => { $("dot").classList.toggle("on", !!s.val()); if (s.val()) goOnline(); });
+function goOnline() {
+  if (!me) return;
+  const p = ref(db, "online/" + me);
+  onDisconnect(p).remove().then(() => set(p, true)).catch(() => {});
+}
+onValue(ref(db, "online"), s => { $("online").textContent = Object.keys(s.val() || {}).length + " pemain online"; });
+
+/* Papan angka 00–99 dan pilihan koin */
+const optLabel = o => o.length > 2 ? o[0].toUpperCase() + o.slice(1) : o;
+const tagName = k => k[0] === "c" ? "Colok " + k.slice(1) : optLabel(k.slice(1));
+function buildBoard() {
+  $("nums").className = "nums " + (mode.cls || "");
+  $("nums").innerHTML = mode.opts.map(o => `<button data-n="${mode.id + o}" aria-pressed="false">${optLabel(o)}</button>`).join("");
+  $("modeTitle").textContent = mode.title;
+  $("payNote").textContent = mode.note + " Taruhan ditutup 5 detik sebelum undian.";
+  for (const t of $("tabs").children) t.classList.toggle("on", t.textContent === mode.name);
+  picked.clear();
+  paint();
+}
+MODES.forEach(m => {
+  const t = document.createElement("button");
+  t.textContent = m.name;
+  t.onclick = () => { mode = m; buildBoard(); };
+  $("tabs").append(t);
+});
+$("nums").onclick = e => {
+  const n = e.target.dataset && e.target.dataset.n;
+  if (!n) return;
+  picked.has(n) ? picked.delete(n) : picked.add(n);
+  paint();
+};
+STAKES.forEach(v => {
+  const c = document.createElement("button");
+  c.className = "chip"; c.textContent = fmt(v); c.dataset.v = v;
+  c.onclick = () => { stake = v; $("stakeIn").value = ""; paint(); };
+  $("chips").append(c);
+});
+function paint() {
+  for (const b of $("nums").children) {
+    const on = picked.has(b.dataset.n);
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  }
+  for (const c of $("chips").children) c.classList.toggle("on", +c.dataset.v === stake);
+  $("total").textContent = fmt(picked.size * stake);
+}
+$("rand").onclick = () => { picked.add(mode.id + mode.opts[Math.floor(Math.random() * mode.opts.length)]); paint(); };
+$("clear").onclick = () => { picked.clear(); paint(); };
+$("repeat").onclick = () => {
+  if (!lastBet) return toast("Belum ada taruhan untuk diulang", true);
+  mode = lastBet.mode; buildBoard();
+  lastBet.keys.forEach(k => picked.add(k));
+  stake = lastBet.stake; $("stakeIn").value = STAKES.includes(stake) ? "" : stake;
+  paint();
+};
+$("chips").append($("stakeIn"));
+$("stakeIn").oninput = e => { const v = Math.floor(+e.target.value); if (v > 0) { stake = v; paint(); } };
+buildBoard();
+/* Panel cara main langsung terbuka di layar lebar, ringkas di ponsel */
+if (matchMedia("(min-width:880px)").matches) $("info").open = true;
+
+/* Navigasi bawah: tiap tombol menukar halaman yang tampil */
+const PAGES = ["pageMain", "pageHist", "pageBoard", "pageAccount"];
+function showPage(id) {
+  PAGES.forEach(p => { $(p).hidden = p !== id; });
+  for (const b of $("bnav").children) b.classList.toggle("on", b.dataset.page === id);
+}
+for (const b of $("bnav").children) b.onclick = () => showPage(b.dataset.page);
+
+/* Undian: klien pertama yang melihat putaran berakhir menulis hasilnya (transaksi = hanya sekali) */
+const drawing = {};
+let have = new Set(), hist = [], histAll = false;
+function draw(r) {
+  if (r >= roundOf(now()) || have.has(r)) return Promise.resolve();
+  return drawing[r] || (drawing[r] = runTransaction(ref(db, "results5/" + r), cur => cur === null ? { n: rnd(), t: now() } : undefined)
+    .catch(async () => { const s = await get(ref(db, "results5/" + r)).catch(() => null); if (!s || !s.exists()) fail(); })
+    .finally(() => { delete drawing[r]; }));
+}
+/* Isi hasil putaran yang terlewat (saat tidak ada pemain online) agar riwayat selalu lengkap */
+function backfill() {
+  const cur = roundOf(now());
+  for (let r = cur - 60; r < cur; r++) draw(r);
+}
+function renderHist() {
+  const list = histAll ? hist : hist.slice(0, 12);
+  $("hist").innerHTML = list.length
+    ? list.map(([r, n]) => `<div><span class="ball">${esc(n)}</span>${label(r)}</div>`).join("")
+    : `<p class="empty">Belum ada hasil.</p>`;
+  $("histMore").hidden = hist.length <= 12;
+  $("histMore").textContent = histAll ? "Lebih sedikit" : `Lihat ${hist.length} hasil`;
+}
+$("histMore").onclick = () => { histAll = !histAll; renderHist(); };
+
+function showBall([r, n]) {
+  if (r === lastKey) return;
+  const el = $("lastBall"), first = lastKey === null;
+  lastKey = r;
+  $("lastLbl").textContent = "Hasil " + label(r);
+  if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = n; return; }
+  let k = 0;
+  el.classList.add("roll");
+  const iv = setInterval(() => {
+    el.textContent = rnd();
+    if (++k > 14) { clearInterval(iv); el.textContent = n; el.classList.remove("roll"); }
+  }, 80);
+}
+
+onValue(query(ref(db, "results5"), orderByKey(), limitToLast(60)), s => {
+  const arr = [];
+  s.forEach(c => { arr.unshift([+c.key, (c.val() || {}).n]); });
+  hist = arr;
+  have = new Set(arr.map(([r]) => r));
+  renderHist();
+  if (!backfill.done) { backfill.done = true; backfill(); }
+  if (arr[0]) showBall(arr[0]);
+  renderStats(arr);
+  settle();
+}, fail);
+
+onValue(query(ref(db, "users"), orderByChild("coins"), limitToLast(5)), s => {
+  board = [];
+  s.forEach(c => { board.unshift([c.key, (c.val() || {}).coins || 0, (c.val() || {}).name || c.key]); });
+  renderLb();
+}, fail);
+function renderStats(arr) {
+  if (!arr.length) return;
+  const f = {};
+  arr.forEach(([, n]) => { f[n] = (f[n] || 0) + 1; });
+  const all = [...Array(100).keys()].map(pad).sort((a, b) => (f[b] || 0) - (f[a] || 0));
+  const ball = n => `<span class="ball" title="Keluar ${f[n] || 0} kali">${n}</span>`;
+  $("hot").innerHTML = all.slice(0, 5).map(ball).join("");
+  $("cold").innerHTML = all.slice(-5).map(ball).join("");
+  const t = arr.length, big = arr.filter(([, n]) => +n >= 50).length, odd = arr.filter(([, n]) => +n % 2 === 1).length, pc = x => Math.round(x / t * 100) + "%";
+  $("ratio").textContent = `Besar ${pc(big)}, kecil ${pc(t - big)}. Ganjil ${pc(odd)}, genap ${pc(t - odd)}.`;
+}
+onValue(query(ref(db, "feed"), orderByKey(), limitToLast(6)), s => {
+  const a = [];
+  s.forEach(c => { a.unshift(c.val() || {}); });
+  $("feed").innerHTML = a.map(w => `<li><span>${esc(w.u)} <small>hasil ${esc(w.n)}</small></span><span class="win">+${fmt(w.win)}</span></li>`).join("")
+    || `<li class="empty">Belum ada pemenang.</li>`;
+}, fail);
+function renderLb() {
+  $("lb").innerHTML = board.map(([k, c, n], i) =>
+    `<li class="${k === me ? "me" : ""}"><span>${i + 1}. ${esc(n)}</span><b>${fmt(c)}</b></li>`
+  ).join("") || `<li class="empty">Belum ada pemain.</li>`;
+}
+
+function renderBets() {
+  const cur = roundOf(now());
+  const rows = Object.entries(bets).sort((a, b) => b[0] - a[0]).slice(0, 6);
+  $("myBets").innerHTML = rows.map(([r, b]) => {
+    const tags = Object.keys(b).filter(k => k !== "res").sort()
+      .map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("");
+    const st = b.res
+      ? (b.res.win ? `<span class="win">+${fmt(b.res.win)}</span>` : `<span class="lose">Keluar ${esc(b.res.n)}</span>`)
+      : `<span class="lose">${+r >= cur ? "Menunggu undian" : "Menghitung…"}</span>`;
+    return `<li><div><small>Putaran ${label(+r)}</small><div class="tags">${tags}</div></div>${st}</li>`;
+  }).join("") || `<li class="empty">Belum ada taruhan. Pilih angka lalu pasang.</li>`;
+}
+
+/* Hitung kemenangan untuk putaran yang sudah selesai (juga saat pemain baru kembali online) */
+async function settle() {
+  if (busy || !me) return;
+  busy = true;
+  const who = me;
+  try {
+    const cur = roundOf(now());
+    for (const [r, b] of Object.entries(bets)) {
+      if (b.res || +r >= cur) continue;
+      await draw(+r);
+      const s = await get(ref(db, "results5/" + r));
+      if (!s.exists() || who !== me) continue;
+      const n = s.val().n, win = Object.keys(b).reduce((w, k) => w + payout(k, +b[k] || 0, n), 0);
+      const tr = await runTransaction(ref(db, `bets5/${who}/${r}/res`), v => v ? undefined : { n, win });
+      if (!tr.committed) continue;
+      if (win) {
+        await update(ref(db), { [`users/${who}/coins`]: increment(win), [`users/${who}/stats/win`]: increment(win), [`users/${who}/stats/wins`]: increment(1) });
+        push(ref(db, "feed"), { u: meName || who, n, win, t: now() }).catch(() => {});
+        toast(`Angka ${n} keluar. Kamu menang ${fmt(win)} koin!`);
+      }
+    }
+  } catch (e) { /* dicoba lagi pada pembaruan berikutnya */ }
+  finally { busy = false; }
+}
+
+function tick() {
+  const t = now(), r = roundOf(t), left = ROUND - (t % ROUND), sec = Math.ceil(left / 1000), shut = left < CLOSE;
+  $("rId").textContent = label(r);
+  $("cd").textContent = pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
+  $("cd").classList.toggle("closing", shut);
+  $("place").disabled = shut;
+  $("place").textContent = shut ? "Taruhan ditutup" : "Pasang taruhan";
+  if (r !== lastR) {
+    lastR = r;
+    draw(r - 1).then(() => { renderBets(); settle(); });
+  }
+}
+setInterval(tick, 500);
+tick();
+
+$("place").onclick = async () => {
+  if (!me) return;
+  if (!picked.size) return toast("Pilih minimal satu angka dulu", true);
+  const t = now(), r = roundOf(t), total = picked.size * stake;
+  if (ROUND - (t % ROUND) < CLOSE) return toast("Taruhan ditutup. Tunggu putaran berikutnya.", true);
+  try {
+    const res = await runTransaction(ref(db, `users/${me}/coins`), c => c !== null && c >= total ? c - total : undefined);
+    if (!res.committed) return toast("Koin tidak cukup untuk taruhan ini", true);
+    const upd = {};
+    picked.forEach(k => { upd[`bets5/${me}/${r}/${k}`] = increment(stake); });
+    upd[`users/${me}/stats/bet`] = increment(total);
+    lastBet = { mode, keys: [...picked], stake };
+    await update(ref(db), upd);
+    toast(`Taruhan ${fmt(total)} koin dipasang untuk putaran ${label(r)}`);
+    picked.clear();
+    paint();
+  } catch (e) { fail(); }
+};
+
+$("daily").onclick = async () => {
+  try {
+    const res = await runTransaction(ref(db, `users/${me}/daily`), d => d === today() ? undefined : today());
+    if (!res.committed) return toast("Bonus hari ini sudah diklaim", true);
+    await update(ref(db), { [`users/${me}/coins`]: increment(DAILY) });
+    toast(`Bonus harian +${DAILY} koin`);
+  } catch (e) { fail(); }
+};
+
+$("refill").onclick = async () => {
+  try {
+    const res = await runTransaction(ref(db, `users/${me}/coins`), c => (c || 0) < 50 ? (c || 0) + 500 : undefined);
+    if (res.committed) toast("Isi ulang berhasil: +500 koin");
+  } catch (e) { fail(); }
+};
+
+/* Masuk hanya dengan akun Google. Data pemain disimpan per uid, username unik dicatat di usernames/{nama} */
+let meName = "", nameAt = 0, gUser = null;
+const WEEK = 6048e5, OK_NAME = /^[a-z0-9_]{3,16}$/;
+async function claimName(name, uid) {
+  if ((await get(ref(db, "users/" + name))).exists()) return false; /* nama akun lama tetap dianggap terpakai */
+  const tr = await runTransaction(ref(db, "usernames/" + name), v => v === null || v === uid ? uid : undefined);
+  return tr.committed;
+}
+function baseName(u) {
+  const s = (u.displayName || (u.email || "").split("@")[0] || "").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 12);
+  return s.length >= 3 ? s : "pemain";
+}
+async function login(u) {
+  if (me || login.busy) return;
+  login.busy = true;
+  const uid = u.uid;
+  let fresh = false, name = null;
+  try {
+    const res = await runTransaction(ref(db, `users/${uid}/coins`), c => c === null ? START : undefined);
+    fresh = res.committed;
+    name = (await get(ref(db, `users/${uid}/name`))).val();
+    if (!name) {
+      const b = baseName(u);
+      for (let i = 0; i < 12 && !name; i++) {
+        const n = i ? b.slice(0, 11) + "_" + (crypto.getRandomValues(new Uint32Array(1))[0] % 10000) : b;
+        if (await claimName(n, uid)) name = n;
+      }
+      if (!name) throw new Error("username");
+      await update(ref(db, "users/" + uid), { name, created: now() });
+    }
+  } catch (e) { login.busy = false; return fail(); }
+  login.busy = false;
+  me = uid; meName = name; gUser = u;
+  $("login").hidden = true;
+  $("game").hidden = false;
+  $("userBox").hidden = false;
+  $("bnav").hidden = false;
+  document.body.classList.add("logged-in");
+  showPage("pageMain");
+  $("uName").textContent = meName;
+  subs.push(onValue(ref(db, `users/${me}/name`), s => { meName = s.val() || meName; $("uName").textContent = meName; setAv($("av")); }, fail));
+  subs.push(onValue(ref(db, `users/${me}/nameAt`), s => { nameAt = s.val() || 0; }, fail));
+  subs.push(onValue(ref(db, `users/${me}/coins`), s => {
+    const c = s.val() || 0;
+    $("uCoins").textContent = fmt(c);
+    $("refill").hidden = c >= 50;
+  }, fail));
+  subs.push(onValue(query(ref(db, "bets5/" + me), orderByKey(), limitToLast(20)), s => {
+    bets = s.val() || {};
+    renderBets();
+    settle();
+  }, fail));
+  subs.push(onValue(ref(db, `users/${me}/stats`), s => {
+    const v = s.val() || {};
+    $("stBet").textContent = fmt(v.bet); $("stWin").textContent = fmt(v.win); $("stCnt").textContent = fmt(v.wins);
+  }, fail));
+  subs.push(onValue(ref(db, `users/${me}/daily`), s => {
+    const done = s.val() === today();
+    $("daily").disabled = done;
+    $("daily").textContent = done ? "Bonus hari ini sudah diklaim" : `Klaim bonus harian ${DAILY} koin`;
+  }, fail));
+  goOnline();
+  renderLb();
+  toast(fresh ? "Selamat datang! 1.000 koin virtual sudah masuk." : "Halo lagi, " + meName);
+}
+
+$("logout").onclick = () => {
+  subs.forEach(u => u());
+  if (me) set(ref(db, "online/" + me), null).catch(() => {});
+  subs = []; me = null; bets = {}; meName = ""; nameAt = 0;
+  if ($("prof").open) $("prof").close();
+  signOut(auth).catch(() => {});
+  $("game").hidden = true;
+  $("userBox").hidden = true;
+  $("login").hidden = false;
+  $("bnav").hidden = true;
+  document.body.classList.remove("logged-in");
+  renderLb();
+};
+
+/* Menu profil: ganti username 1x seminggu */
+function setAv(el) {
+  el.textContent = (meName[0] || "?").toUpperCase();
+  const p = gUser && gUser.photoURL;
+  if (p) el.insertAdjacentHTML("beforeend", `<img src="${esc(p)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`);
+}
+const pMsg = (m, bad) => { $("pNote").textContent = m; $("pNote").classList.toggle("bad", !!bad); };
+function openProf() {
+  const next = nameAt + WEEK, wait = next > now();
+  $("pName").textContent = meName;
+  $("pMail").textContent = (gUser && gUser.email) || "";
+  setAv($("pAv"));
+  $("pIn").value = meName;
+  $("pIn").disabled = $("pSave").disabled = wait;
+  pMsg(wait
+    ? "Username sudah diganti minggu ini. Bisa diganti lagi " + new Date(next).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "."
+    : "Username bisa diganti 1x seminggu. Gunakan 3–16 karakter: huruf, angka, atau garis bawah.");
+  $("prof").showModal();
+}
+async function saveName() {
+  const uid = me, old = meName, name = $("pIn").value.trim().toLowerCase();
+  if (!uid || saveName.busy) return;
+  if (name === old) return pMsg("Itu sudah username kamu.", true);
+  if (!OK_NAME.test(name)) return pMsg("Gunakan 3–16 karakter: huruf, angka, atau garis bawah.", true);
+  if (nameAt + WEEK > now()) return pMsg("Username hanya bisa diganti 1x seminggu.", true);
+  saveName.busy = true;
+  try {
+    if (!(await claimName(name, uid))) return pMsg("Username itu sudah dipakai pemain lain.", true);
+    const lock = await runTransaction(ref(db, `users/${uid}/nameAt`), v => (v || 0) + WEEK > now() ? undefined : now());
+    if (!lock.committed) { set(ref(db, "usernames/" + name), null).catch(() => {}); return pMsg("Username hanya bisa diganti 1x seminggu.", true); }
+    const upd = { [`users/${uid}/name`]: name };
+    if (old) upd["usernames/" + old] = null;
+    await update(ref(db), upd);
+    $("prof").close();
+    toast("Username diganti menjadi " + name);
+  } catch (e) { pMsg("Database menolak akses. Periksa Rules di Firebase Console.", true); }
+  finally { saveName.busy = false; }
+}
+$("profBtn").onclick = openProf;
+$("pClose").onclick = () => $("prof").close();
+$("pSave").onclick = saveName;
+$("pIn").addEventListener("keydown", e => { if (e.key === "Enter") saveName(); });
+
+$("go").onclick = async () => {
+  if (auth.currentUser) return login(auth.currentUser);
+  try { await signInWithPopup(auth, gp); }
+  catch (e) {
+    const c = e.code || "";
+    if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") return signInWithRedirect(auth, gp).catch(() => toast("Gagal masuk dengan Google. Coba lagi.", true));
+    if (c === "auth/unauthorized-domain") return toast("Domain situs ini belum diizinkan di Firebase Authentication.", true);
+    if (c !== "auth/popup-closed-by-user" && c !== "auth/cancelled-popup-request") toast("Gagal masuk dengan Google. Coba lagi.", true);
+  }
+};
+onAuthStateChanged(auth, u => { gUser = u; if (u) login(u); else if (me) $("logout").onclick(); });
+</script>
+</body>
+</html>
