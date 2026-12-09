@@ -129,6 +129,17 @@ body.logged-in .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 .bdg{position:absolute;top:1px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/17px system-ui,sans-serif;font-style:normal;text-align:center}
 .draw{position:relative;padding-bottom:36px}
 .draw::after{content:"";position:absolute;left:18px;right:18px;bottom:14px;height:4px;border-radius:9px;background:linear-gradient(90deg,var(--gold) calc(var(--p,0)*1%),rgba(255,255,255,.16) 0)}
+.bnav{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(368px,calc(100% - 24px));gap:10px;padding:9px;border-radius:34px;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.bnav button{height:60px;padding:0;gap:0;justify-content:center;border-radius:22px;background:rgba(255,255,255,.1);color:#d3eadf;transition:transform .12s,background .15s}
+.bnav button:active{transform:scale(.95)}
+.bnav button.on{background:var(--gold);color:var(--felt)}
+.bnav button>span:not(.ic){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bnav .ic{width:auto;height:auto;border-radius:0}
+.bnav button.on .ic{background:none;transform:none}
+.bnav svg{width:28px;height:28px}
+.bdg{top:6px;left:calc(50% + 8px)}
+body.logged-in .wrap{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
