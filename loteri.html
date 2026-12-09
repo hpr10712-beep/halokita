@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b2d">
+<title>Admin Panel · LotreVa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#071a12;--paper:#0e2219;--ink:#e6f4ec;--mute:#94b7a4;--line:#1d3b2c;--soft:#143024;--soft2:#112a1f;
+  --jade:#2fae72;--jade-d:#238d5b;--jade-l:#7fe9b1;--gold:#f2c35b;--gold-d:#c9962c;--bad:#e0724b;
+  --shadow:0 18px 40px -22px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;min-height:100vh;padding-bottom:40px}
+[hidden]{display:none!important}
+button{cursor:pointer;font:inherit;border:0;background:none;transition:transform .12s,filter .2s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Header */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
+.brand span{color:var(--gold)}
+.user-info{display:flex;align-items:center;gap:16px;font-size:14px}
+.btn-logout{padding:8px 16px;border-radius:8px;background:rgba(224,114,75,.15);color:var(--bad);font-weight:700}
+.btn-logout:hover{background:rgba(224,114,75,.25)}
+
+/* Layout */
+.wrap{max-width:1200px;margin:0 auto;padding:24px}
+.tabs{display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:12px;overflow-x:auto}
+.tabs button{padding:10px 20px;border-radius:10px;font-weight:700;color:var(--mute);white-space:nowrap}
+.tabs button.on{background:var(--soft);color:var(--jade)}
+.tabs button:hover:not(.on){background:var(--soft2)}
+
+/* Cards & Tables */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.badge{font-size:12px;background:var(--gold);color:#000;padding:2px 8px;border-radius:99px;font-weight:800}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+th{padding:12px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--soft2);vertical-align:middle}
+tr:hover td{background:var(--soft2)}
+.empty{padding:30px;text-align:center;color:var(--mute);font-size:14px}
+
+/* Buttons */
+.btn{padding:8px 12px;border-radius:8px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.btn.ok{background:rgba(47,174,114,.15);color:var(--jade)}
+.btn.ok:hover{background:rgba(47,174,114,.25)}
+.btn.no{background:rgba(224,114,75,.15);color:var(--bad)}
+.btn.no:hover{background:rgba(224,114,75,.25)}
+.btn.gold{background:rgba(242,195,91,.15);color:var(--gold)}
+.btn.gold:hover{background:rgba(242,195,91,.25)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* User Modal / Input */
+.search-bar{display:flex;gap:8px;margin-bottom:16px}
+.search-bar input{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);flex:1}
+.search-bar input:focus{outline:1px solid var(--jade)}
+.coin-input{width:80px;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--soft);color:var(--ink);text-align:center}
+
+/* Login Screen */
+.login-screen{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:99;padding:20px}
+.login-box{background:var(--paper);padding:40px;border-radius:24px;border:1px solid var(--line);text-align:center;max-width:400px;width:100%}
+.login-box h1{font-size:24px;margin-bottom:8px}
+.login-box p{color:var(--mute);margin-bottom:24px;font-size:14px}
+.btn-google{background:#fff;color:#333;padding:12px 24px;border-radius:99px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.btn-google img{width:20px;height:20px}
+.err{color:var(--bad);font-size:13px;margin-top:12px;font-weight:600}
+
+/* Responsive */
+@media(max-width:768px){
+  .table-wrap{overflow-x:auto}
+  table{min-width:600px}
+  .top{padding:12px 16px}
+  .wrap{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <h1>Admin Panel</h1>
+    <p>LotreVa Management System</p>
+    <button class="btn-google" id="btnLogin">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+      Masuk dengan Google
+    </button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">Lotre<span>Va</span> Admin</div>
+    <div class="user-info">
+      <span id="adminEmail" style="color:var(--mute)"></span>
+      <button class="btn-logout" id="btnLogout">Keluar</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs">
+      <button class="on" data-tab="deposits">Menunggu Deposit</button>
+      <button data-tab="withdraws">Menunggu Withdraw</button>
+      <button data-tab="users">Manajemen User</button>
+    </div>
+
+    <!-- Tab Deposits -->
+    <section id="tab-deposits" class="tab-content">
+      <div class="card">
+        <h2>Antrean Deposit <span class="badge" id="depCount">0</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Username</th>
+                <th>Nominal</th>
+                <th>ID Transaksi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="listDeposits"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab Withdraws -->
+    <section id="tab-withdraws" class="tab-content" hidden>
+      <div class="card">
+        <h2>Antrean Withdraw <span class="badge" id="wdCount">0</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Username</th>
+                <th>Nominal</th>
+                <th>Rekening Tujuan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="listWithdraws"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab Users -->
+    <section id="tab-users" class="tab-content" hidden>
+      <div class="card">
+        <h2>Manajemen User</h2>
+        <div class="search-bar">
+          <input type="text" id="searchUser" placeholder="Cari username atau UID...">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>UID</th>
+                <th>Saldo Koin</th>
+                <th>Total Menang</th>
+                <th>Tambah / Kurangi Koin</th>
+              </tr>
+            </thead>
+            <tbody id="listUsers"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--line);padding:12px 24px;border-radius:99px;font-weight:700;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .3s;z-index:100"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, update, onValue, query, orderByChild, equalTo, limitToLast, runTransaction, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+/* KONFIGURASI FIREBASE (Sama dengan aplikasi utama) */
+const firebaseConfig = {
+  apiKey: "AIzaSyBEPzUM9EresZ-yvphzDusVs7AUqdLuCNQ",
+  authDomain: "mygame-68b24.firebaseapp.com",
+  databaseURL: "https://mygame-68b24-default-rtdb.firebaseio.com",
+  projectId: "mygame-68b24",
+  storageBucket: "mygame-68b24.firebasestorage.app",
+  messagingSenderId: "1003182873390",
+  appId: "1:1003182873390:web:aabf3248f759cbc9d678bf",
+  measurementId: "G-4C0MYZ19YW"
+};
+
+/* ==========================================
+   GANTI DENGAN EMAIL ADMIN KAMU DI SINI
+   ========================================== */
+const ADMIN_EMAILS = [
+  "admin@gmail.com", 
+  "emailkamu@gmail.com"
+];
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+const gp = new GoogleAuthProvider();
+
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString("id-ID");
+
+function toast(msg, isErr) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.color = isErr ? "var(--bad)" : "var(--ink)";
+  t.style.opacity = "1";
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.style.opacity = "0", 3000);
+}
+
+/* Auth Logic */
+$("btnLogin").onclick = async () => {
+  try { await signInWithPopup(auth, gp); } 
+  catch (e) { $("loginErr").textContent = "Gagal login: " + e.message; }
+};
+
+$("btnLogout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, u => {
+  if (u) {
+    if (ADMIN_EMAILS.includes(u.email.toLowerCase())) {
+      // Login Berhasil
+      $("loginScreen").hidden = true;
+      $("app").hidden = false;
+      $("adminEmail").textContent = u.email;
+      initAdmin();
+    } else {
+      // Bukan Admin
+      signOut(auth);
+      $("loginErr").textContent = "Akses Ditolak: Email Anda bukan Admin.";
+    }
+  } else {
+    $("loginScreen").hidden = false;
+    $("app").hidden = true;
+  }
+});
+
+/* Tab Logic */
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('.tab-content').forEach(c => c.hidden = true);
+    btn.classList.add('on');
+    $("tab-" + btn.dataset.tab).hidden = false;
+  };
+});
+
+/* Init Data Listeners */
+function initAdmin() {
+  // 1. Listen Pending Deposits
+  onValue(query(ref(db, "deposits"), orderByChild("status"), equalTo("pending")), snapshot => {
+    const data = snapshot.val() || {};
+    const arr = Object.entries(data).map(([id, val]) => ({ id, ...val })).sort((a,b) => b.at - a.at);
+    $("depCount").textContent = arr.length;
+    
+    $("listDeposits").innerHTML = arr.length ? arr.map(d => `
+      <tr>
+        <td>${new Date(d.at).toLocaleString("id-ID")}</td>
+        <td><b>${d.name || d.uid}</b></td>
+        <td style="color:var(--gold);font-weight:800">${fmt(d.amount)}</td>
+        <td>${d.txid ? `<code style="background:var(--soft);padding:2px 6px;border-radius:4px">${d.txid}</code>` : "-"}</td>
+        <td>
+          <div class="actions">
+            <button class="btn ok" onclick="updateStatus('deposits', '${d.id}', 'approved')">✓ Setujui</button>
+            <button class="btn no" onclick="updateStatus('deposits', '${d.id}', 'rejected')">✗ Tolak</button>
+          </div>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="5" class="empty">Tidak ada antrean deposit.</td></tr>`;
+  });
+
+  // 2. Listen Pending Withdraws
+  onValue(query(ref(db, "withdraws"), orderByChild("status"), equalTo("pending")), snapshot => {
+    const data = snapshot.val() || {};
+    const arr = Object.entries(data).map(([id, val]) => ({ id, ...val })).sort((a,b) => b.at - a.at);
+    $("wdCount").textContent = arr.length;
+
+    $("listWithdraws").innerHTML = arr.length ? arr.map(w => `
+      <tr>
+        <td>${new Date(w.at).toLocaleString("id-ID")}</td>
+        <td><b>${w.name || w.uid}</b></td>
+        <td style="color:var(--gold);font-weight:800">${fmt(w.amount)}</td>
+        <td>${w.dest ? `<span style="font-size:12px">${w.dest}</span>` : "-"}</td>
+        <td>
+          <div class="actions">
+            <button class="btn ok" onclick="updateStatus('withdraws', '${w.id}', 'approved')">✓ Setujui</button>
+            <button class="btn no" onclick="updateStatus('withdraws', '${w.id}', 'rejected')">✗ Tolak</button>
+          </div>
+        </td>
+      </tr>
+    `).join("") : `<tr><td colspan="5" class="empty">Tidak ada antrean withdraw.</td></tr>`;
+  });
+
+  // 3. Listen Users (Limit 50 untuk performa)
+  onValue(query(ref(db, "users"), limitToLast(50)), snapshot => {
+    const data = snapshot.val() || {};
+    renderUsers(Object.entries(data).map(([uid, val]) => ({ uid, ...val })));
+  });
+}
+
+/* Render Users */
+function renderUsers(users) {
+  $("listUsers").innerHTML = users.length ? users.map(u => `
+    <tr>
+      <td><b>${u.name || "Pemain"}</b></td>
+      <td style="font-size:11px;color:var(--mute)">${u.uid}</td>
+      <td style="color:var(--jade);font-weight:800">${fmt(u.coins)}</td>
+      <td>${fmt(u.stats?.win || 0)}</td>
+      <td>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="number" id="adj-${u.uid}" class="coin-input" placeholder="0">
+          <button class="btn gold" onclick="adjustCoins('${u.uid}', 1)">+</button>
+          <button class="btn no" onclick="adjustCoins('${u.uid}', -1)">-</button>
+        </div>
+      </td>
+    </tr>
+  `).join("") : `<tr><td colspan="5" class="empty">Belum ada user.</td></tr>`;
+}
+
+/* Filter Users Pencarian */
+$("searchUser").oninput = e => {
+  const q = e.target.value.toLowerCase();
+  const rows = $("listUsers").querySelectorAll("tr");
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? "" : "none";
+  });
+};
+
+/* Aksi Update Status (Approve/Reject) */
+window.updateStatus = async (node, id, status) => {
+  if (!confirm(`Yakin ingin mengubah status menjadi ${status.toUpperCase()}?`)) return;
+  try {
+    await update(ref(db, `${node}/${id}`), { status, doneAt: Date.now() });
+    toast(`Berhasil update status ke ${status}`);
+  } catch (e) {
+    toast("Gagal update: " + e.message, true);
+  }
+};
+
+/* Aksi Tambah/Kurangi Koin User */
+window.adjustCoins = async (uid, sign) => {
+  const input = $(`adj-${uid}`);
+  const amt = parseInt(input.value, 10);
+  if (!amt || amt <= 0) return toast("Masukkan nominal yang valid.", true);
+  
+  const finalAmt = amt * sign;
+  if (!confirm(`Yakin ingin ${sign > 0 ? 'MENAMBAH' : 'MENGURANGI'} ${fmt(amt)} koin untuk user ini?`)) return;
+
+  try {
+    await runTransaction(ref(db, `users/${uid}/coins`), c => {
+      const curr = c || 0;
+      if (sign < 0 && curr < amt) return undefined; // Cegah saldo minus
+      return curr + finalAmt;
+    }).then(res => {
+      if (res.committed) {
+        toast(`Saldo berhasil diubah (${sign > 0 ? '+' : '-'}${fmt(amt)})`);
+        input.value = "";
+      } else {
+        toast("Gagal: Saldo user tidak cukup untuk dikurangi.", true);
+      }
+    });
+  } catch (e) {
+    toast("Error: " + e.message, true);
+  }
+};
+</script>
+</body>
+  </html>
