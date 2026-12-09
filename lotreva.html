@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d3b2d">
-<title>Lotre Hijau · Simulasi 2D</title>
+<title>LotreVa · Tempat pembelian lotre 2D</title>
 <link rel="icon" type="image/png" sizes="128x128" href="https://i.ibb.co/1GQWYtsG/file-0000000015a482119e61e415896ff5da.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://i.ibb.co/1GQWYtsG/file-0000000015a482119e61e415896ff5da.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -419,8 +419,8 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 <div class="fx" id="fx" aria-hidden="true"></div>
 <header class="top">
   <div class="brand">
-    <span class="logo">LH<img src="https://i.ibb.co/1GQWYtsG/file-0000000015a482119e61e415896ff5da.png" width="40" height="40" alt="LotreVa" referrerpolicy="no-referrer" onerror="this.remove()"></span>
-    <span class="brand-t"><b>Lotre Hijau</b><small>Simulasi koin virtual</small></span>
+    <span class="logo">LV<img src="https://i.ibb.co/1GQWYtsG/file-0000000015a482119e61e415896ff5da.png" width="40" height="40" alt="LotreVa" referrerpolicy="no-referrer" onerror="this.remove()"></span>
+    <span class="brand-t"><b>LotreVa</b><small>Indonesia Lotre</small></span>
   </div>
   <div class="user" id="userBox" hidden>
     <span class="dot" id="dot" title="Status koneksi database"></span>
@@ -438,9 +438,8 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       <h1>Tebak dua angka, menangkan 70× Coin</h1>
       <p class="lead">Pilih angka 00–99, pasang koin, lalu tunggu hasil undian berikutnya. Hasilnya acak dan sama untuk semua pemain.</p>
       <ul class="perks">
-        <li><i>1</i><span>Dapat 1.000 koin virtual saat pertama masuk</span></li>
-        <li><i>2</i><span>Bonus harian 200 koin setiap hari</span></li>
-        <li><i>3</i><span>Riwayat, statistik, dan papan peringkat lengkap</span></li>
+        <li><i>1</i><span>Bonus harian 200 koin setiap hari</span></li>
+        <li><i>2</i><span>Riwayat, statistik, dan papan peringkat lengkap</span></li>
       </ul>
       <button class="btn wide" id="go"><span class="gico" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Masuk dengan Google</button>
       <p class="note">Coin hanya untuk simulasi, tidak bernilai uang dan tidak dapat ditukar.</p>
@@ -672,7 +671,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       </section>
     </section>
 
-    <!-- ===== Akun saya & taruhan saya ===== -->
+    <!-- ===== Akun saya & taruhan ===== -->
     <section class="page" id="pageAccount" hidden>
       <section class="panel">
         <div class="phero">
@@ -692,7 +691,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
           </div>
           <div class="bcta">
             <button class="btn" id="daily">Klaim bonus harian</button>
-            <button class="ghost" id="refill" hidden>Isi ulang 500 koin</button>
             <p class="bnote" id="dailyNote"></p>
           </div>
         </div>
@@ -801,7 +799,7 @@ auth.languageCode = "id";
 const gp = new GoogleAuthProvider();
 
 /* Putaran 5 menit disimpan di jalur results5 dan bets5 agar tidak tercampur data putaran 1 menit yang lama */
-const ROUND = 300000, CLOSE = 5000, START = 1000, DAILY = 200, STAKES = [10, 50, 100, 500], WEEK = 6048e5;
+const ROUND = 300000, CLOSE = 5000, DAILY = 200, STAKES = [10, 50, 100, 500], WEEK = 6048e5;
 const RING = 2 * Math.PI * 36; /* keliling lingkaran hitung mundur */
 const MULT = { n: 70, c: 4, s: 1.9 }; /* pengali bayaran per jenis taruhan */
 const OK_NAME = /^[a-z0-9_]{3,16}$/;
@@ -1138,7 +1136,6 @@ function renderAccount() {
   $("stNet").style.color = net < 0 ? "var(--bad)" : net > 0 ? "var(--jade)" : "";
   $("stRtp").textContent = bet ? pctOf(win, bet) : "–";
   $("aJoin").textContent = created ? "Bergabung sejak " + new Date(created).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
-  $("refill").hidden = coins >= 50;
   const claimed = dailyAt === today();
   $("daily").disabled = claimed;
   $("daily").textContent = claimed ? "Bonus hari ini sudah diklaim" : `Klaim bonus harian ${fmt(DAILY)} koin`;
@@ -1535,13 +1532,6 @@ $("daily").onclick = async () => {
   } catch (e) { fail(); }
 };
 
-$("refill").onclick = async () => {
-  try {
-    const res = await runTransaction(ref(db, `users/${me}/coins`), c => (c || 0) < 50 ? (c || 0) + 500 : undefined);
-    if (res.committed) toast("Isi ulang berhasil: +500 koin");
-  } catch (e) { fail(); }
-};
-
 /* Masuk hanya dengan akun Google. Data pemain disimpan per uid, username unik dicatat di usernames/{nama} */
 async function claimName(name, uid) {
   if ((await get(ref(db, "users/" + name))).exists()) return false; /* nama akun lama tetap dianggap terpakai */
@@ -1559,7 +1549,7 @@ async function login(u) {
   const uid = u.uid;
   let fresh = false, name = null;
   try {
-    const res = await runTransaction(ref(db, `users/${uid}/coins`), c => c === null ? START : undefined);
+    const res = await runTransaction(ref(db, `users/${uid}/coins`), c => c === null ? 0 : undefined);
     fresh = res.committed;
     name = (await get(ref(db, `users/${uid}/name`))).val();
     if (!name) {
@@ -1615,7 +1605,7 @@ async function login(u) {
   subs.push(onValue(ref(db, `users/${me}/daily`), s => { dailyAt = s.val() || ""; renderAccount(); }, fail));
   goOnline();
   renderLb();
-  toast(fresh ? "Selamat datang! 1.000 koin virtual sudah masuk." : "Halo lagi, " + meName);
+  toast(fresh ? "Selamat datang, " + meName + "!" : "Halo lagi, " + meName);
 }
 
 $("logout").onclick = () => {
@@ -1644,50 +1634,50 @@ function openProf() {
   $("pMail").textContent = (gUser && gUser.email) || "";
   setAv($("pAv"), meName, gUser && gUser.photoURL);
   $("pIn").value = meName;
-  $("pIn").disabled = $("pSave").disabled = wait;
-  pMsg(wait
-    ? "Username sudah diganti minggu ini. Bisa diganti lagi " + new Date(next).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + "."
-    : "Username bisa diganti 1x seminggu. Gunakan 3–16 karakter: huruf, angka, atau garis bawah.");
+  $("pIn").disabled = wait;
+  $("pSave").disabled = wait;
+  pMsg(wait ? "Username hanya bisa diganti sekali seminggu." : "Gunakan huruf kecil, angka, atau garis bawah.");
   $("prof").showModal();
-}
-async function saveName() {
-  const uid = me, old = meName, name = $("pIn").value.trim().toLowerCase();
-  if (!uid || saveName.busy) return;
-  if (name === old) return pMsg("Itu sudah username kamu.", true);
-  if (!OK_NAME.test(name)) return pMsg("Gunakan 3–16 karakter: huruf, angka, atau garis bawah.", true);
-  if (nameAt + WEEK > now()) return pMsg("Username hanya bisa diganti 1x seminggu.", true);
-  saveName.busy = true;
-  try {
-    if (!(await claimName(name, uid))) return pMsg("Username itu sudah dipakai pemain lain.", true);
-    const lock = await runTransaction(ref(db, `users/${uid}/nameAt`), v => (v || 0) + WEEK > now() ? undefined : now());
-    if (!lock.committed) { set(ref(db, "usernames/" + name), null).catch(() => {}); return pMsg("Username hanya bisa diganti 1x seminggu.", true); }
-    const upd = { [`users/${uid}/name`]: name };
-    if (old) upd["usernames/" + old] = null;
-    await update(ref(db), upd);
-    $("prof").close();
-    toast("Username diganti menjadi " + name);
-  } catch (e) { pMsg("Database menolak akses. Periksa Rules di Firebase Console.", true); }
-  finally { saveName.busy = false; }
 }
 $("profBtn").onclick = $("profBtn2").onclick = openProf;
 $("pClose").onclick = () => $("prof").close();
 $("pSave").onclick = saveName;
 $("pIn").addEventListener("keydown", e => { if (e.key === "Enter") saveName(); });
 
+async function saveName() {
+  const uid = me, old = meName, name = $("pIn").value.trim().toLowerCase();
+  if (!uid || saveName.busy) return;
+  if (name === old) return pMsg("Itu sudah username kamu.", true);
+  if (!OK_NAME.test(name)) return pMsg("Gunakan 3–16 karakter: huruf kecil, angka, atau _", true);
+  if (nameAt + WEEK > now()) return pMsg("Username hanya bisa diganti sekali seminggu.", true);
+  saveName.busy = true;
+  try {
+    if (!(await claimName(name, uid))) return pMsg("Username sudah dipakai orang lain.", true);
+    const res = await runTransaction(ref(db, `users/${uid}/name`), v => v === old ? name : undefined);
+    if (!res.committed) { set(ref(db, "usernames/" + name), null); return pMsg("Gagal mengganti username, coba lagi.", true); }
+    const upd = { [`users/${uid}/name`]: name, [`users/${uid}/nameAt`]: now() };
+    if (old) upd["usernames/" + old] = null;
+    await update(ref(db), upd);
+    $("prof").close();
+    toast("Username diganti menjadi " + name);
+  } catch (e) { pMsg("Database menolak akses. Periksa aturan.", true); }
+  finally { saveName.busy = false; }
+}
+
 $("go").onclick = async () => {
   if (auth.currentUser) return login(auth.currentUser);
   try { await signInWithPopup(auth, gp); }
   catch (e) {
     const c = e.code || "";
-    if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") return signInWithRedirect(auth, gp).catch(() => toast("Gagal masuk dengan Google. Coba lagi.", true));
-    if (c === "auth/unauthorized-domain") return toast("Domain situs ini belum diizinkan di Firebase Authentication.", true);
-    if (c !== "auth/popup-closed-by-user" && c !== "auth/cancelled-popup-request") toast("Gagal masuk dengan Google. Coba lagi.", true);
+    if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") try { await signInWithRedirect(auth, gp); } catch (e2) { toast("Gagal masuk. Coba lagi.", true); }
+    else if (c === "auth/unauthorized-domain") return toast("Domain belum diizinkan di Firebase Auth.", true);
+    else if (c !== "auth/popup-closed-by-user" && c !== "auth/cancelled-popup-request") toast("Gagal masuk: " + c, true);
   }
 };
-onAuthStateChanged(auth, u => { gUser = u; if (u) login(u); else if (me) $("logout").onclick(); });
+onAuthStateChanged(auth, u => { gUser = u; if (u) login(u); });
 
 /* Jalankan tampilan awal setelah semua fungsi dan status siap */
-if (matchMedia("(min-width:880px)").matches) $("info").open = true;
+if (matchMedia("(min-width: 880px)").matches) $("info").open = true;
 buildBoard();
 tick();
 setInterval(tick, 500);
