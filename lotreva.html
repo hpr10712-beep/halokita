@@ -592,202 +592,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ball-flip.mini .dg i {
   font-size: 10px;
 }
-/* ===== Desain Baru Undian & Timer ===== */
-.draw {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 24px 16px;
-  gap: 16px;
-}
-.draw-head { text-align: center; margin-bottom: 5px; }
-.u-title {
-  font-size: 46px;
-  font-weight: 800;
-  color: #f2c35b;
-  letter-spacing: 2px;
-  text-shadow: 3px 3px 0 #b2831f, 6px 6px 0 #0a2c21;
-  margin: 0 0 4px;
-  line-height: 1;
-  font-family: "Bricolage Grotesque", sans-serif;
-}
-.u-sub {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 6px;
-  margin-top: 8px;
-}
-.u-sub span {
-  height: 2px;
-  width: 50px;
-  background: #f2c35b;
-  position: relative;
-}
-.u-sub span::before, .u-sub span::after {
-  content: "";
-  position: absolute;
-  top: -4px;
-  width: 10px; height: 10px;
-  background: #f2c35b;
-  transform: rotate(45deg);
-}
-.u-sub span::before { left: -5px; }
-.u-sub span::after { right: -5px; }
-
-.draw-info-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  max-width: 600px;
-  margin: 16px 0 10px;
-}
-.draw-info-row > div { flex: 1; }
-.draw-info-row .dside { justify-items: center; text-align: center; display: grid; gap: 4px;}
-.draw-info-row .dside.r { justify-items: center; text-align: center; }
-.draw-info-row .dmid { gap: 6px; display: grid; justify-items: center;}
-
-.timer-box {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin: 10px 0 20px;
-}
-.timer-box::before {
-  content: "";
-  position: absolute;
-  inset: 20px;
-  background: radial-gradient(circle, rgba(111, 227, 163, 0.15), transparent 60%);
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-}
-.big-ring {
-  position: relative;
-  width: 300px;
-  height: 300px;
-  z-index: 1;
-}
-.ring-svg {
-  width: 100%; height: 100%;
-  position: absolute; inset: 0;
-}
-.ring-nums {
-  position: absolute; inset: 0;
-  pointer-events: none;
-}
-.ring-nums span {
-  position: absolute;
-  top: 50%; left: 50%;
-  margin: -12px 0 0 -12px;
-  width: 24px; height: 24px;
-  display: grid; place-items: center;
-  color: #f2c35b;
-  font-size: 16px;
-  font-weight: 800;
-}
-.timer-center-content {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-}
-.lotreva-txt {
-  font-size: 11px;
-  letter-spacing: 3px;
-  color: #f2c35b;
-  font-weight: 800;
-  margin-bottom: 8px;
-}
-.flip-timer {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.tdig {
-  background: linear-gradient(180deg, #ffe49a, #f2c35b 55%, #c9962c);
-  color: #0d3b2d;
-  width: 36px;
-  height: 48px;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  font-size: 28px;
-  font-weight: 800;
-  position: relative;
-  box-shadow: 0 4px 0 #a87a1f, inset 0 1px 0 #fff;
-}
-.tdig::after {
-  content: "";
-  position: absolute;
-  top: 50%; left: 0; right: 0;
-  height: 2px;
-  background: #0d3b2d;
-  opacity: 0.3;
-  transform: translateY(-50%);
-  z-index: 3;
-}
-.tcolon {
-  color: #f2c35b;
-  font-size: 24px;
-  font-weight: 800;
-  margin: 0 2px;
-}
-.flip-labels {
-  display: flex;
-  gap: 24px;
-  margin-top: 8px;
-  color: #8cbca2;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-.bottom-arc {
-  position: absolute;
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #0a2c21;
-  color: #f2c35b;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 4px;
-  padding: 4px 16px;
-  border-radius: 20px;
-  border: 1px solid #f2c35b;
-  z-index: 2;
-}
-.big-ring .prg {
-  stroke-dasharray: 490.09;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset .5s linear, stroke .3s;
-}
-.big-ring .prg.shut { stroke: #ff8a6b; }
-.flip-timer.closing .tdig {
-  background: linear-gradient(180deg, #ff8a6b, #e0724b 55%, #a33a19);
-  color: #fff;
-}
-.flip-timer.closing .tcolon { color: #e0724b; }
-
-@media (max-width: 520px) {
-  .draw{padding:18px 14px;gap:10px;}
-  .draw-info-row { flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .draw-info-row > div { flex: 1 1 100%; justify-items: center; text-align: center; }
-  .u-title { font-size: 38px; }
-  .big-ring { width: 260px; height: 260px; }
-  .tdig { width: 30px; height: 42px; font-size: 24px; }
-  .tcolon { font-size: 20px; }
-  .flip-labels { gap: 18px; }
-  #lastBall { width: 134px; height: 102px; padding: 8px; }
-}
 </style>
 </head>
 <body>
@@ -824,53 +628,24 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 
   <div id="game" hidden>
     <section class="page" id="pageMain">
-  <section class="panel draw" id="drawPanel" aria-label="Undian">
-  <div class="draw-head">
-    <h2 class="u-title">UNDIAN</h2>
-    <div class="u-sub"><span></span> DALAM <span></span></div>
-  </div>
-
-  <div class="draw-info-row">
-    <div class="dside">
-      <span class="lbl">Putaran</span>
-      <b class="rid" id="rId">--.--</b>
-    </div>
-    <div class="dmid">
-      <div class="ball big" id="lastBall">--</div>
-      <span class="lbl" id="lastLbl" aria-live="polite">Belum ada hasil</span>
-    </div>
-    <div class="dside r">
-      <span class="lbl">Online</span>
-      <div class="dsub"><i></i><span id="online">0 pemain</span></div>
-    </div>
-  </div>
-
-  <div class="timer-box">
-    <div class="big-ring">
-      <svg viewBox="0 0 200 200" class="ring-svg">
-        <circle cx="100" cy="100" r="98" fill="none" stroke="#f2c35b" stroke-width="2"/>
-        <circle cx="100" cy="100" r="90" fill="none" stroke="#f2c35b" stroke-width="10" stroke-dasharray="2 7.42" opacity="0.4"/>
-        <circle class="prg" id="ringPrg" cx="100" cy="100" r="78" fill="none" stroke="#f2c35b" stroke-width="8" transform="rotate(-90 100 100)" stroke-linecap="round"/>
-        <circle cx="100" cy="100" r="72" fill="#0a2c21" stroke="#14503d" stroke-width="4"/>
-      </svg>
-
-      <div class="ring-nums">
-        <span style="transform: rotate(0deg) translateY(-82px) rotate(0deg)">5</span>
-        <span style="transform: rotate(72deg) translateY(-82px) rotate(-72deg)">1</span>
-        <span style="transform: rotate(144deg) translateY(-82px) rotate(-144deg)">2</span>
-        <span style="transform: rotate(216deg) translateY(-82px) rotate(-216deg)">3</span>
-        <span style="transform: rotate(288deg) translateY(-82px) rotate(-288deg)">4</span>
-      </div>
-
-      <div class="timer-center-content">
-        <span class="lotreva-txt">LOTREVA</span>
-        <div class="flip-timer" id="cd">--:--</div>
-        <div class="flip-labels"><span>menit</span><span>detik</span></div>
-      </div>
-    </div>
-    <div class="bottom-arc">5 MENIT</div>
-  </div>
-</section>
+      <section class="panel draw" id="drawPanel" aria-label="Undian">
+        <div class="dside">
+          <span class="lbl">Putaran</span>
+          <b class="rid" id="rId">--.--</b>
+          <div class="dsub"><i></i><span id="online">0 pemain online</span></div>
+        </div>
+        <div class="dmid">
+          <div class="ball big" id="lastBall">--</div>
+          <span class="lbl" id="lastLbl" aria-live="polite">Belum ada hasil</span>
+        </div>
+        <div class="dside r">
+          <span class="lbl">Undian dalam</span>
+          <div class="ring">
+            <svg viewBox="0 0 86 86" aria-hidden="true"><circle class="trk" cx="43" cy="43" r="36"/><circle class="prg" id="ringPrg" cx="43" cy="43" r="36"/></svg>
+            <b class="cd" id="cd">--</b>
+          </div>
+        </div>
+      </section>
 
       <div class="grid2">
         <section class="panel">
@@ -1226,7 +1001,7 @@ auth.languageCode = "id";
 const gp = new GoogleAuthProvider();
 
 const ROUND = 300000, CLOSE = 5000, DAILY = 50, STAKES = [10, 50, 100, 500], WEEK = 6048e5;
-const RING = 2 * Math.PI * 78;
+const RING = 2 * Math.PI * 36;
 const MULT = { n: 70, c: 4, s: 1.9 };
 const OK_NAME = /^[a-z0-9_]{3,16}$/;
 const QR_URL = "https://i.ibb.co/4gXzQ0xc/IMG-20261012-160202.jpg";
@@ -1391,8 +1166,7 @@ $("repeat").onclick = () => {
 function tick() {
   const t = now(), r = roundOf(t), left = ROUND - (t % ROUND), sec = Math.ceil(left / 1000), shut = left < CLOSE;
   $("rId").textContent = label(r);
-const m = pad(Math.floor(sec / 60)), s = pad(sec % 60);
-$("cd").innerHTML = `<div class="tdig">${m[0]}</div><div class="tdig">${m[1]}</div><div class="tcolon">:</div><div class="tdig">${s[0]}</div><div class="tdig">${s[1]}</div>`;
+  $("cd").textContent = pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
   $("cd").classList.toggle("closing", shut);
   $("ringPrg").style.strokeDashoffset = (RING * (1 - left / ROUND)).toFixed(2);
   $("ringPrg").classList.toggle("shut", shut);
