@@ -148,7 +148,7 @@ h3{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.4px;text-tra
 .nums button:hover{box-shadow:0 0 0 2px var(--jade-l) inset,0 2px 0 var(--line)}
 .nums button.on{background:radial-gradient(circle at 35% 28%,#5fd198,var(--jade) 55%,var(--jade-d));color:#fff;border-color:transparent;box-shadow:0 4px 10px -6px rgba(20,104,67,.4),inset 0 -2px 0 rgba(0,0,0,.15);transform:translateY(-1px)}
 
-/* --- PERUBAHAN: Tampilan Colok (Foto 1) --- */
+/* --- Tampilan Colok (Foto 1) --- */
 .nums.few {
   grid-template-columns: repeat(5, 1fr);
   background: var(--felt);
@@ -212,10 +212,94 @@ h3{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.4px;text-tra
   .nums.few { padding: 8px; gap: 6px; }
   .nums.few button.on::before { width: 18px; height: 18px; font-size: 11px; top: 4px; right: 4px; }
 }
-/* --- END PERUBAHAN --- */
 
-.nums.two{grid-template-columns:1fr 1fr;gap:10px}
-.nums.two button{aspect-ratio:auto;border-radius:16px;padding:22px 0;font-size:20px}
+/* --- Tampilan Ganjil/Genap & Besar/Kecil (Foto 2 & 3) --- */
+.nums.two {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background: var(--felt);
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 12px 30px -12px rgba(0,0,0,0.6);
+}
+.nums.two button {
+  aspect-ratio: auto;
+  height: 120px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffe49a, var(--gold));
+  border: none;
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.2);
+  color: var(--felt);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform .12s ease, box-shadow .2s ease;
+  position: relative;
+  overflow: visible;
+}
+.nums.two button::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: rgba(0,0,0,0.06);
+  border-radius: 0 0 14px 14px;
+  z-index: 1;
+  pointer-events: none;
+}
+.nums.two button .t-main {
+  font-size: 36px;
+  font-weight: 800;
+  position: relative;
+  z-index: 2;
+  line-height: 1.1;
+}
+.nums.two button .t-sub {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  position: relative;
+  z-index: 2;
+  color: var(--felt);
+  opacity: 0.85;
+  margin-top: 4px;
+}
+.nums.two button:hover {
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.2), 0 0 0 2px #fff inset;
+}
+.nums.two button.on {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--gold), inset 0 -4px 0 rgba(0,0,0,0.15);
+  z-index: 2;
+}
+.nums.two button.on::before {
+  content: "✓";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background: var(--felt);
+  color: var(--gold);
+  border-radius: 50%;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  line-height: 1;
+}
+@media (max-width: 520px) {
+  .nums.two button { height: 100px; }
+  .nums.two button .t-main { font-size: 28px; }
+  .nums.two button .t-sub { font-size: 12px; letter-spacing: 2px; }
+  .nums.two button.on::before { width: 20px; height: 20px; font-size: 12px; top: 6px; right: 6px; }
+}
+
 .picks{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;margin-top:12px;align-items:center}
 .pick{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 11px;border-radius:99px;background:rgb(var(--jade-rgb) / .12);color:var(--jade);font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;animation:rise .25s ease both}
 .pick button{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1;color:var(--mute);background:var(--paper)}
@@ -1044,10 +1128,6 @@ import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10
 import { getDatabase, ref, get, set, push, update, onValue, onDisconnect, runTransaction, query, orderByKey, orderByChild, limitToLast, equalTo, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-/* Firebase rules: { "rules": { ".read": true, ".write": true,
-   "users": { ".indexOn": ["coins"] },
-   "withdraws": { ".indexOn": ["uid", "status"] },
-   "deposits": { ".indexOn": ["uid", "status"] } } } */
 const firebaseConfig = {
   apiKey: "AIzaSyBEPzUM9EresZ-yvphzDusVs7AUqdLuCNQ",
   authDomain: "mygame-68b24.firebaseapp.com",
@@ -1107,7 +1187,6 @@ function payout(k, a, n) {
   return 0;
 }
 
-/* Status aplikasi */
 let offset = 0, me = null, bets = {}, board = [], stake = STAKES[0], lastR = 0, lastKey = null, busy = false, subs = [], mode = MODES[0], lastBet = null;
 let coins = 0, onlineN = 0, hist = [], have = new Set(), histAll = false, histFilter = "all", betsAll = false, feedArr = [], created = 0, dailyAt = "", meName = "", nameAt = 0, gUser = null;
 let stats = {};
@@ -1156,7 +1235,6 @@ const tagName = k => {
   return optLabel(o);
 };
 
-/* Helper untuk mini flip card */
 const flipHTML = (n, mini = false) => {
   const s = String(n).padStart(2, "0");
   return `<div class="ball-flip${mini ? " mini" : ""}">${s.split('').map(d => `<div class="dg"><i>${d}</i></div>`).join('')}</div>`;
@@ -1164,7 +1242,19 @@ const flipHTML = (n, mini = false) => {
 
 function buildBoard() {
   $("nums").className = "nums " + (mode.cls || "");
-  $("nums").innerHTML = mode.opts.map(o => `<button data-n="${mode.id + o}" aria-pressed="false">${optLabel(o)}</button>`).join("");
+  const isTwo = mode.cls === "two";
+  $("nums").innerHTML = mode.opts.map(o => {
+    const label = optLabel(o);
+    let sub = "";
+    if (isTwo) {
+      if (o === "besar") sub = "50 - 99";
+      else if (o === "kecil") sub = "00 - 49";
+      else if (o === "ganjil") sub = "1 3 5 7 9";
+      else if (o === "genap") sub = "0 2 4 6 8";
+      return `<button data-n="${mode.id + o}" aria-pressed="false"><span class="t-main">${label}</span><span class="t-sub">${sub}</span></button>`;
+    }
+    return `<button data-n="${mode.id + o}" aria-pressed="false">${label}</button>`;
+  }).join("");
   $("modeTitle").textContent = mode.title;
   $("modeDesc").textContent = mode.desc;
   $("payNote").textContent = mode.note + " Taruhan ditutup 5 detik sebelum undian.";
