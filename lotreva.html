@@ -584,26 +584,28 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   </section>
 
   <div id="game" hidden>
-    <section class="page" id="pageMain">
-      <section class="panel draw" aria-label="Undian">
-        <div class="dside">
-          <span class="lbl">Putaran</span>
-          <b class="rid" id="rId">--.--</b>
-          <div class="dsub"><i></i><span id="online">0 pemain online</span></div>
+    
+    <!-- UNDIAN HERO (Dipindah keluar page agar terlihat di Main & Riwayat) -->
+    <section class="panel draw" id="drawPanel" aria-label="Undian">
+      <div class="dside">
+        <span class="lbl">Putaran</span>
+        <b class="rid" id="rId">--.--</b>
+        <div class="dsub"><i></i><span id="online">0 pemain online</span></div>
+      </div>
+      <div class="dmid">
+        <div class="ball big" id="lastBall">--</div>
+        <span class="lbl" id="lastLbl" aria-live="polite">Belum ada hasil</span>
+      </div>
+      <div class="dside r">
+        <span class="lbl">Undian dalam</span>
+        <div class="ring">
+          <svg viewBox="0 0 86 86" aria-hidden="true"><circle class="trk" cx="43" cy="43" r="36"/><circle class="prg" id="ringPrg" cx="43" cy="43" r="36"/></svg>
+          <b class="cd" id="cd">--</b>
         </div>
-        <div class="dmid">
-          <div class="ball big" id="lastBall">--</div>
-          <span class="lbl" id="lastLbl" aria-live="polite">Belum ada hasil</span>
-        </div>
-        <div class="dside r">
-          <span class="lbl">Undian dalam</span>
-          <div class="ring">
-            <svg viewBox="0 0 86 86" aria-hidden="true"><circle class="trk" cx="43" cy="43" r="36"/><circle class="prg" id="ringPrg" cx="43" cy="43" r="36"/></svg>
-            <b class="cd" id="cd">--</b>
-          </div>
-        </div>
-      </section>
+      </div>
+    </section>
 
+    <section class="page" id="pageMain">
       <div class="grid2">
         <section class="panel">
           <div class="tabs" id="tabs" aria-label="Jenis taruhan"></div>
@@ -1410,6 +1412,7 @@ const SLUG = { pageMain: "main", pageHist: "riwayat", pageWallet: "dompet", page
 const fromHash = () => PAGES.find(p => SLUG[p] === location.hash.slice(1)) || "pageMain";
 function showPage(id) {
   PAGES.forEach(p => { $(p).hidden = p !== id; });
+  if ($("drawPanel")) $("drawPanel").hidden = (id === "pageWallet" || id === "pageAccount");
   for (const b of $("bnav").children) {
     const on = b.dataset.page === id;
     b.classList.toggle("on", on);
