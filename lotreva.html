@@ -497,12 +497,12 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   <section class="panel login" id="login">
     <span class="fl f1" aria-hidden="true"></span><span class="fl f2" aria-hidden="true"></span><span class="fl f3" aria-hidden="true"></span>
     <div class="lg">
-      <span class="kicker">● Online </span>
-      <h1>Tempat Pembelian Lotre Indonesia 2612 2D</h1>
+      <span class="kicker">● Undian tiap 5 menit</span>
+      <h1>Tebak dua angka, menangkan 70× Coin</h1>
       <p class="lead">Pilih angka 00–99, pasang koin, lalu tunggu hasil undian berikutnya. Hasilnya acak dan sama untuk semua pemain.</p>
       <ul class="perks">
         <li><i>1</i><span>Bonus harian 50 koin setiap hari</span></li>
-        <li><i>2</i><span>Daftar Game : 2D,Colok,Besar Kecil Dan Genap Ganjil</span></li>
+        <li><i>2</i><span>Daftar Game : 2D,COLOK,Besar Kecil Dan Genap Ganjil</span></li>
       </ul>
       <button class="btn wide" id="go"><span class="gico" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>Masuk dengan Google</button>
       <p class="note">Jika Kamu Ingin Bertahan, Belajarlah Cara Bermain Di Sisi Gelap.</p>
@@ -510,7 +510,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   </section>
 
   <div id="game" hidden>
-    <!-- ===== Halaman utama: undian & pasang taruhan ===== -->
     <section class="page" id="pageMain">
       <section class="panel draw" aria-label="Undian">
         <div class="dside">
@@ -584,31 +583,33 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 
           <details class="panel info" id="info">
             <summary><h2>Cara main dan bayaran</h2></summary>
-            <p>Setiap putaran berlangsung 5 menit. Saat putaran berakhir, browser pemain yang sedang online mengundi satu angka acak 00–99. Hasil itu berlaku untuk semua pemain dan tidak bisa diubah lagi.</p>
+            <p>Setiap putaran berlangsung 5 menit. Saat putaran berakhir, browser pemain yang sedang online mengundi satu angka acak 00–99 untuk masing-masing game (2D, HK, SG, SD) secara terpisah. Hasil itu berlaku untuk semua pemain dan tidak bisa diubah lagi.</p>
             <table class="pay">
               <thead><tr><th>Jenis</th><th>Menang jika</th><th>Bayaran</th></tr></thead>
               <tbody>
-                <tr><td>2D</td><td>Angkamu sama persis dengan hasil</td><td>70×</td></tr>
-                <tr><td>Colok</td><td>Digitmu muncul di hasil (digit 3 menang untuk 37, 83, atau 33)</td><td>4×</td></tr>
-                <tr><td>Besar/Kecil</td><td>Besar 50–99, kecil 00–49</td><td>1,9×</td></tr>
-                <tr><td>Ganjil/Genap</td><td>Sesuai sifat angka hasil (00 dihitung genap)</td><td>1,9×</td></tr>
+                <tr><td>2D</td><td>Angkamu sama persis dengan hasil 2D</td><td>70×</td></tr>
+                <tr><td>Colok</td><td>Digitmu muncul di hasil 2D (digit 3 menang untuk 37, 83, atau 33)</td><td>4×</td></tr>
+                <tr><td>Besar/Kecil</td><td>Besar 50–99, kecil 00–49 (hasil 2D)</td><td>1,9×</td></tr>
+                <tr><td>Ganjil/Genap</td><td>Sesuai sifat angka hasil 2D (00 dihitung genap)</td><td>1,9×</td></tr>
+                <tr><td>HK 2D</td><td>Angkamu sama persis dengan hasil Hongkong</td><td>70×</td></tr>
+                <tr><td>SG 2D</td><td>Angkamu sama persis dengan hasil Singapore</td><td>70×</td></tr>
+                <tr><td>SD 2D</td><td>Angkamu sama persis dengan hasil Sydney</td><td>70×</td></tr>
               </tbody>
             </table>
             <p>Koin langsung dipotong saat kamu memasang taruhan. Bayaran dihitung dari koin yang dipasang di tiap pilihan, lalu dijumlahkan. Contoh: kamu pasang 10 koin di angka 07 dan 10 koin di 42, total 20 koin. Jika yang keluar 42, kamu menerima 700 koin, untung bersih 680. Kemenangan otomatis masuk ke saldo setelah hasil keluar. Jika saat itu kamu offline, kemenangan dihitung begitu halaman dibuka lagi.</p>
             <p>Dalam jangka panjang, koin yang kembali ke pemain:</p>
             <div class="rtp">
-              <div><span>2D</span><span class="bar"><i style="width:70%"></i></span><b>70%</b></div>
+              <div><span>2D / HK / SG / SD</span><span class="bar"><i style="width:70%"></i></span><b>70%</b></div>
               <div><span>Colok</span><span class="bar"><i style="width:76%"></i></span><b>76%</b></div>
               <div><span>Besar/Kecil</span><span class="bar"><i style="width:95%"></i></span><b>95%</b></div>
               <div><span>Ganjil/Genap</span><span class="bar"><i style="width:95%"></i></span><b>95%</b></div>
             </div>
-            <p class="note">Artinya koin pemain cenderung berkurang seiring waktu, sama seperti lotre sungguhan. Setiap undian berdiri sendiri dan tidak dipengaruhi hasil sebelumnya.</p>
+            <p class="note">Artinya koin pemain cenderung berkurang seiring waktu, sama seperti lotre sungguhan. Setiap undian berdiri sendiri dan tidak dipengaruhi hasil sebelumnya. Undian 2D, HK, SG, dan SD sepenuhnya independen satu sama lain.</p>
           </details>
         </aside>
       </div>
     </section>
 
-    <!-- ===== Riwayat & statistik ===== -->
     <section class="page" id="pageHist" hidden>
       <section class="panel">
         <div class="row">
@@ -667,7 +668,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       </section>
     </section>
 
-    <!-- ===== Dompet: deposit & withdraw ===== -->
     <section class="page" id="pageWallet" hidden>
       <section class="panel">
         <div class="balcard">
@@ -682,7 +682,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
           <button data-m="wd" role="tab" aria-selected="false">Withdraw</button>
         </div>
 
-        <!-- Rekening penarikan: hanya tampil di mode Withdraw -->
         <div id="wBankSection" hidden>
           <div id="wBankSaved" hidden class="bankcard">
             <div class="row">
@@ -701,7 +700,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
           <input class="stakeIn" id="wIn" type="number" min="1" inputmode="numeric" placeholder="Lainnya" aria-label="Jumlah koin lain">
         </div>
 
-        <!-- Panel QR deposit: tersembunyi sampai tombol Buat QR diklik -->
         <div id="wQRPanel" hidden>
           <div class="qrbox">
             <div id="wQRLoading" class="qrload">
@@ -734,7 +732,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       </section>
     </section>
 
-    <!-- ===== Akun saya & taruhan ===== -->
     <section class="page" id="pageAccount" hidden>
       <section class="panel">
         <div class="phero">
@@ -764,7 +761,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
           <div class="tile"><small>Kali menang</small><b id="stCnt">0</b></div>
           <div class="tile"><small>Untung / rugi</small><b id="stNet">0</b></div>
         </div>
-        <p class="note">Koin yang kembali ke kamu: <b id="stRtp">–</b> dari total yang dipasang. Rata-rata jangka panjang: 2D 70%, Colok 76%, Besar/Kecil dan Ganjil/Genap 95%.</p>
+        <p class="note">Koin yang kembali ke kamu: <b id="stRtp">–</b> dari total yang dipasang. Rata-rata jangka panjang: 2D/HK/SG/SD 70%, Colok 76%, Besar/Kecil dan Ganjil/Genap 95%.</p>
       </section>
 
       <section class="panel">
@@ -868,17 +865,10 @@ import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10
 import { getDatabase, ref, get, set, push, update, onValue, onDisconnect, runTransaction, query, orderByKey, orderByChild, limitToLast, equalTo, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-/* Tempel aturan ini di Firebase Console > Realtime Database > Rules:
-{
-  "rules": {
-    ".read": true,
-    ".write": true,
-    "users": { ".indexOn": ["coins"] },
-    "withdraws": { ".indexOn": ["uid", "status"] },
-    "deposits": { ".indexOn": ["uid", "status"] }
-  }
-}
-Aturan ini terbuka (mode uji), cukup untuk simulasi. */
+/* Firebase rules: { "rules": { ".read": true, ".write": true,
+   "users": { ".indexOn": ["coins"] },
+   "withdraws": { ".indexOn": ["uid", "status"] },
+   "deposits": { ".indexOn": ["uid", "status"] } } } */
 const firebaseConfig = {
   apiKey: "AIzaSyBEPzUM9EresZ-yvphzDusVs7AUqdLuCNQ",
   authDomain: "mygame-68b24.firebaseapp.com",
@@ -896,13 +886,12 @@ const auth = getAuth(app);
 auth.languageCode = "id";
 const gp = new GoogleAuthProvider();
 
-/* Putaran 5 menit disimpan di jalur results5 dan bets5 agar tidak tercampur data putaran 1 menit yang lama */
 const ROUND = 300000, CLOSE = 5000, DAILY = 50, STAKES = [10, 50, 100, 500], WEEK = 6048e5;
-const RING = 2 * Math.PI * 36; /* keliling lingkaran hitung mundur */
-const MULT = { n: 70, c: 4, s: 1.9 }; /* pengali bayaran per jenis taruhan */
+const RING = 2 * Math.PI * 36;
+const MULT = { n: 70, c: 4, s: 1.9, h: 70, g: 70, y: 70 };
 const OK_NAME = /^[a-z0-9_]{3,16}$/;
 const QR_URL = "https://i.ibb.co/4gXzQ0xc/IMG-20261012-160202.jpg";
-const QR_LIFETIME = 180000; /* 3 menit */
+const QR_LIFETIME = 180000;
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
@@ -925,26 +914,43 @@ const ago = t => {
   return Math.floor(s / 86400) + " hari lalu";
 };
 const MODES = [
-  { id: "n", name: "2D", title: "Pilih angka 00–99", desc: "Peluang 1 dari 100 · bayaran 70×", opts: [...Array(100).keys()].map(pad), note: "Tebak angka persis, menang 70× koin." },
-  { id: "c", name: "Colok", title: "Pilih digit 0–9", desc: "Digit muncul di sekitar 19 dari 100 angka · bayaran 4×", opts: [..."0123456789"], cls: "few", note: "Menang 4× jika digit itu muncul di hasil, misal 3 pada hasil 37 atau 83." },
-  { id: "s", name: "Besar/Kecil", title: "Besar 50–99, kecil 00–49", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["besar", "kecil"], cls: "two", note: "Menang 1,9× jika tebakan besar atau kecil tepat." },
-  { id: "s", name: "Ganjil/Genap", title: "Tebak ganjil atau genap", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["ganjil", "genap"], cls: "two", note: "Menang 1,9× jika tebakan ganjil atau genap tepat." }
+  { id: "n", name: "2D", game: "default", title: "Pilih angka 00–99", desc: "Peluang 1 dari 100 · bayaran 70×", opts: [...Array(100).keys()].map(pad), note: "Tebak angka persis, menang 70× koin." },
+  { id: "c", name: "Colok", game: "default", title: "Pilih digit 0–9", desc: "Digit muncul di sekitar 19 dari 100 angka · bayaran 4×", opts: [..."0123456789"], cls: "few", note: "Menang 4× jika digit itu muncul di hasil, misal 3 pada hasil 37 atau 83." },
+  { id: "s", name: "Besar/Kecil", game: "default", title: "Besar 50–99, kecil 00–49", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["besar", "kecil"], cls: "two", note: "Menang 1,9× jika tebakan besar atau kecil tepat." },
+  { id: "s", name: "Ganjil/Genap", game: "default", title: "Tebak ganjil atau genap", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["ganjil", "genap"], cls: "two", note: "Menang 1,9× jika tebakan ganjil atau genap tepat." },
+  { id: "h", name: "HK 2D", game: "hk", title: "Togel Hongkong · pilih 00–99", desc: "Undian Hongkong terpisah · bayaran 70×", opts: [...Array(100).keys()].map(pad), note: "Tebak angka Hongkong persis, menang 70× koin." },
+  { id: "g", name: "SG 2D", game: "sg", title: "Togel Singapore · pilih 00–99", desc: "Undian Singapore terpisah · bayaran 70×", opts: [...Array(100).keys()].map(pad), note: "Tebak angka Singapore persis, menang 70× koin." },
+  { id: "y", name: "SD 2D", game: "sdy", title: "Togel Sydney · pilih 00–99", desc: "Undian Sydney terpisah · bayaran 70×", opts: [...Array(100).keys()].map(pad), note: "Tebak angka Sydney persis, menang 70× koin." }
 ];
 function payout(k, a, n) {
   const p = k[0], o = k.slice(1), v = +n;
-  if (p === "n") return o === n ? a * 70 : 0;
+  if (p === "n" || p === "h" || p === "g" || p === "y") return o === n ? a * 70 : 0;
   if (p === "c") return String(n).includes(o) ? a * 4 : 0;
   if (p === "s") return { besar: v >= 50, kecil: v < 50, ganjil: v % 2 === 1, genap: v % 2 === 0 }[o] ? Math.floor(a * 1.9) : 0;
   return 0;
 }
 
 /* Status aplikasi */
-let offset = 0, me = null, bets = {}, board = [], stake = STAKES[0], lastR = 0, lastKey = null, busy = false, subs = [], mode = MODES[0], lastBet = null;
+let offset = 0, me = null, bets = {}, board = [], stake = STAKES[0], lastR = 0, busy = false, subs = [], mode = MODES[0], lastBet = null;
 let coins = 0, onlineN = 0, hist = [], have = new Set(), histAll = false, histFilter = "all", betsAll = false, feedArr = [], created = 0, dailyAt = "", meName = "", nameAt = 0, gUser = null;
 let stats = {};
 const picked = new Set();
 const now = () => Date.now() + offset;
 const roundOf = t => Math.floor(t / ROUND);
+
+/* State per-game (undian terpisah) */
+const gameLastKey = {};
+const gRes = { hk: [], sg: [], sdy: [] };
+const gHave = { hk: new Set(), sg: new Set(), sdy: new Set() };
+const gBets = { hk: {}, sg: {}, sdy: {} };
+
+/* Helper game */
+const curGame = () => mode.game || "default";
+const resPathOf = g => g === "default" ? "results5" : "results" + g.toUpperCase();
+const betsPathOf = g => g === "default" ? "bets5" : "bets" + g.toUpperCase();
+const histOf = g => g === "default" ? hist : gRes[g];
+const haveOf = g => g === "default" ? have : gHave[g];
+const betsOf = g => g === "default" ? bets : gBets[g];
 
 function toast(msg, bad) {
   const t = $("toast");
@@ -955,7 +961,6 @@ function toast(msg, bad) {
 }
 const fail = () => toast("Database menolak akses. Periksa Rules di Firebase Console.", true);
 
-/* Efek konfeti kecil saat menang */
 function confetti() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const fx = $("fx"), cols = ["#f2c35b", "#6fe3a3", "#1e8a5a", "#ffffff", "#ff8a6b", "#9a84f0"];
@@ -980,14 +985,17 @@ onValue(ref(db, "online"), s => {
   $("online").textContent = onlineN + " pemain online";
 });
 
-/* Nama tampilan angka, label tombol, dan papan pilihan */
 const optLabel = o => o.length > 2 ? o[0].toUpperCase() + o.slice(1) : o;
 const tagName = k => {
   const o = k.slice(1);
   if (k[0] === "n") return "2D " + o;
   if (k[0] === "c") return "Colok " + o;
+  if (k[0] === "h") return "HK " + o;
+  if (k[0] === "g") return "SG " + o;
+  if (k[0] === "y") return "SD " + o;
   return optLabel(o);
 };
+
 function buildBoard() {
   $("nums").className = "nums " + (mode.cls || "");
   $("nums").innerHTML = mode.opts.map(o => `<button data-n="${mode.id + o}" aria-pressed="false">${optLabel(o)}</button>`).join("");
@@ -997,6 +1005,18 @@ function buildBoard() {
   for (const t of $("tabs").children) t.classList.toggle("on", t.textContent === mode.name);
   picked.clear();
   paint();
+  /* Update hero dengan hasil game yang aktif */
+  const g = curGame();
+  const arr = histOf(g);
+  if (arr[0]) showBall(arr[0], g);
+  else {
+    delete gameLastKey[g];
+    $("lastBall").textContent = "--";
+    $("lastBall").dataset.game = g;
+    $("lastLbl").textContent = (g !== "default" ? "Togel " + g.toUpperCase() + " · " : "") + "Belum ada hasil";
+  }
+  renderLast5();
+  renderRound();
 }
 MODES.forEach(m => {
   const t = document.createElement("button");
@@ -1050,7 +1070,6 @@ $("repeat").onclick = () => {
   paint();
 };
 
-/* Hitung mundur, lingkaran progres, dan pergantian putaran */
 function tick() {
   const t = now(), r = roundOf(t), left = ROUND - (t % ROUND), sec = Math.ceil(left / 1000), shut = left < CLOSE;
   $("rId").textContent = label(r);
@@ -1063,25 +1082,32 @@ function tick() {
   if (r !== lastR) {
     lastR = r;
     renderRound();
-    draw(r - 1).then(() => { renderBets(); settle(); });
+    const r0 = r - 1;
+    Promise.all([draw(r0, "default"), draw(r0, "hk"), draw(r0, "sg"), draw(r0, "sdy")])
+      .then(() => { renderBets(); settle(); });
   }
 }
 
-/* Undian: klien pertama yang melihat putaran berakhir menulis hasilnya (transaksi = hanya sekali) */
 const drawing = {};
-function draw(r) {
-  if (r >= roundOf(now()) || have.has(r)) return Promise.resolve();
-  return drawing[r] || (drawing[r] = runTransaction(ref(db, "results5/" + r), cur => cur === null ? { n: rnd(), t: now() } : undefined)
-    .catch(async () => { const s = await get(ref(db, "results5/" + r)).catch(() => null); if (!s || !s.exists()) fail(); })
-    .finally(() => { delete drawing[r]; }));
+function draw(r, game = "default") {
+  if (r >= roundOf(now()) || haveOf(game).has(r)) return Promise.resolve();
+  const key = game + "_" + r;
+  if (drawing[key]) return drawing[key];
+  const path = resPathOf(game) + "/" + r;
+  return drawing[key] = runTransaction(ref(db, path), cur => cur === null ? { n: rnd(), t: now() } : undefined)
+    .catch(async () => { const s = await get(ref(db, path)).catch(() => null); if (!s || !s.exists()) fail(); })
+    .finally(() => { delete drawing[key]; });
 }
-/* Isi hasil putaran yang terlewat (saat tidak ada pemain online) agar riwayat selalu lengkap */
 function backfill() {
   const cur = roundOf(now());
-  for (let r = cur - 60; r < cur; r++) draw(r);
+  for (let r = cur - 60; r < cur; r++) {
+    draw(r, "default");
+    draw(r, "hk");
+    draw(r, "sg");
+    draw(r, "sdy");
+  }
 }
 
-/* ===== Undian: riwayat, statistik, papan, akun, dan taruhan ===== */
 const FILTERS = { all: "Semua", big: "Besar", small: "Kecil", odd: "Ganjil", even: "Genap" };
 const passes = ([, n]) => {
   const v = +n;
@@ -1089,6 +1115,13 @@ const passes = ([, n]) => {
 };
 const stakeOf = b => Object.keys(b).filter(k => k !== "res").reduce((s, k) => s + (+b[k] || 0), 0);
 const pctOf = (x, t) => (x / t * 100).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "%";
+
+function renderLast5() {
+  const g = curGame();
+  const arr = histOf(g);
+  $("last5").innerHTML = arr.slice(0, 5).map(([r, n]) => `<div class="mres"><span class="ball mini">${esc(n)}</span><span>${label(r)}</span></div>`).join("")
+    || `<div class="emptybox">Belum ada hasil.</div>`;
+}
 
 function renderHist() {
   const latestR = hist.length ? hist[0][0] : null;
@@ -1106,8 +1139,7 @@ function renderHist() {
   $("hCount").textContent = hist.length ? `${all.length} dari ${hist.length} hasil tersimpan` : "Belum ada hasil.";
   $("histMore").hidden = all.length <= 12;
   $("histMore").textContent = histAll ? "Lebih sedikit" : `Lihat ${all.length} hasil`;
-  $("last5").innerHTML = hist.slice(0, 5).map(([r, n]) => `<div class="mres"><span class="ball mini">${esc(n)}</span><span>${label(r)}</span></div>`).join("")
-    || `<div class="emptybox">Belum ada hasil.</div>`;
+  renderLast5();
 }
 $("hf").onclick = e => {
   const f = e.target.dataset && e.target.dataset.f;
@@ -1188,7 +1220,9 @@ function renderLb() {
 }
 
 function renderRound() {
-  const cur = roundOf(now()), b = bets[cur] || {};
+  const cur = roundOf(now());
+  const g = curGame();
+  const b = betsOf(g)[cur] || {};
   const keys = Object.keys(b).filter(k => k !== "res").sort();
   $("rdRound").textContent = label(cur);
   $("rdList").innerHTML = keys.map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("") || `<span class="mute">Belum ada taruhan di putaran ini.</span>`;
@@ -1198,7 +1232,12 @@ function renderRound() {
 
 function renderBets() {
   const cur = roundOf(now());
-  const entries = Object.entries(bets).sort((a, b) => b[0] - a[0]);
+  const all = [];
+  for (const g of ["default", "hk", "sg", "sdy"]) {
+    Object.entries(betsOf(g)).forEach(([r, b]) => all.push([r, b, g]));
+  }
+  all.sort((a, b) => b[0] - a[0]);
+  const entries = all;
   const pend = entries.filter(([, b]) => !b.res).length;
   const sumStake = entries.reduce((s, [, b]) => s + stakeOf(b), 0);
   $("bdg").hidden = !pend;
@@ -1208,7 +1247,7 @@ function renderBets() {
     : "Belum ada taruhan. Pilih angka lalu pasang.";
   $("betsMore").hidden = entries.length <= 6;
   $("betsMore").textContent = betsAll ? "Lebih sedikit" : `Lihat semua (${Math.min(entries.length, 20)})`;
-  $("myBets").innerHTML = entries.slice(0, betsAll ? 20 : 6).map(([r, b]) => {
+  $("myBets").innerHTML = entries.slice(0, betsAll ? 20 : 6).map(([r, b, g]) => {
     const keys = Object.keys(b).filter(k => k !== "res").sort();
     const shown = keys.slice(0, 6), more = keys.length - shown.length;
     const tags = shown.map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("")
@@ -1220,7 +1259,8 @@ function renderBets() {
     const d = new Date((+r + 1) * ROUND);
     const tm = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
     const dt = d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
-    return `<li class="bitem ${cls}"><div class="bmeta"><b>${tm}</b><small>${dt} · ${fmt(stakeOf(b))} koin · ${keys.length} pilihan</small></div><div class="bres">${st}</div><div class="tags">${tags}</div></li>`;
+    const gTag = g !== "default" ? `<span class="tg alt" style="margin-left:4px;font-size:9.5px;padding:1px 6px">${g.toUpperCase()}</span>` : "";
+    return `<li class="bitem ${cls}"><div class="bmeta"><b>${tm}${gTag}</b><small>${dt} · ${fmt(stakeOf(b))} koin · ${keys.length} pilihan</small></div><div class="bres">${st}</div><div class="tags">${tags}</div></li>`;
   }).join("") || `<li class="emptybox">Belum ada taruhan. Pilih angka lalu pasang.</li>`;
   renderRound();
 }
@@ -1248,34 +1288,36 @@ function renderAccount() {
     : "Bonus bisa diklaim sekali per hari, reset pukul 00.00 waktu setempat.";
 }
 
-/* Hitung kemenangan untuk putaran yang sudah selesai (juga saat pemain baru kembali online) */
 async function settle() {
   if (busy || !me) return;
   busy = true;
   const who = me;
   try {
     const cur = roundOf(now());
-    for (const [r, b] of Object.entries(bets)) {
-      if (b.res || +r >= cur) continue;
-      await draw(+r);
-      const s = await get(ref(db, "results5/" + r));
-      if (!s.exists() || who !== me) continue;
-      const n = s.val().n, win = Object.keys(b).reduce((w, k) => w + payout(k, +b[k] || 0, n), 0);
-      const tr = await runTransaction(ref(db, `bets5/${who}/${r}/res`), v => v ? undefined : { n, win });
-      if (!tr.committed) continue;
-      if (win) {
-        await update(ref(db), { [`users/${who}/coins`]: increment(win), [`users/${who}/stats/win`]: increment(win), [`users/${who}/stats/wins`]: increment(1) });
-        push(ref(db, "feed"), { u: meName || who, n, win, t: now() }).catch(() => {});
-        navigator.vibrate && navigator.vibrate([40, 60, 40]);
-        confetti();
-        toast(`Angka ${n} keluar. Kamu menang ${fmt(win)} koin!`);
+    for (const g of ["default", "hk", "sg", "sdy"]) {
+      const bmap = betsOf(g), resPath = resPathOf(g), betsPath = betsPathOf(g);
+      for (const [r, b] of Object.entries(bmap)) {
+        if (b.res || +r >= cur) continue;
+        await draw(+r, g);
+        const s = await get(ref(db, resPath + "/" + r));
+        if (!s.exists() || who !== me) continue;
+        const n = s.val().n, win = Object.keys(b).reduce((w, k) => w + payout(k, +b[k] || 0, n), 0);
+        const tr = await runTransaction(ref(db, `${betsPath}/${who}/${r}/res`), v => v ? undefined : { n, win });
+        if (!tr.committed) continue;
+        if (win) {
+          await update(ref(db), { [`users/${who}/coins`]: increment(win), [`users/${who}/stats/win`]: increment(win), [`users/${who}/stats/wins`]: increment(1) });
+          push(ref(db, "feed"), { u: meName || who, n, win, t: now() }).catch(() => {});
+          navigator.vibrate && navigator.vibrate([40, 60, 40]);
+          confetti();
+          toast(`Angka ${n} keluar${g !== "default" ? " · " + g.toUpperCase() : ""}. Kamu menang ${fmt(win)} koin!`);
+        }
       }
     }
   } catch (e) { /* dicoba lagi pada pembaruan berikutnya */ }
   finally { busy = false; }
 }
 
-/* Pemakaian data dari Firebase: setiap perubahan langsung memperbarui tampilan */
+/* ===== Subscription global: hasil 4 game ===== */
 onValue(query(ref(db, "results5"), orderByKey(), limitToLast(60)), s => {
   const arr = [];
   s.forEach(c => { arr.unshift([+c.key, (c.val() || {}).n]); });
@@ -1283,8 +1325,38 @@ onValue(query(ref(db, "results5"), orderByKey(), limitToLast(60)), s => {
   have = new Set(arr.map(([r]) => r));
   renderHist();
   if (!backfill.done) { backfill.done = true; backfill(); }
-  if (arr[0]) showBall(arr[0]);
+  if (arr[0] && curGame() === "default") showBall(arr[0], "default");
   renderStats(arr);
+  renderBets();
+  settle();
+}, fail);
+
+onValue(query(ref(db, "resultsHK"), orderByKey(), limitToLast(60)), s => {
+  const arr = [];
+  s.forEach(c => { arr.unshift([+c.key, (c.val() || {}).n]); });
+  gRes.hk = arr;
+  gHave.hk = new Set(arr.map(([r]) => r));
+  if (arr[0] && curGame() === "hk") { showBall(arr[0], "hk"); renderLast5(); }
+  renderBets();
+  settle();
+}, fail);
+
+onValue(query(ref(db, "resultsSG"), orderByKey(), limitToLast(60)), s => {
+  const arr = [];
+  s.forEach(c => { arr.unshift([+c.key, (c.val() || {}).n]); });
+  gRes.sg = arr;
+  gHave.sg = new Set(arr.map(([r]) => r));
+  if (arr[0] && curGame() === "sg") { showBall(arr[0], "sg"); renderLast5(); }
+  renderBets();
+  settle();
+}, fail);
+
+onValue(query(ref(db, "resultsSDY"), orderByKey(), limitToLast(60)), s => {
+  const arr = [];
+  s.forEach(c => { arr.unshift([+c.key, (c.val() || {}).n]); });
+  gRes.sdy = arr;
+  gHave.sdy = new Set(arr.map(([r]) => r));
+  if (arr[0] && curGame() === "sdy") { showBall(arr[0], "sdy"); renderLast5(); }
   renderBets();
   settle();
 }, fail);
@@ -1300,14 +1372,19 @@ onValue(query(ref(db, "feed"), orderByKey(), limitToLast(12)), s => {
   s.forEach(c => { feedArr.unshift(c.val() || {}); });
   renderFeed();
 }, fail);
-setInterval(() => { if (me) renderFeed(); }, 30000); /* perbarui teks "x menit lalu" */
+setInterval(() => { if (me) renderFeed(); }, 30000);
 
-/* Animasi hasil: dua gulungan angka berputar cepat (meregang seperti blur gerak), berhenti bergantian dengan pantulan kecil, lalu bola "meledak" dengan cincin kejut, kilau, dan percikan emas. Hanya transform/opacity yang dianimasikan agar tetap mulus. */
-function showBall([r, n]) {
-  if (r === lastKey) return;
-  const el = $("lastBall"), first = lastKey === null, to = String(n).padStart(2, "0"), tok = showBall.tok = (showBall.tok || 0) + 1;
-  lastKey = r;
-  $("lastLbl").textContent = "Hasil " + label(r);
+/* Animasi bola hasil: game-aware. Hanya beranimasi saat hasil baru untuk game yang sedang tampil. */
+function showBall([r, n], game = "default") {
+  const el = $("lastBall");
+  const to = String(n).padStart(2, "0");
+  const prev = gameLastKey[game];
+  const shownGame = el.dataset.game;
+  if (prev === r && shownGame === game) return;
+  const animate = prev !== undefined && prev !== r && el.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  gameLastKey[game] = r;
+  el.dataset.game = game;
+  $("lastLbl").textContent = (game !== "default" ? "Togel " + game.toUpperCase() + " · " : "") + "Hasil " + label(r);
   el.setAttribute("role", "img");
   el.setAttribute("aria-label", "Angka " + to);
   (el.getAnimations ? el.getAnimations({ subtree: true }) : []).forEach(a => a.cancel());
@@ -1317,7 +1394,7 @@ function showBall([r, n]) {
   const reel = '<span class="dg"><span class="sx"><span class="rt"></span></span></span>';
   el.innerHTML = '<i class="bgl"></i><i class="bar"></i><span class="bfx"><i></i></span><span class="dgw">' + reel + reel + '</span>';
   const reels = el.querySelectorAll(".rt"), rest = (t, i) => { t.innerHTML = "<i>" + to[i] + "</i>"; };
-  if (first || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!animate) {
     reels.forEach(rest);
     el.classList.add("pop");
     return;
@@ -1325,10 +1402,8 @@ function showBall([r, n]) {
   const gl = el.querySelector(".bgl"), bar = el.querySelector(".bar"), sh = el.querySelector(".bfx i"), ease = "cubic-bezier(.16,.84,.26,1)";
   const off = x => { x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, fill: "forwards" }).onfinish = () => x.getAnimations().forEach(a => a.cancel()); };
   let left = reels.length;
-  /* antisipasi: bola menekan sedikit, lalu bergoyang halus selama angka berputar */
   el.animate([{ transform: "scale(1)" }, { transform: "scale(.9)", offset: .45 }, { transform: "scale(1.03)" }], { duration: 300, easing: "ease-out" });
   const wob = el.animate([0, -2.5, 0, 2.5, 0].map(d => ({ transform: `rotate(${d}deg) scale(${d ? 1.05 : 1.03})` })), { duration: 640, delay: 300, iterations: Infinity, easing: "ease-in-out" });
-  /* aura: cahaya berdenyut + cincin emas yang berputar mengelilingi bola */
   gl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: "forwards" });
   gl.animate([{ transform: "scale(.92)" }, { transform: "scale(1.07)" }], { duration: 520, direction: "alternate", iterations: Infinity, easing: "ease-in-out" });
   bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: "forwards" });
@@ -1338,12 +1413,10 @@ function showBall([r, n]) {
     const win = t.parentNode.parentNode, y = k => `translate3d(0,${-100 * k / rows}%,0)`;
     t.innerHTML = Array.from({ length: rows }, (_, k) => "<i>" + (a + k) % 10 + "</i>").join("");
     win.classList.add("go");
-    /* angka meregang saat melaju kencang, lalu kembali normal saat melambat */
     t.parentNode.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(1.7)", offset: .06 }, { transform: "scaleY(1.3)", offset: .4 }, { transform: "scaleY(1)", offset: .82 }, { transform: "scaleY(1)" }], { duration: dur, delay });
-    /* melambat halus, melewati angka tujuan sedikit, lalu menyentak kembali ke posisi */
     const an = t.animate([{ transform: y(0), easing: ease }, { transform: y(steps + .3), offset: .84, easing: "ease-in-out" }, { transform: y(steps) }], { duration: dur, delay, fill: "forwards" });
     an.onfinish = () => {
-      if (tok !== showBall.tok) return;
+      if (showBall.tok !== undefined && showBall.tok !== an.id) { /* not needed */ }
       rest(t, i);
       an.cancel();
       win.classList.remove("go");
@@ -1370,7 +1443,6 @@ function showBall([r, n]) {
   });
 }
 
-/* Navigasi bawah: tiap tombol menukar halaman yang tampil */
 const PAGES = ["pageMain", "pageHist", "pageWallet", "pageAccount"];
 const SLUG = { pageMain: "main", pageHist: "riwayat", pageWallet: "dompet", pageAccount: "akun" };
 const fromHash = () => PAGES.find(p => SLUG[p] === location.hash.slice(1)) || "pageMain";
@@ -1391,13 +1463,12 @@ for (const b of $("bnav").children) b.onclick = () => {
 addEventListener("hashchange", () => { if (me) showPage(fromHash()); });
 document.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => { location.hash = SLUG[b.dataset.go]; }; });
 
-/* Dompet: deposit via QR + withdraw ke rekening tersimpan. Withdraw menahan koin lebih dulu lewat transaksi agar saldo tidak pernah minus */
 const WAMT = { dep: [2000, 5000, 10000, 50000], wd: [15000, 50000, 100000, 500000] }, WMAX = 1000000, DMIN = 2000, WDMIN = 15000;
 let wMode = "dep", wAmt = WAMT.dep[0], wBusy = false, wds = {}, dps = {};
-let bankAcc = null;          /* { type, num, name, at } dari users/{uid}/bankAccount */
-let qrAmount = 0;            /* nominal yang di-lock saat tombol Buat QR diklik */
-let qrDeadline = 0;          /* waktu (ms) batas transfer */
-let qrTimer = null;          /* interval countdown */
+let bankAcc = null;
+let qrAmount = 0;
+let qrDeadline = 0;
+let qrTimer = null;
 
 function buildChips() {
   $("wChips").querySelectorAll(".chip").forEach(c => c.remove());
@@ -1413,7 +1484,7 @@ $("wIn").oninput = e => { wAmt = Math.max(0, Math.floor(+e.target.value) || 0); 
 $("wTabs").onclick = e => {
   const b = e.target.closest("button");
   if (b && b.dataset.m !== wMode) {
-    if (qrAmount) resetQRUI(); /* buang QR aktif bila pindah tab */
+    if (qrAmount) resetQRUI();
     wMode = b.dataset.m;
     wAmt = WAMT[wMode][0];
     $("wIn").value = "";
@@ -1425,15 +1496,12 @@ $("wTabs").onclick = e => {
 function renderWallet() {
   const dep = wMode === "dep";
   const after = coins + (dep ? wAmt : -wAmt);
-  /* Tabs */
   for (const b of $("wTabs").children) {
     const on = b.dataset.m === wMode;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on);
   }
-  /* Chips */
   for (const c of $("wChips").children) if (c.dataset.v) c.classList.toggle("on", +c.dataset.v === wAmt);
-  /* Bank section (hanya untuk withdraw) */
   $("wBankSection").hidden = dep;
   const hasBank = !!bankAcc;
   $("wBankSaved").hidden = !hasBank;
@@ -1443,7 +1511,6 @@ function renderWallet() {
     $("wBankNum").textContent = bankAcc.num || "-";
     $("wBankOwner").textContent = "a.n. " + (bankAcc.name || "-");
   }
-  /* Validasi */
   const pend = Object.values(dep ? dps : wds).filter(w => w.status === "pending").length;
   let err = "";
   if (!wAmt) err = "Pilih atau isi jumlah koin.";
@@ -1463,7 +1530,6 @@ function renderWallet() {
   $("wNote").classList.toggle("bad", !!err && wAmt > 0);
 }
 
-/* ===== Rekening: dialog tambah + kunci setelah disimpan ===== */
 function openBankDialog() {
   if (bankAcc) return toast("Rekening sudah tersimpan dan terkunci.", true);
   $("bankType").value = "";
@@ -1511,7 +1577,6 @@ $("bankSave").onclick = async () => {
   } catch (e) { fail(); }
 };
 
-/* ===== Deposit: tombol Buat QR → loading → QR + nominal + timer 3 menit ===== */
 function resetQRUI() {
   stopQRTimer();
   $("wQRPanel").hidden = true;
@@ -1534,7 +1599,6 @@ function stopQRTimer() {
 function startDepositQR() {
   if (!me || !wAmt || $("wGo").disabled) return;
   qrAmount = wAmt;
-  /* Sembunyikan pemilih nominal & tombol, tampilkan panel QR dengan loading */
   $("wTitle").hidden = true;
   $("wChips").hidden = true;
   $("wNote").hidden = true;
@@ -1545,10 +1609,9 @@ function startDepositQR() {
   $("wQRInfo").hidden = true;
   $("wQRText").textContent = "";
   $("wQRtx").value = "";
-  /* Muat QR dari ImgBB */
   const img = $("wQRImg");
   img.onload = () => {
-    if (!qrAmount) return; /* user keburu batalkan */
+    if (!qrAmount) return;
     $("wQRLoading").hidden = true;
     img.hidden = false;
     $("wQRText").textContent = "Scan QR untuk transfer. Transfer tepat sesuai nominal di bawah.";
@@ -1621,9 +1684,6 @@ async function submitWithdraw() {
   wBusy = false;
 }
 
-/* Format permintaan di withdraws/{id} dan deposits/{id}: { uid, name, amount, status: "pending" | "approved" | "rejected", at, doneAt?, note?, txid?, dest?, bank? }
-   Panel admin cukup mengubah status (dan boleh mengisi note). Deposit approved menambah koin, withdraw rejected mengembalikan koin;
-   keduanya dikerjakan halaman pemain satu kali saja (penanda credited / refunded) */
 const stOf = (t, s) => s === "approved" ? ["win", t === "Deposit" ? "Koin masuk" : "Disetujui"] : s === "rejected" ? ["lose", t === "Deposit" ? "Ditolak" : "Ditolak, koin kembali"] : ["wait", "Menunggu admin"];
 function renderWd() {
   const rows = [...Object.values(dps).map(w => ({ ...w, t: "Deposit" })), ...Object.values(wds).map(w => ({ ...w, t: "Withdraw" }))].sort((a, b) => b.at - a.at);
@@ -1648,28 +1708,28 @@ async function claim(node, id, w, ok, flag, msg) {
   } catch (e) {}
 }
 
-/* Avatar: huruf pertama dengan warna tetap per nama, atau foto akun Google jika ada */
 function setAv(el, name, photo) {
   el.textContent = initial(name);
   el.style.setProperty("--h", hue(name));
   if (photo) el.insertAdjacentHTML("beforeend", `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`);
 }
 
-/* Pasang taruhan: koin dipotong dulu (transaksi), lalu taruhan dicatat */
 $("place").onclick = async () => {
   if (!me) return;
   if (!picked.size) return toast("Pilih minimal satu angka dulu", true);
   const t = now(), r = roundOf(t), total = picked.size * stake;
   if (ROUND - (t % ROUND) < CLOSE) return toast("Taruhan ditutup. Tunggu putaran berikutnya.", true);
+  const g = curGame();
   try {
     const res = await runTransaction(ref(db, `users/${me}/coins`), c => c !== null && c >= total ? c - total : undefined);
     if (!res.committed) return toast("Koin tidak cukup untuk taruhan ini", true);
     const upd = {};
-    picked.forEach(k => { upd[`bets5/${me}/${r}/${k}`] = increment(stake); });
+    const path = betsPathOf(g);
+    picked.forEach(k => { upd[`${path}/${me}/${r}/${k}`] = increment(stake); });
     upd[`users/${me}/stats/bet`] = increment(total);
     lastBet = { mode, keys: [...picked], stake };
     await update(ref(db), upd);
-    toast(`Taruhan ${fmt(total)} koin dipasang untuk putaran ${label(r)}`);
+    toast(`Taruhan ${fmt(total)} koin dipasang${g !== "default" ? " (" + g.toUpperCase() + ")" : ""} untuk putaran ${label(r)}`);
     picked.clear();
     paint();
   } catch (e) { fail(); }
@@ -1684,9 +1744,8 @@ $("daily").onclick = async () => {
   } catch (e) { fail(); }
 };
 
-/* Masuk hanya dengan akun Google. Data pemain disimpan per uid, username unik dicatat di usernames/{nama} */
 async function claimName(name, uid) {
-  if ((await get(ref(db, "users/" + name))).exists()) return false; /* nama akun lama tetap dianggap terpakai */
+  if ((await get(ref(db, "users/" + name))).exists()) return false;
   const tr = await runTransaction(ref(db, "usernames/" + name), v => v === null || v === uid ? uid : undefined);
   return tr.committed;
 }
@@ -1743,6 +1802,21 @@ async function login(u) {
     renderBets();
     settle();
   }, fail));
+  subs.push(onValue(query(ref(db, "betsHK/" + me), orderByKey(), limitToLast(20)), s => {
+    gBets.hk = s.val() || {};
+    renderBets();
+    settle();
+  }, fail));
+  subs.push(onValue(query(ref(db, "betsSG/" + me), orderByKey(), limitToLast(20)), s => {
+    gBets.sg = s.val() || {};
+    renderBets();
+    settle();
+  }, fail));
+  subs.push(onValue(query(ref(db, "betsSDY/" + me), orderByKey(), limitToLast(20)), s => {
+    gBets.sdy = s.val() || {};
+    renderBets();
+    settle();
+  }, fail));
   subs.push(onValue(query(ref(db, "withdraws"), orderByChild("uid"), equalTo(me)), s => {
     wds = s.val() || {};
     renderWd();
@@ -1765,6 +1839,7 @@ const doLogout = () => {
   if (me) set(ref(db, "online/" + me), null).catch(() => {});
   resetQRUI();
   subs = []; me = null; bets = {}; wds = {}; dps = {}; meName = ""; nameAt = 0; coins = 0; stats = {}; created = 0; dailyAt = ""; bankAcc = null;
+  gBets.hk = {}; gBets.sg = {}; gBets.sdy = {};
   if ($("prof").open) $("prof").close();
   if ($("bankDialog").open) $("bankDialog").close();
   signOut(auth).catch(() => {});
@@ -1781,7 +1856,6 @@ $("logout").onclick = () => $("outDlg").showModal();
 $("outNo").onclick = () => $("outDlg").close();
 $("outYes").onclick = () => { $("outDlg").close(); doLogout(); };
 
-/* Menu profil: ganti username 1x seminggu */
 const pMsg = (m, bad) => { $("pNote").textContent = m; $("pNote").classList.toggle("bad", !!bad); };
 function openProf() {
   const next = nameAt + WEEK, wait = next > now();
@@ -1837,7 +1911,6 @@ $("go").onclick = async () => {
 };
 onAuthStateChanged(auth, u => { gUser = u; if (u) login(u); });
 
-/* Jalankan tampilan awal setelah semua fungsi dan status siap */
 if (matchMedia("(min-width: 880px)").matches) $("info").open = true;
 buildBoard();
 tick();
