@@ -135,12 +135,19 @@ h3{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.4px;text-tra
 @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.ball.roll{animation:none}}
 
-/* ===== Tab & papan angka ===== */
-.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 0 auto;padding:9px 12px;border-radius:10px;font-weight:700;font-size:14px;white-space:nowrap;color:var(--mute)}
-.tabs button:hover{color:var(--ink)}
-.tabs button.on{background:var(--paper);color:var(--jade);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 4px 12px -6px rgba(8,40,28,.45)}
+/* ===== Tab & papan angka (UPDATED) ===== */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tabs button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--paper);border:1.5px solid var(--line);text-align:left;transition:all .2s ease;box-shadow:0 2px 6px -4px rgba(0,0,0,.1)}
+.tabs button:hover{border-color:var(--jade-l);transform:translateY(-1px)}
+.tabs button.on{border-color:var(--jade);background:var(--soft2);box-shadow:0 6px 16px -8px rgba(var(--jade-rgb)/.5);transform:translateY(-2px)}
+.tabs button img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--soft);border:1px solid rgba(0,0,0,.05)}
+.tabs button .tinfo{display:flex;flex-direction:column;min-width:0}
+.tabs button .ttitle{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs button.on .ttitle{color:var(--jade-d)}
+.tabs button .tdesc{font-size:10.5px;color:var(--mute);font-weight:600;line-height:1.2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:880px){.tabs{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:360px){.tabs{grid-template-columns:1fr}}
+
 .mh{align-items:flex-start;margin-bottom:14px}
 .mh h2{margin-bottom:2px}
 .mh p{margin-top:0}
@@ -374,7 +381,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   .drow{grid-template-columns:20px 1fr auto}
   .last5{gap:6px}
 }
-@media (max-width:520px){.tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.tabs button{padding:9px 6px;font-size:13.5px}}
 @media (max-width:400px){.user{gap:5px}.top{gap:8px}.brand-t small{display:none}.coin{padding:6px 9px 6px 7px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -510,7 +516,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   </section>
 
   <div id="game" hidden>
-    <!-- ===== Halaman utama: undian & pasang taruhan ===== -->
     <section class="page" id="pageMain">
       <section class="panel draw" aria-label="Undian">
         <div class="dside">
@@ -608,7 +613,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       </div>
     </section>
 
-    <!-- ===== Riwayat & statistik ===== -->
     <section class="page" id="pageHist" hidden>
       <section class="panel">
         <div class="row">
@@ -667,7 +671,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       </section>
     </section>
 
-    <!-- ===== Dompet: deposit & withdraw ===== -->
     <section class="page" id="pageWallet" hidden>
       <section class="panel">
         <div class="balcard">
@@ -682,7 +685,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
           <button data-m="wd" role="tab" aria-selected="false">Withdraw</button>
         </div>
 
-        <!-- Rekening penarikan: hanya tampil di mode Withdraw -->
         <div id="wBankSection" hidden>
           <div id="wBankSaved" hidden class="bankcard">
             <div class="row">
@@ -701,7 +703,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
           <input class="stakeIn" id="wIn" type="number" min="1" inputmode="numeric" placeholder="Lainnya" aria-label="Jumlah koin lain">
         </div>
 
-        <!-- Panel QR deposit: tersembunyi sampai tombol Buat QR diklik -->
         <div id="wQRPanel" hidden>
           <div class="qrbox">
             <div id="wQRLoading" class="qrload">
@@ -734,7 +735,6 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
       </section>
     </section>
 
-    <!-- ===== Akun saya & taruhan ===== -->
     <section class="page" id="pageAccount" hidden>
       <section class="panel">
         <div class="phero">
@@ -868,17 +868,10 @@ import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10
 import { getDatabase, ref, get, set, push, update, onValue, onDisconnect, runTransaction, query, orderByKey, orderByChild, limitToLast, equalTo, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-/* Tempel aturan ini di Firebase Console > Realtime Database > Rules:
-{
-  "rules": {
-    ".read": true,
-    ".write": true,
-    "users": { ".indexOn": ["coins"] },
-    "withdraws": { ".indexOn": ["uid", "status"] },
-    "deposits": { ".indexOn": ["uid", "status"] }
-  }
-}
-Aturan ini terbuka (mode uji), cukup untuk simulasi. */
+/* Firebase rules: { "rules": { ".read": true, ".write": true,
+   "users": { ".indexOn": ["coins"] },
+   "withdraws": { ".indexOn": ["uid", "status"] },
+   "deposits": { ".indexOn": ["uid", "status"] } } } */
 const firebaseConfig = {
   apiKey: "AIzaSyBEPzUM9EresZ-yvphzDusVs7AUqdLuCNQ",
   authDomain: "mygame-68b24.firebaseapp.com",
@@ -896,13 +889,12 @@ const auth = getAuth(app);
 auth.languageCode = "id";
 const gp = new GoogleAuthProvider();
 
-/* Putaran 5 menit disimpan di jalur results5 dan bets5 agar tidak tercampur data putaran 1 menit yang lama */
 const ROUND = 300000, CLOSE = 5000, DAILY = 50, STAKES = [10, 50, 100, 500], WEEK = 6048e5;
-const RING = 2 * Math.PI * 36; /* keliling lingkaran hitung mundur */
-const MULT = { n: 70, c: 4, s: 1.9 }; /* pengali bayaran per jenis taruhan */
+const RING = 2 * Math.PI * 36;
+const MULT = { n: 70, c: 4, s: 1.9 };
 const OK_NAME = /^[a-z0-9_]{3,16}$/;
 const QR_URL = "https://i.ibb.co/4gXzQ0xc/IMG-20261012-160202.jpg";
-const QR_LIFETIME = 180000; /* 3 menit */
+const QR_LIFETIME = 180000;
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
@@ -924,11 +916,13 @@ const ago = t => {
   if (s < 86400) return Math.floor(s / 3600) + " jam lalu";
   return Math.floor(s / 86400) + " hari lalu";
 };
+
+/* UPDATE: Menambahkan img dan short */
 const MODES = [
-  { id: "n", name: "2D", title: "Pilih angka 00–99", desc: "Peluang 1 dari 100 · bayaran 70×", opts: [...Array(100).keys()].map(pad), note: "Tebak angka persis, menang 70× koin." },
-  { id: "c", name: "Colok", title: "Pilih digit 0–9", desc: "Digit muncul di sekitar 19 dari 100 angka · bayaran 4×", opts: [..."0123456789"], cls: "few", note: "Menang 4× jika digit itu muncul di hasil, misal 3 pada hasil 37 atau 83." },
-  { id: "s", name: "Besar/Kecil", title: "Besar 50–99, kecil 00–49", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["besar", "kecil"], cls: "two", note: "Menang 1,9× jika tebakan besar atau kecil tepat." },
-  { id: "s", name: "Ganjil/Genap", title: "Tebak ganjil atau genap", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["ganjil", "genap"], cls: "two", note: "Menang 1,9× jika tebakan ganjil atau genap tepat." }
+  { id: "n", name: "2D", img: "https://i.ibb.co.com/TxXm4b4s/Lotre-2D.png", short: "1:100 · 70x", title: "Pilih angka 00–99", desc: "Peluang 1 dari 100 · bayaran 70×", opts: [...Array(100).keys()].map(pad), note: "Tebak angka persis, menang 70× koin." },
+  { id: "c", name: "Colok", img: "https://i.ibb.co.com/TDvG4Ntb/Colok.png", short: "1 digit · 4x", title: "Pilih digit 0–9", desc: "Digit muncul di sekitar 19 dari 100 angka · bayaran 4×", opts: [..."0123456789"], cls: "few", note: "Menang 4× jika digit itu muncul di hasil, misal 3 pada hasil 37 atau 83." },
+  { id: "s", name: "Besar/Kecil", img: "https://i.ibb.co.com/dJfhp5f3/Besar-Kecil.png", short: "50–99 / 00–49", title: "Besar 50–99, kecil 00–49", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["besar", "kecil"], cls: "two", note: "Menang 1,9× jika tebakan besar atau kecil tepat." },
+  { id: "s", name: "Ganjil/Genap", img: "https://i.ibb.co.com/Kc8ZMhBK/Ganjil-Genap.png", short: "Ganjil / Genap", title: "Tebak ganjil atau genap", desc: "Peluang 50 dari 100 · bayaran 1,9×", opts: ["ganjil", "genap"], cls: "two", note: "Menang 1,9× jika tebakan ganjil atau genap tepat." }
 ];
 function payout(k, a, n) {
   const p = k[0], o = k.slice(1), v = +n;
@@ -955,7 +949,6 @@ function toast(msg, bad) {
 }
 const fail = () => toast("Database menolak akses. Periksa Rules di Firebase Console.", true);
 
-/* Efek konfeti kecil saat menang */
 function confetti() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const fx = $("fx"), cols = ["#f2c35b", "#6fe3a3", "#1e8a5a", "#ffffff", "#ff8a6b", "#9a84f0"];
@@ -980,7 +973,6 @@ onValue(ref(db, "online"), s => {
   $("online").textContent = onlineN + " pemain online";
 });
 
-/* Nama tampilan angka, label tombol, dan papan pilihan */
 const optLabel = o => o.length > 2 ? o[0].toUpperCase() + o.slice(1) : o;
 const tagName = k => {
   const o = k.slice(1);
@@ -988,22 +980,28 @@ const tagName = k => {
   if (k[0] === "c") return "Colok " + o;
   return optLabel(o);
 };
+
 function buildBoard() {
   $("nums").className = "nums " + (mode.cls || "");
   $("nums").innerHTML = mode.opts.map(o => `<button data-n="${mode.id + o}" aria-pressed="false">${optLabel(o)}</button>`).join("");
   $("modeTitle").textContent = mode.title;
   $("modeDesc").textContent = mode.desc;
   $("payNote").textContent = mode.note + " Taruhan ditutup 5 detik sebelum undian.";
-  for (const t of $("tabs").children) t.classList.toggle("on", t.textContent === mode.name);
+  for (const t of $("tabs").children) t.classList.toggle("on", t.dataset.name === mode.name);
   picked.clear();
   paint();
 }
+
+/* UPDATE: Render tombol tab dengan gambar & class CSS */
 MODES.forEach(m => {
   const t = document.createElement("button");
-  t.textContent = m.name;
+  t.dataset.name = m.name;
+  const titleStr = m.name === "2D" ? "Lotre 2D" : m.name;
+  t.innerHTML = `<img src="${m.img}" alt="${m.name}" referrerpolicy="no-referrer"><div class="tinfo"><span class="ttitle">${titleStr}</span><span class="tdesc">${m.short}</span></div>`;
   t.onclick = () => { mode = m; buildBoard(); };
   $("tabs").append(t);
 });
+
 $("nums").onclick = e => {
   const n = e.target.dataset && e.target.dataset.n;
   if (!n) return;
@@ -1050,7 +1048,6 @@ $("repeat").onclick = () => {
   paint();
 };
 
-/* Hitung mundur, lingkaran progres, dan pergantian putaran */
 function tick() {
   const t = now(), r = roundOf(t), left = ROUND - (t % ROUND), sec = Math.ceil(left / 1000), shut = left < CLOSE;
   $("rId").textContent = label(r);
@@ -1067,7 +1064,6 @@ function tick() {
   }
 }
 
-/* Undian: klien pertama yang melihat putaran berakhir menulis hasilnya (transaksi = hanya sekali) */
 const drawing = {};
 function draw(r) {
   if (r >= roundOf(now()) || have.has(r)) return Promise.resolve();
@@ -1075,13 +1071,11 @@ function draw(r) {
     .catch(async () => { const s = await get(ref(db, "results5/" + r)).catch(() => null); if (!s || !s.exists()) fail(); })
     .finally(() => { delete drawing[r]; }));
 }
-/* Isi hasil putaran yang terlewat (saat tidak ada pemain online) agar riwayat selalu lengkap */
 function backfill() {
   const cur = roundOf(now());
   for (let r = cur - 60; r < cur; r++) draw(r);
 }
 
-/* ===== Undian: riwayat, statistik, papan, akun, dan taruhan ===== */
 const FILTERS = { all: "Semua", big: "Besar", small: "Kecil", odd: "Ganjil", even: "Genap" };
 const passes = ([, n]) => {
   const v = +n;
@@ -1248,7 +1242,6 @@ function renderAccount() {
     : "Bonus bisa diklaim sekali per hari, reset pukul 00.00 waktu setempat.";
 }
 
-/* Hitung kemenangan untuk putaran yang sudah selesai (juga saat pemain baru kembali online) */
 async function settle() {
   if (busy || !me) return;
   busy = true;
@@ -1275,7 +1268,6 @@ async function settle() {
   finally { busy = false; }
 }
 
-/* Pemakaian data dari Firebase: setiap perubahan langsung memperbarui tampilan */
 onValue(query(ref(db, "results5"), orderByKey(), limitToLast(60)), s => {
   const arr = [];
   s.forEach(c => { arr.unshift([+c.key, (c.val() || {}).n]); });
@@ -1300,9 +1292,8 @@ onValue(query(ref(db, "feed"), orderByKey(), limitToLast(12)), s => {
   s.forEach(c => { feedArr.unshift(c.val() || {}); });
   renderFeed();
 }, fail);
-setInterval(() => { if (me) renderFeed(); }, 30000); /* perbarui teks "x menit lalu" */
+setInterval(() => { if (me) renderFeed(); }, 30000);
 
-/* Animasi hasil: dua gulungan angka berputar cepat (meregang seperti blur gerak), berhenti bergantian dengan pantulan kecil, lalu bola "meledak" dengan cincin kejut, kilau, dan percikan emas. Hanya transform/opacity yang dianimasikan agar tetap mulus. */
 function showBall([r, n]) {
   if (r === lastKey) return;
   const el = $("lastBall"), first = lastKey === null, to = String(n).padStart(2, "0"), tok = showBall.tok = (showBall.tok || 0) + 1;
@@ -1325,10 +1316,8 @@ function showBall([r, n]) {
   const gl = el.querySelector(".bgl"), bar = el.querySelector(".bar"), sh = el.querySelector(".bfx i"), ease = "cubic-bezier(.16,.84,.26,1)";
   const off = x => { x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, fill: "forwards" }).onfinish = () => x.getAnimations().forEach(a => a.cancel()); };
   let left = reels.length;
-  /* antisipasi: bola menekan sedikit, lalu bergoyang halus selama angka berputar */
   el.animate([{ transform: "scale(1)" }, { transform: "scale(.9)", offset: .45 }, { transform: "scale(1.03)" }], { duration: 300, easing: "ease-out" });
   const wob = el.animate([0, -2.5, 0, 2.5, 0].map(d => ({ transform: `rotate(${d}deg) scale(${d ? 1.05 : 1.03})` })), { duration: 640, delay: 300, iterations: Infinity, easing: "ease-in-out" });
-  /* aura: cahaya berdenyut + cincin emas yang berputar mengelilingi bola */
   gl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: "forwards" });
   gl.animate([{ transform: "scale(.92)" }, { transform: "scale(1.07)" }], { duration: 520, direction: "alternate", iterations: Infinity, easing: "ease-in-out" });
   bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: "forwards" });
@@ -1338,9 +1327,7 @@ function showBall([r, n]) {
     const win = t.parentNode.parentNode, y = k => `translate3d(0,${-100 * k / rows}%,0)`;
     t.innerHTML = Array.from({ length: rows }, (_, k) => "<i>" + (a + k) % 10 + "</i>").join("");
     win.classList.add("go");
-    /* angka meregang saat melaju kencang, lalu kembali normal saat melambat */
     t.parentNode.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(1.7)", offset: .06 }, { transform: "scaleY(1.3)", offset: .4 }, { transform: "scaleY(1)", offset: .82 }, { transform: "scaleY(1)" }], { duration: dur, delay });
-    /* melambat halus, melewati angka tujuan sedikit, lalu menyentak kembali ke posisi */
     const an = t.animate([{ transform: y(0), easing: ease }, { transform: y(steps + .3), offset: .84, easing: "ease-in-out" }, { transform: y(steps) }], { duration: dur, delay, fill: "forwards" });
     an.onfinish = () => {
       if (tok !== showBall.tok) return;
@@ -1370,7 +1357,6 @@ function showBall([r, n]) {
   });
 }
 
-/* Navigasi bawah: tiap tombol menukar halaman yang tampil */
 const PAGES = ["pageMain", "pageHist", "pageWallet", "pageAccount"];
 const SLUG = { pageMain: "main", pageHist: "riwayat", pageWallet: "dompet", pageAccount: "akun" };
 const fromHash = () => PAGES.find(p => SLUG[p] === location.hash.slice(1)) || "pageMain";
@@ -1391,13 +1377,12 @@ for (const b of $("bnav").children) b.onclick = () => {
 addEventListener("hashchange", () => { if (me) showPage(fromHash()); });
 document.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => { location.hash = SLUG[b.dataset.go]; }; });
 
-/* Dompet: deposit via QR + withdraw ke rekening tersimpan. Withdraw menahan koin lebih dulu lewat transaksi agar saldo tidak pernah minus */
 const WAMT = { dep: [2000, 5000, 10000, 50000], wd: [15000, 50000, 100000, 500000] }, WMAX = 1000000, DMIN = 2000, WDMIN = 15000;
 let wMode = "dep", wAmt = WAMT.dep[0], wBusy = false, wds = {}, dps = {};
-let bankAcc = null;          /* { type, num, name, at } dari users/{uid}/bankAccount */
-let qrAmount = 0;            /* nominal yang di-lock saat tombol Buat QR diklik */
-let qrDeadline = 0;          /* waktu (ms) batas transfer */
-let qrTimer = null;          /* interval countdown */
+let bankAcc = null;
+let qrAmount = 0;
+let qrDeadline = 0;
+let qrTimer = null;
 
 function buildChips() {
   $("wChips").querySelectorAll(".chip").forEach(c => c.remove());
@@ -1413,7 +1398,7 @@ $("wIn").oninput = e => { wAmt = Math.max(0, Math.floor(+e.target.value) || 0); 
 $("wTabs").onclick = e => {
   const b = e.target.closest("button");
   if (b && b.dataset.m !== wMode) {
-    if (qrAmount) resetQRUI(); /* buang QR aktif bila pindah tab */
+    if (qrAmount) resetQRUI();
     wMode = b.dataset.m;
     wAmt = WAMT[wMode][0];
     $("wIn").value = "";
@@ -1425,15 +1410,12 @@ $("wTabs").onclick = e => {
 function renderWallet() {
   const dep = wMode === "dep";
   const after = coins + (dep ? wAmt : -wAmt);
-  /* Tabs */
   for (const b of $("wTabs").children) {
     const on = b.dataset.m === wMode;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on);
   }
-  /* Chips */
   for (const c of $("wChips").children) if (c.dataset.v) c.classList.toggle("on", +c.dataset.v === wAmt);
-  /* Bank section (hanya untuk withdraw) */
   $("wBankSection").hidden = dep;
   const hasBank = !!bankAcc;
   $("wBankSaved").hidden = !hasBank;
@@ -1443,7 +1425,6 @@ function renderWallet() {
     $("wBankNum").textContent = bankAcc.num || "-";
     $("wBankOwner").textContent = "a.n. " + (bankAcc.name || "-");
   }
-  /* Validasi */
   const pend = Object.values(dep ? dps : wds).filter(w => w.status === "pending").length;
   let err = "";
   if (!wAmt) err = "Pilih atau isi jumlah koin.";
@@ -1463,7 +1444,6 @@ function renderWallet() {
   $("wNote").classList.toggle("bad", !!err && wAmt > 0);
 }
 
-/* ===== Rekening: dialog tambah + kunci setelah disimpan ===== */
 function openBankDialog() {
   if (bankAcc) return toast("Rekening sudah tersimpan dan terkunci.", true);
   $("bankType").value = "";
@@ -1511,7 +1491,6 @@ $("bankSave").onclick = async () => {
   } catch (e) { fail(); }
 };
 
-/* ===== Deposit: tombol Buat QR → loading → QR + nominal + timer 3 menit ===== */
 function resetQRUI() {
   stopQRTimer();
   $("wQRPanel").hidden = true;
@@ -1534,7 +1513,6 @@ function stopQRTimer() {
 function startDepositQR() {
   if (!me || !wAmt || $("wGo").disabled) return;
   qrAmount = wAmt;
-  /* Sembunyikan pemilih nominal & tombol, tampilkan panel QR dengan loading */
   $("wTitle").hidden = true;
   $("wChips").hidden = true;
   $("wNote").hidden = true;
@@ -1545,10 +1523,9 @@ function startDepositQR() {
   $("wQRInfo").hidden = true;
   $("wQRText").textContent = "";
   $("wQRtx").value = "";
-  /* Muat QR dari ImgBB */
   const img = $("wQRImg");
   img.onload = () => {
-    if (!qrAmount) return; /* user keburu batalkan */
+    if (!qrAmount) return;
     $("wQRLoading").hidden = true;
     img.hidden = false;
     $("wQRText").textContent = "Scan QR untuk transfer. Transfer tepat sesuai nominal di bawah.";
@@ -1621,9 +1598,6 @@ async function submitWithdraw() {
   wBusy = false;
 }
 
-/* Format permintaan di withdraws/{id} dan deposits/{id}: { uid, name, amount, status: "pending" | "approved" | "rejected", at, doneAt?, note?, txid?, dest?, bank? }
-   Panel admin cukup mengubah status (dan boleh mengisi note). Deposit approved menambah koin, withdraw rejected mengembalikan koin;
-   keduanya dikerjakan halaman pemain satu kali saja (penanda credited / refunded) */
 const stOf = (t, s) => s === "approved" ? ["win", t === "Deposit" ? "Koin masuk" : "Disetujui"] : s === "rejected" ? ["lose", t === "Deposit" ? "Ditolak" : "Ditolak, koin kembali"] : ["wait", "Menunggu admin"];
 function renderWd() {
   const rows = [...Object.values(dps).map(w => ({ ...w, t: "Deposit" })), ...Object.values(wds).map(w => ({ ...w, t: "Withdraw" }))].sort((a, b) => b.at - a.at);
@@ -1648,14 +1622,12 @@ async function claim(node, id, w, ok, flag, msg) {
   } catch (e) {}
 }
 
-/* Avatar: huruf pertama dengan warna tetap per nama, atau foto akun Google jika ada */
 function setAv(el, name, photo) {
   el.textContent = initial(name);
   el.style.setProperty("--h", hue(name));
   if (photo) el.insertAdjacentHTML("beforeend", `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`);
 }
 
-/* Pasang taruhan: koin dipotong dulu (transaksi), lalu taruhan dicatat */
 $("place").onclick = async () => {
   if (!me) return;
   if (!picked.size) return toast("Pilih minimal satu angka dulu", true);
@@ -1684,9 +1656,8 @@ $("daily").onclick = async () => {
   } catch (e) { fail(); }
 };
 
-/* Masuk hanya dengan akun Google. Data pemain disimpan per uid, username unik dicatat di usernames/{nama} */
 async function claimName(name, uid) {
-  if ((await get(ref(db, "users/" + name))).exists()) return false; /* nama akun lama tetap dianggap terpakai */
+  if ((await get(ref(db, "users/" + name))).exists()) return false;
   const tr = await runTransaction(ref(db, "usernames/" + name), v => v === null || v === uid ? uid : undefined);
   return tr.committed;
 }
@@ -1781,7 +1752,6 @@ $("logout").onclick = () => $("outDlg").showModal();
 $("outNo").onclick = () => $("outDlg").close();
 $("outYes").onclick = () => { $("outDlg").close(); doLogout(); };
 
-/* Menu profil: ganti username 1x seminggu */
 const pMsg = (m, bad) => { $("pNote").textContent = m; $("pNote").classList.toggle("bad", !!bad); };
 function openProf() {
   const next = nameAt + WEEK, wait = next > now();
@@ -1837,7 +1807,6 @@ $("go").onclick = async () => {
 };
 onAuthStateChanged(auth, u => { gUser = u; if (u) login(u); });
 
-/* Jalankan tampilan awal setelah semua fungsi dan status siap */
 if (matchMedia("(min-width: 880px)").matches) $("info").open = true;
 buildBoard();
 tick();
