@@ -49,6 +49,11 @@ button:disabled{cursor:not-allowed}
 .user{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}
 .pBtn{display:flex;align-items:center;gap:8px;padding:3px 9px 3px 3px;border-radius:99px;background:rgba(255,255,255,.08);min-width:0}
 .pBtn:hover{background:rgba(255,255,255,.14)}
+.csBtn{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);color:#e8f5ee;text-decoration:none;transition:background .2s,color .2s,transform .12s}
+.csBtn:hover{background:rgba(255,255,255,.2);color:#fff}
+.csBtn:active{transform:scale(.94)}
+.csBtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:400px){.csBtn{width:29px;height:29px}.csBtn svg{width:16px;height:16px}}
 #uName{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .coin{position:relative;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:99px;background:linear-gradient(180deg,rgba(242,195,91,.28),rgba(242,195,91,.12));border:1px solid rgba(242,195,91,.4);color:#ffeab0;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .coin::before{content:"";width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,var(--gold) 55%,var(--gold-d));box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
@@ -384,15 +389,20 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #pageAccount .tile{padding:10px 12px;border-radius:14px}
 #pageAccount .tile small{white-space:normal;overflow:visible;text-overflow:clip;font-size:12px;line-height:1.3}
 #pageAccount .tile b{font-size:19px;margin-top:3px}
-#pageAccount .bitem{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;padding:11px 0}
-#pageAccount .bmeta{display:grid;gap:1px}
-#pageAccount .bmeta small{font-size:13px;color:var(--ink);font-weight:700}
-#pageAccount .bstake{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-#pageAccount .bitem .tags{grid-column:1/-1;margin:0;gap:5px}
-#pageAccount .bitem .tag{font-size:12.5px;padding:3px 8px;border-radius:8px}
-#pageAccount .bitem .tag i{font-size:11.5px}
+#pageAccount .blist{display:grid;gap:8px;margin-top:12px}
+#pageAccount .bitem{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 10px;padding:11px 12px 11px 11px;background:var(--soft2);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:14px}
+#pageAccount .bitem.win{border-left-color:var(--jade)}
+#pageAccount .bitem.lose{border-left-color:var(--bad)}
+#pageAccount .bitem.wait{border-left-color:var(--gold)}
+#pageAccount .bmeta{display:grid;gap:2px;min-width:0}
+#pageAccount .bmeta b{font-size:15px;font-weight:800;letter-spacing:-.2px;line-height:1.15;font-variant-numeric:tabular-nums}
+#pageAccount .bmeta small{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pageAccount .bres{justify-self:end;align-self:center}
+#pageAccount .bitem .tags{grid-column:1/-1;margin:3px 0 0;gap:4px}
+#pageAccount .bitem .tag{font-size:11.5px;padding:3px 7px;border-radius:8px;background:var(--paper);border:1px solid var(--line);color:var(--ink);gap:5px}
+#pageAccount .bitem .tag i{font-size:10.5px;padding:0 5px;border-radius:5px;background:rgb(var(--jade-rgb) / .1);color:var(--jade)}
+#pageAccount .bitem .tag.more{background:transparent;border-style:dashed;color:var(--mute)}
 #pageAccount .bitem .st{padding:3px 9px}
-#pageAccount .bitem .st .ball.mini{width:21px;height:21px;font-size:10px}
 
 /* ===== QR deposit & rekening penarikan ===== */
 .qrbox{display:grid;justify-items:center;gap:10px;padding:14px;margin:4px 0 14px;border-radius:16px;background:var(--soft2);border:1px dashed var(--line)}
@@ -476,6 +486,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   </div>
   <div class="user" id="userBox" hidden>
     <span class="dot" id="dot" title="Status koneksi database"></span>
+    <a class="csBtn" id="csBtn" href="mailto:hpr10712@gmail.com" title="Hubungi Customer Service" aria-label="Customer Service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.7"/><rect x="17" y="13" width="4" height="6" rx="1.7"/><path d="M20 19a4 4 0 0 1-4 3h-2"/></svg></a>
     <button class="pBtn" id="profBtn" aria-label="Profil"><span class="av" id="av"></span><span id="uName"></span></button>
     <span class="coin" id="uCoins" title="Saldo koin">0</span>
     <button class="ghost" id="logout">Keluar</button>
@@ -1199,11 +1210,17 @@ function renderBets() {
   $("betsMore").textContent = betsAll ? "Lebih sedikit" : `Lihat semua (${Math.min(entries.length, 20)})`;
   $("myBets").innerHTML = entries.slice(0, betsAll ? 20 : 6).map(([r, b]) => {
     const keys = Object.keys(b).filter(k => k !== "res").sort();
-    const tags = keys.map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("");
+    const shown = keys.slice(0, 6), more = keys.length - shown.length;
+    const tags = shown.map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("")
+      + (more > 0 ? `<span class="tag more">+${more} lagi</span>` : "");
     const st = b.res
-      ? (b.res.win ? `<span class="st win">+${fmt(b.res.win)}</span>` : `<span class="st lose">Keluar <span class="ball mini">${esc(b.res.n)}</span></span>`)
-      : (+r >= cur ? `<span class="st wait">Menunggu undian</span>` : `<span class="st calc">Menghitung…</span>`);
-    return `<li class="bitem"><div class="bmeta"><small>Putaran ${dateLabel(+r)}</small><span class="bstake">${fmt(stakeOf(b))} koin</span></div><div class="bres">${st}</div><div class="tags">${tags}</div></li>`;
+      ? (b.res.win ? `<span class="st win">+${fmt(b.res.win)}</span>` : `<span class="st lose">Kalah · ${esc(b.res.n)}</span>`)
+      : (+r >= cur ? `<span class="st wait">Menunggu</span>` : `<span class="st calc">Menghitung…</span>`);
+    const cls = b.res ? (b.res.win ? "win" : "lose") : (+r >= cur ? "wait" : "calc");
+    const d = new Date((+r + 1) * ROUND);
+    const tm = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    const dt = d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+    return `<li class="bitem ${cls}"><div class="bmeta"><b>${tm}</b><small>${dt} · ${fmt(stakeOf(b))} koin · ${keys.length} pilihan</small></div><div class="bres">${st}</div><div class="tags">${tags}</div></li>`;
   }).join("") || `<li class="emptybox">Belum ada taruhan. Pilih angka lalu pasang.</li>`;
   renderRound();
 }
