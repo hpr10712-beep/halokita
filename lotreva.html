@@ -127,7 +127,7 @@ h3{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.4px;text-tra
 .cd{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.3px}
 .cd.closing{color:#ffb199}
 
-/* ===== Tab & papan angka (UPDATED) ===== */
+/* ===== Tab & papan angka ===== */
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .tabs button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--paper);border:1.5px solid var(--line);text-align:left;transition:all .2s ease;box-shadow:0 2px 6px -4px rgba(0,0,0,.1)}
 .tabs button:hover{border-color:var(--jade-l);transform:translateY(-1px)}
@@ -214,7 +214,6 @@ h3{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.4px;text-tra
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
 .hcard{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;padding:10px;border-radius:16px;background:var(--soft2);border:1px solid var(--line);animation:rise .3s ease both}
 .hcard.latest{border-color:rgba(242,195,91,.65);box-shadow:0 0 0 2px rgba(242,195,91,.08)}
-.hcard .ball{width:40px;height:40px;font-size:16px}
 .hmeta{display:grid;gap:2px;min-width:0}
 .hmeta b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hmeta small{font-size:11.5px;color:var(--mute);white-space:nowrap}
@@ -549,6 +548,65 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   #lastBall { width: 134px; height: 102px; padding: 8px; }
   #lastBall .rt i { font-size: 52px; }
 }
+
+/* ===== Mini Flip Card (Riwayat & Last5) ===== */
+.ball-flip {
+  display: inline-flex;
+  gap: 2px;
+  background: #0b3023;
+  border: 1.5px solid #f2c35b;
+  border-radius: 6px;
+  padding: 3px;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.6);
+  flex-shrink: 0;
+}
+.ball-flip .dg {
+  width: 16px;
+  height: 24px;
+  background: linear-gradient(180deg, #ffe49a, #f2c35b);
+  border-radius: 3px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15);
+}
+.ball-flip .dg::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: #071a12;
+  transform: translateY(-50%);
+  z-index: 2;
+  box-shadow: 0 1px 1px rgba(255,255,255,0.4);
+}
+.ball-flip .dg i {
+  font-style: normal;
+  color: #0b3023;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+.ball-flip.mini {
+  border-width: 1px;
+  padding: 2px;
+  border-radius: 4px;
+  gap: 1px;
+}
+.ball-flip.mini .dg {
+  width: 12px;
+  height: 18px;
+  border-radius: 2px;
+}
+.ball-flip.mini .dg i {
+  font-size: 10px;
+}
+.ball-flip.mini .dg::after {
+  height: 1px;
+}
 </style>
 </head>
 <body>
@@ -584,28 +642,26 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   </section>
 
   <div id="game" hidden>
-    
-    <!-- UNDIAN HERO (Dipindah keluar page agar terlihat di Main & Riwayat) -->
-    <section class="panel draw" id="drawPanel" aria-label="Undian">
-      <div class="dside">
-        <span class="lbl">Putaran</span>
-        <b class="rid" id="rId">--.--</b>
-        <div class="dsub"><i></i><span id="online">0 pemain online</span></div>
-      </div>
-      <div class="dmid">
-        <div class="ball big" id="lastBall">--</div>
-        <span class="lbl" id="lastLbl" aria-live="polite">Belum ada hasil</span>
-      </div>
-      <div class="dside r">
-        <span class="lbl">Undian dalam</span>
-        <div class="ring">
-          <svg viewBox="0 0 86 86" aria-hidden="true"><circle class="trk" cx="43" cy="43" r="36"/><circle class="prg" id="ringPrg" cx="43" cy="43" r="36"/></svg>
-          <b class="cd" id="cd">--</b>
-        </div>
-      </div>
-    </section>
-
     <section class="page" id="pageMain">
+      <section class="panel draw" id="drawPanel" aria-label="Undian">
+        <div class="dside">
+          <span class="lbl">Putaran</span>
+          <b class="rid" id="rId">--.--</b>
+          <div class="dsub"><i></i><span id="online">0 pemain online</span></div>
+        </div>
+        <div class="dmid">
+          <div class="ball big" id="lastBall">--</div>
+          <span class="lbl" id="lastLbl" aria-live="polite">Belum ada hasil</span>
+        </div>
+        <div class="dside r">
+          <span class="lbl">Undian dalam</span>
+          <div class="ring">
+            <svg viewBox="0 0 86 86" aria-hidden="true"><circle class="trk" cx="43" cy="43" r="36"/><circle class="prg" id="ringPrg" cx="43" cy="43" r="36"/></svg>
+            <b class="cd" id="cd">--</b>
+          </div>
+        </div>
+      </section>
+
       <div class="grid2">
         <section class="panel">
           <div class="tabs" id="tabs" aria-label="Jenis taruhan"></div>
@@ -1050,6 +1106,12 @@ const tagName = k => {
   return optLabel(o);
 };
 
+/* Helper untuk mini flip card */
+const flipHTML = (n, mini = false) => {
+  const s = String(n).padStart(2, "0");
+  return `<div class="ball-flip${mini ? " mini" : ""}">${s.split('').map(d => `<div class="dg"><i>${d}</i></div>`).join('')}</div>`;
+};
+
 function buildBoard() {
   $("nums").className = "nums " + (mode.cls || "");
   $("nums").innerHTML = mode.opts.map(o => `<button data-n="${mode.id + o}" aria-pressed="false">${optLabel(o)}</button>`).join("");
@@ -1160,7 +1222,7 @@ function renderHist() {
   $("hist").innerHTML = list.length
     ? list.map(([r, n]) => `
       <div class="hcard${r === latestR ? " latest" : ""}">
-        <span class="ball">${esc(n)}</span>
+        ${flipHTML(n)}
         <div class="hmeta"><b>${label(r)}</b><small>${r === latestR ? "Hasil terbaru" : dateLabel(r)}</small></div>
         <div class="tags">${tagsOf(n).map(t => `<span class="tg">${t}</span>`).join("")}<span class="tg alt">Jumlah ${dsum(n)}</span></div>
       </div>`).join("")
@@ -1168,7 +1230,7 @@ function renderHist() {
   $("hCount").textContent = hist.length ? `${all.length} dari ${hist.length} hasil tersimpan` : "Belum ada hasil.";
   $("histMore").hidden = all.length <= 12;
   $("histMore").textContent = histAll ? "Lebih sedikit" : `Lihat ${all.length} hasil`;
-  $("last5").innerHTML = hist.slice(0, 5).map(([r, n]) => `<div class="mres"><span class="ball mini">${esc(n)}</span><span>${label(r)}</span></div>`).join("")
+  $("last5").innerHTML = hist.slice(0, 5).map(([r, n]) => `<div class="mres">${flipHTML(n, true)}<span>${label(r)}</span></div>`).join("")
     || `<div class="emptybox">Belum ada hasil.</div>`;
 }
 $("hf").onclick = e => {
@@ -1231,7 +1293,7 @@ function renderFeed() {
   $("feed").innerHTML = feedArr.map(w => `
     <li class="fitem">
       <span class="av sm" style="--h:${hue(w.u)}">${esc(initial(w.u))}</span>
-      <div class="fmeta"><b>${esc(w.u || "pemain")}</b><small>hasil <span class="ball mini">${esc(w.n)}</span> · ${ago(+w.t || now())}</small></div>
+      <div class="fmeta"><b>${esc(w.u || "pemain")}</b><small>hasil ${flipHTML(w.n, true)} · ${ago(+w.t || now())}</small></div>
       <span class="win">+${fmt(w.win)}</span>
     </li>`).join("") || `<li class="emptybox">Belum ada kemenangan tercatat.</li>`;
 }
@@ -1276,7 +1338,7 @@ function renderBets() {
     const tags = shown.map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("")
       + (more > 0 ? `<span class="tag more">+${more} lagi</span>` : "");
     const st = b.res
-      ? (b.res.win ? `<span class="st win">+${fmt(b.res.win)}</span>` : `<span class="st lose">Kalah · ${esc(b.res.n)}</span>`)
+      ? (b.res.win ? `<span class="st win">+${fmt(b.res.win)}</span>` : `<span class="st lose">Kalah · ${flipHTML(b.res.n, true)}</span>`)
       : (+r >= cur ? `<span class="st wait">Menunggu</span>` : `<span class="st calc">Menghitung…</span>`);
     const cls = b.res ? (b.res.win ? "win" : "lose") : (+r >= cur ? "wait" : "calc");
     const d = new Date((+r + 1) * ROUND);
@@ -1412,7 +1474,6 @@ const SLUG = { pageMain: "main", pageHist: "riwayat", pageWallet: "dompet", page
 const fromHash = () => PAGES.find(p => SLUG[p] === location.hash.slice(1)) || "pageMain";
 function showPage(id) {
   PAGES.forEach(p => { $(p).hidden = p !== id; });
-  if ($("drawPanel")) $("drawPanel").hidden = (id === "pageWallet" || id === "pageAccount");
   for (const b of $("bnav").children) {
     const on = b.dataset.page === id;
     b.classList.toggle("on", on);
