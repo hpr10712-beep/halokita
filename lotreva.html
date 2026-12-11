@@ -126,14 +126,6 @@ h3{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.4px;text-tra
 .ring .prg.shut{stroke:#ff8a6b}
 .cd{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.3px}
 .cd.closing{color:#ffb199}
-.ball{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;font-weight:800;color:var(--felt);font-variant-numeric:tabular-nums;background:radial-gradient(circle at 34% 28%,#fff8df 0 10%,#ffd977 38%,var(--gold) 58%,var(--gold-d) 100%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),0 4px 10px -4px rgba(0,0,0,.4)}
-.ball.big{width:118px;height:118px;font-size:52px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12),0 18px 36px -12px rgba(0,0,0,.6)}
-.ball.mini{width:26px;height:26px;font-size:11px;box-shadow:none}
-.ball.roll{animation:roll .25s linear infinite}
-@keyframes roll{50%{transform:rotate(10deg) scale(1.05)}}
-.ball.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.ball.roll{animation:none}}
 
 /* ===== Tab & papan angka (UPDATED) ===== */
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
@@ -466,21 +458,97 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .foot li{margin:0 0 5px;padding-left:2px}
 .foot li::marker{color:var(--jade)}
 .foot .footNote{margin-top:14px;padding:10px 14px;border-left:3px solid var(--gold);border-radius:4px 12px 12px 4px;background:var(--soft2)}
-/* ===== Bola hasil: gulungan angka ===== */
-#lastBall{position:relative;overflow:visible;isolation:isolate}
-#lastBall .dgw{position:relative;z-index:2;display:flex;line-height:1.1em}
-#lastBall .dg{display:block;width:.6em;height:1.1em;overflow:hidden;text-align:center}
-#lastBall .dg.go{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
-#lastBall .sx{display:block;height:100%;will-change:transform}
-#lastBall .rt{display:block;will-change:transform}
-#lastBall .rt i{display:block;height:1.1em;line-height:1.1em;font-style:normal}
-#lastBall .bgl,#lastBall .bar,#lastBall .bfx,#lastBall .brg,#lastBall .spk{position:absolute;pointer-events:none}
-#lastBall .bgl{inset:-38%;z-index:-1;opacity:0;background:radial-gradient(closest-side,transparent 54%,rgba(255,226,140,.65) 60%,rgba(242,195,91,0))}
-#lastBall .bar{inset:-9px;z-index:1;opacity:0;border-radius:50%;background:conic-gradient(rgba(255,233,168,0) 35%,rgba(255,226,140,.25) 62%,#fff4c9);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
-#lastBall .bfx{inset:0;z-index:3;border-radius:50%;overflow:hidden;isolation:isolate;transform:translateZ(0)}
-#lastBall .bfx i{position:absolute;top:-10%;bottom:-10%;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-180%) skewX(-18deg)}
-#lastBall .brg{inset:0;z-index:0;opacity:0;border-radius:50%;border:3px solid rgba(255,230,150,.95)}
-#lastBall .spk{left:50%;top:50%;width:7px;height:7px;margin:-3.5px;z-index:3;border-radius:50%;background:#fff3c4;box-shadow:0 0 8px 2px rgba(255,214,102,.85)}
+/* ===== Bola hasil (Flip Card) ===== */
+#lastBall {
+  width: 154px;
+  height: 116px;
+  border-radius: 18px;
+  background: #0b3023;
+  border: 2px solid #f2c35b;
+  padding: 10px;
+  display: flex;
+  box-shadow: inset 0 0 15px rgba(0,0,0,0.6), 0 12px 24px -12px rgba(0,0,0,0.7);
+  font-size: unset;
+  color: unset;
+  isolation: isolate;
+}
+#lastBall .dgw {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+}
+#lastBall .dg {
+  flex: 1;
+  background: linear-gradient(180deg, #ffe49a, #f2c35b);
+  border-radius: 12px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15);
+}
+#lastBall .dg::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -12px;
+  right: -12px;
+  height: 3px;
+  background: #071a12;
+  transform: translateY(-50%);
+  z-index: 4;
+  box-shadow: 0 1px 1px rgba(255,255,255,0.4);
+}
+#lastBall .dg:first-child::after { left: 0; border-radius: 0 3px 3px 0; }
+#lastBall .dg:last-child::after { right: 0; border-radius: 3px 0 0 3px; }
+#lastBall .hinge {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 22px;
+  background: linear-gradient(180deg, #ffe49a, #c9962c);
+  border: 1px solid #071a12;
+  border-radius: 4px;
+  transform: translateY(-50%);
+  z-index: 5;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+#lastBall .dg:first-child .hinge.l { left: -8px; }
+#lastBall .dg:first-child .hinge.r { right: -3px; }
+#lastBall .dg:last-child .hinge.l { left: -3px; }
+#lastBall .dg:last-child .hinge.r { right: -8px; }
+#lastBall .sx {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  position: relative;
+  z-index: 2;
+}
+#lastBall .rt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+#lastBall .rt i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  font-style: normal;
+  color: #0b3023;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+}
+@media (max-width:520px){
+  #lastBall { width: 134px; height: 102px; padding: 8px; }
+  #lastBall .rt i { font-size: 52px; }
+}
 </style>
 </head>
 <body>
@@ -917,7 +985,6 @@ const ago = t => {
   return Math.floor(s / 86400) + " hari lalu";
 };
 
-/* UPDATE: Menambahkan img dan short */
 const MODES = [
   { id: "n", name: "2D", img: "https://i.ibb.co.com/TxXm4b4s/Lotre-2D.png", short: "1:100 · 70x", title: "Pilih angka 00–99", desc: "Peluang 1 dari 100 · bayaran 70×", opts: [...Array(100).keys()].map(pad), note: "Tebak angka persis, menang 70× koin." },
   { id: "c", name: "Colok", img: "https://i.ibb.co.com/TDvG4Ntb/Colok.png", short: "1 digit · 4x", title: "Pilih digit 0–9", desc: "Digit muncul di sekitar 19 dari 100 angka · bayaran 4×", opts: [..."0123456789"], cls: "few", note: "Menang 4× jika digit itu muncul di hasil, misal 3 pada hasil 37 atau 83." },
@@ -992,7 +1059,6 @@ function buildBoard() {
   paint();
 }
 
-/* UPDATE: Render tombol tab dengan gambar & class CSS */
 MODES.forEach(m => {
   const t = document.createElement("button");
   t.dataset.name = m.name;
@@ -1305,54 +1371,36 @@ function showBall([r, n]) {
   el.classList.remove("pop", "roll", "spin", "land");
   const from = showBall.cur || to;
   showBall.cur = to;
-  const reel = '<span class="dg"><span class="sx"><span class="rt"></span></span></span>';
-  el.innerHTML = '<i class="bgl"></i><i class="bar"></i><span class="bfx"><i></i></span><span class="dgw">' + reel + reel + '</span>';
+
+  const reel = '<span class="dg"><span class="hinge l"></span><span class="sx"><span class="rt"></span></span><span class="hinge r"></span></span>';
+  el.innerHTML = '<span class="dgw">' + reel + reel + '</span>';
+
   const reels = el.querySelectorAll(".rt"), rest = (t, i) => { t.innerHTML = "<i>" + to[i] + "</i>"; };
   if (first || !el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     reels.forEach(rest);
     el.classList.add("pop");
     return;
   }
-  const gl = el.querySelector(".bgl"), bar = el.querySelector(".bar"), sh = el.querySelector(".bfx i"), ease = "cubic-bezier(.16,.84,.26,1)";
-  const off = x => { x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, fill: "forwards" }).onfinish = () => x.getAnimations().forEach(a => a.cancel()); };
-  let left = reels.length;
-  el.animate([{ transform: "scale(1)" }, { transform: "scale(.9)", offset: .45 }, { transform: "scale(1.03)" }], { duration: 300, easing: "ease-out" });
-  const wob = el.animate([0, -2.5, 0, 2.5, 0].map(d => ({ transform: `rotate(${d}deg) scale(${d ? 1.05 : 1.03})` })), { duration: 640, delay: 300, iterations: Infinity, easing: "ease-in-out" });
-  gl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: "forwards" });
-  gl.animate([{ transform: "scale(.92)" }, { transform: "scale(1.07)" }], { duration: 520, direction: "alternate", iterations: Infinity, easing: "ease-in-out" });
-  bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: "forwards" });
-  bar.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 800, iterations: Infinity });
+  const ease = "cubic-bezier(.16,.84,.26,1)";
+
   reels.forEach((t, i) => {
     const a = +from[i], b = +to[i], steps = (i ? 30 : 20) + (b - a + 10) % 10, rows = steps + 2, dur = i ? 2700 : 1900, delay = 300 + i * 110;
     const win = t.parentNode.parentNode, y = k => `translate3d(0,${-100 * k / rows}%,0)`;
     t.innerHTML = Array.from({ length: rows }, (_, k) => "<i>" + (a + k) % 10 + "</i>").join("");
-    win.classList.add("go");
-    t.parentNode.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(1.7)", offset: .06 }, { transform: "scaleY(1.3)", offset: .4 }, { transform: "scaleY(1)", offset: .82 }, { transform: "scaleY(1)" }], { duration: dur, delay });
-    const an = t.animate([{ transform: y(0), easing: ease }, { transform: y(steps + .3), offset: .84, easing: "ease-in-out" }, { transform: y(steps) }], { duration: dur, delay, fill: "forwards" });
+
+    t.parentNode.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(1.3)", offset: .06 }, { transform: "scaleY(1.1)", offset: .4 }, { transform: "scaleY(1)", offset: .82 }, { transform: "scaleY(1)" }], { duration: dur, delay });
+
+    const an = t.animate([
+      { transform: y(0), easing: ease },
+      { transform: y(steps + .3), offset: .84, easing: "ease-in-out" },
+      { transform: y(steps) }
+    ], { duration: dur, delay, fill: "forwards" });
+
     an.onfinish = () => {
       if (tok !== showBall.tok) return;
       rest(t, i);
       an.cancel();
-      win.classList.remove("go");
-      win.animate([{ transform: "scale(1)" }, { transform: "scale(1.22)", offset: .35 }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
-      if (--left) return;
-      wob.cancel();
-      off(gl);
-      off(bar);
-      el.animate([{ transform: "scale(.96)", easing: "ease-out" }, { transform: "scale(1.14)", offset: .3, easing: "ease-in-out" }, { transform: "scale(.985)", offset: .62, easing: "ease-in-out" }, { transform: "scale(1)" }], { duration: 800 });
-      sh.animate([{ transform: "translateX(-180%) skewX(-18deg)" }, { transform: "translateX(340%) skewX(-18deg)" }], { duration: 850, easing: "cubic-bezier(.3,.6,.3,1)" });
-      [1.9, 2.5].forEach((sc, k) => {
-        const g = document.createElement("i");
-        g.className = "brg";
-        el.appendChild(g);
-        g.animate([{ transform: "scale(1)", opacity: .95 }, { transform: `scale(${sc})`, opacity: 0 }], { duration: 950, delay: k * 140, easing: "cubic-bezier(.12,.75,.25,1)", fill: "forwards" }).onfinish = () => g.remove();
-      });
-      for (let k = 0; k < 14; k++) {
-        const s = document.createElement("i"), ang = k / 14 * 6.283 + Math.random() * .4, d = el.offsetWidth * (.62 + Math.random() * .38), z = .5 + Math.random() * .9;
-        s.className = "spk";
-        el.appendChild(s);
-        s.animate([{ transform: `translate(0,0) scale(${z})`, opacity: 1 }, { transform: `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d}px) scale(0)`, opacity: 0 }], { duration: 700 + Math.random() * 500, easing: "cubic-bezier(.1,.7,.25,1)", fill: "forwards" }).onfinish = () => s.remove();
-      }
+      win.animate([{ transform: "scale(1)" }, { transform: "scale(1.05)", offset: .35 }, { transform: "scale(1)" }], { duration: 300, easing: "ease-out" });
     };
   });
 }
