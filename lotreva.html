@@ -588,6 +588,59 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #pageAccount .bitem .tag.more{background:transparent;border-style:dashed;color:var(--mute)}
 #pageAccount .bitem .st{padding:3px 9px}
 
+/* ===== TARUHAN SAYA (Foto Baru) ===== */
+.ts-panel { position: relative; background: #0a2518; border: 1.5px solid #c9962c; padding: 20px 12px 12px; margin-top: 24px; border-radius: 20px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); }
+.ts-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #ffe49a, #f2c35b); color: #0a2518; font-weight: 800; padding: 6px 24px; border-radius: 99px; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); white-space: nowrap; letter-spacing: 0.5px; }
+.ts-header { display: flex; gap: 10px; margin-bottom: 12px; }
+.ts-h-item { flex: 1; background: #102e20; border: 1px solid #1d3b2c; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; color: #a9d3bd; font-size: 13px; font-weight: 600; }
+.ts-h-item .ic { font-size: 16px; }
+.ts-h-item b { background: linear-gradient(180deg, #ffe49a, #f2c35b); color: #0a2518; border-radius: 6px; padding: 2px 10px; font-size: 16px; font-weight: 800; min-width: 32px; text-align: center; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15); }
+.ts-total { display: flex; align-items: center; background: linear-gradient(90deg, #1a3a28, #102e20); border: 1px solid #c9962c; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; gap: 12px; }
+.ts-t-icon { width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8df, #f2c35b 55%, #c9962c); box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); flex-shrink: 0; }
+.ts-t-info { flex: 1; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.ts-t-info small { color: #a9d3bd; font-size: 11px; font-weight: 600; }
+.ts-t-val { font-size: 26px; font-weight: 800; color: #ffe49a; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+
+.ts-list { display: flex; flex-direction: column; gap: 16px; }
+.bet-card { background: #102e20; border: 1px solid #c9962c; border-radius: 16px; position: relative; color: #fff; }
+.bet-card.win { border-color: #2fae72; }
+.bet-card.lose { border-color: #c2502a; }
+.bet-card::before { content: ""; position: absolute; top: 0; left: 12px; right: 12px; height: 4px; border-radius: 0 0 4px 4px; background: #c9962c; }
+.bet-card.win::before { background: #2fae72; }
+.bet-card.lose::before { background: #c2502a; }
+
+.bet-top { display: flex; justify-content: space-between; padding: 16px 16px 12px; align-items: flex-start; }
+.bet-top-left { display: flex; flex-direction: column; gap: 4px; }
+.bet-time-wrap { display: flex; align-items: baseline; gap: 8px; }
+.bet-time { font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; color: #fff; }
+.bet-date { font-size: 12px; color: #a9d3bd; font-weight: 600; }
+.bet-sub { font-size: 13px; color: #a9d3bd; font-weight: 600; }
+
+.bet-status { padding: 6px 14px; border-radius: 99px; font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.bet-status.wait { background: #223c2d; color: #f2c35b; }
+.bet-status.win { background: #194b32; color: #6fe3a3; }
+.bet-status.lose { background: #3b2118; color: #ff8a6b; }
+.bet-status .res-box { display: inline-flex; gap: 3px; }
+.bet-status .res-box i { background: #f2c35b; color: #0a2518; width: 20px; height: 26px; border-radius: 4px; display: grid; place-items: center; font-style: normal; font-size: 14px; border: 1.5px solid #0a2518; }
+
+.bet-divider { position: relative; height: 2px; margin: 16px 16px; border-bottom: 1px dashed #5a7a6b; }
+.bet-divider::before, .bet-divider::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; background: #0a2518; border: 1px solid #c9962c; border-radius: 50%; }
+.bet-divider::before { left: -27px; }
+.bet-divider::after { right: -27px; }
+.bet-card.win .bet-divider::before, .bet-card.win .bet-divider::after { border-color: #2fae72; }
+.bet-card.lose .bet-divider::before, .bet-card.lose .bet-divider::after { border-color: #c2502a; }
+
+.bet-choices { padding: 0 16px 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.bet-chip { display: inline-flex; align-items: center; gap: 6px; background: #1a3a28; border: 1px solid #2d5a43; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; color: #fff; }
+.bet-chip i { font-style: normal; background: #f2c35b; color: #0a2518; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 800; }
+.btn-more { background: transparent; border: 1px dashed #5a7a6b; color: #a9d3bd; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-more:hover { border-color: #f2c35b; color: #f2c35b; }
+.bet-choices .hide-choice { display: none; }
+.bet-choices.show-all .hide-choice { display: inline-flex; }
+
+.bet-win-banner { margin: 0 16px 16px; background: linear-gradient(90deg, #c9962c, #f2c35b, #c9962c); color: #0a2518; font-weight: 800; text-align: center; padding: 8px; border-radius: 8px; letter-spacing: 2px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; }
+.bet-win-banner::before, .bet-win-banner::after { content: "◆"; font-size: 12px; }
+
 /* ===== QR deposit & rekening penarikan ===== */
 .qrbox{display:grid;justify-items:center;gap:10px;padding:14px;margin:4px 0 14px;border-radius:16px;background:var(--soft2);border:1px dashed var(--line)}
 .qrbox img{width:100%;max-width:240px;height:auto;display:block;border-radius:12px;background:#fff;padding:8px;box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
@@ -1065,15 +1118,19 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
         <p class="note">Koin yang kembali ke kamu: <b id="stRtp">–</b> dari total yang dipasang. Rata-rata jangka panjang: 2D 70%, Colok 76%, Besar/Kecil dan Ganjil/Genap 95%.</p>
       </section>
 
-      <section class="panel">
-        <div class="row">
-          <div>
-            <h2>Taruhan saya</h2>
-            <p class="mute" id="betsSum">Belum ada taruhan. Pilih angka lalu pasang.</p>
-          </div>
-          <button class="ghost" id="betsMore" hidden></button>
+      <section class="panel ts-panel">
+        <div class="ts-badge">TARUHAN SAYA</div>
+        <div class="ts-header">
+          <div class="ts-h-item"><span class="ic">↺</span> Putaran <b id="tsRounds">0</b></div>
+          <div class="ts-h-item"><span class="ic">⏱</span> Menunggu <b id="tsWaiting">0</b></div>
         </div>
-        <ul class="blist" id="myBets"></ul>
+        <div class="ts-total">
+          <div class="ts-t-icon"></div>
+          <div class="ts-t-info">Total dipasang<br><small>dalam koin</small></div>
+          <div class="ts-t-val" id="tsTotalBet">0</div>
+        </div>
+        <div class="ts-list" id="myBets"></div>
+        <button class="ghost wide" id="betsMore" hidden style="margin-top:14px;border-color:var(--line);color:var(--ink);font-weight:700;">Lihat semua</button>
       </section>
     </section>
   </div>
@@ -1503,29 +1560,84 @@ function renderBets() {
   const entries = Object.entries(bets).sort((a, b) => b[0] - a[0]);
   const pend = entries.filter(([, b]) => !b.res).length;
   const sumStake = entries.reduce((s, [, b]) => s + stakeOf(b), 0);
+  
   $("bdg").hidden = !pend;
   $("bdg").textContent = pend;
-  $("betsSum").textContent = entries.length
-    ? `${entries.length} putaran · ${pend} menunggu hasil · total dipasang ${fmt(sumStake)} koin`
-    : "Belum ada taruhan. Pilih angka lalu pasang.";
+  
+  $("tsRounds").textContent = entries.length;
+  $("tsWaiting").textContent = pend;
+  $("tsTotalBet").textContent = fmt(sumStake);
+
   $("betsMore").hidden = entries.length <= 6;
   $("betsMore").textContent = betsAll ? "Lebih sedikit" : `Lihat semua (${Math.min(entries.length, 20)})`;
+
   $("myBets").innerHTML = entries.slice(0, betsAll ? 20 : 6).map(([r, b]) => {
     const keys = Object.keys(b).filter(k => k !== "res").sort();
-    const shown = keys.slice(0, 6), more = keys.length - shown.length;
-    const tags = shown.map(k => `<span class="tag">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`).join("")
-      + (more > 0 ? `<span class="tag more">+${more} lagi</span>` : "");
-    const st = b.res
-      ? (b.res.win ? `<span class="st win">+${fmt(b.res.win)}</span>` : `<span class="st lose">Kalah · ${flipHTML(b.res.n, true)}</span>`)
-      : (+r >= cur ? `<span class="st wait">Menunggu</span>` : `<span class="st calc">Menghitung…</span>`);
-    const cls = b.res ? (b.res.win ? "win" : "lose") : (+r >= cur ? "wait" : "calc");
+    const isWait = !b.res && (+r >= cur);
+    const isWin = b.res && b.res.win > 0;
+    const isLose = b.res && b.res.win === 0;
+    const statusClass = isWait ? "wait" : isWin ? "win" : "lose";
+    
+    let statusHTML = "";
+    if (isWait) statusHTML = `<div class="bet-status wait">Menunggu</div>`;
+    else if (isWin) statusHTML = `<div class="bet-status win"><span>+${fmt(b.res.win)}</span> koin</div>`;
+    else if (isLose) {
+      const resDigits = String(b.res.n).padStart(2, "0").split("").map(d => `<i>${d}</i>`).join("");
+      statusHTML = `<div class="bet-status lose"><span>Kalah</span><span class="res-box">${resDigits}</span></div>`;
+    }
+
     const d = new Date((+r + 1) * ROUND);
-    const tm = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    const tm = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
     const dt = d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
-    return `<li class="bitem ${cls}"><div class="bmeta"><b>${tm}</b><small>${dt} · ${fmt(stakeOf(b))} koin · ${keys.length} pilihan</small></div><div class="bres">${st}</div><div class="tags">${tags}</div></li>`;
-  }).join("") || `<li class="emptybox">Belum ada taruhan. Pilih angka lalu pasang.</li>`;
+
+    let choicesHTML = "";
+    keys.forEach((k, idx) => {
+      const isHidden = idx >= 3;
+      const cClass = isHidden ? "bet-chip hide-choice" : "bet-chip";
+      choicesHTML += `<span class="${cClass}">${esc(tagName(k))}<i>${fmt(b[k])}</i></span>`;
+    });
+    if (keys.length > 3) {
+      const more = keys.length - 3;
+      choicesHTML += `<button class="btn-more" data-count="${more}">+${more} lagi</button>`;
+    }
+
+    const winBanner = isWin ? `<div class="bet-win-banner">MENANG</div>` : "";
+
+    return `
+      <div class="bet-card ${statusClass}">
+        <div class="bet-top">
+          <div class="bet-top-left">
+            <div class="bet-time-wrap"><span class="bet-time">${tm}</span><span class="bet-date">${dt}</span></div>
+            <div class="bet-sub">${fmt(stakeOf(b))} koin · ${keys.length} pilihan</div>
+          </div>
+          ${statusHTML}
+        </div>
+        <div class="bet-divider"></div>
+        <div class="bet-choices">
+          ${choicesHTML}
+        </div>
+        ${winBanner}
+      </div>
+    `;
+  }).join("") || `<div class="emptybox">Belum ada taruhan. Pilih angka lalu pasang.</div>`;
+  
   renderRound();
 }
+
+$("myBets").addEventListener("click", e => {
+  const btn = e.target.closest(".btn-more");
+  if (btn) {
+    const container = btn.closest(".bet-choices");
+    const isShowing = container.classList.toggle("show-all");
+    if (isShowing) {
+       btn.textContent = "Tutup";
+    } else {
+       const count = btn.dataset.count;
+       btn.textContent = `+${count} lagi`;
+    }
+  }
+});
+
 $("betsMore").onclick = () => { betsAll = !betsAll; renderBets(); };
 
 function renderAccount() {
