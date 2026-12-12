@@ -588,58 +588,58 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #pageAccount .bitem .tag.more{background:transparent;border-style:dashed;color:var(--mute)}
 #pageAccount .bitem .st{padding:3px 9px}
 
-/* ===== TARUHAN SAYA (Foto Baru) ===== */
-.ts-panel { position: relative; background: #0a2518; border: 1.5px solid #c9962c; padding: 20px 12px 12px; margin-top: 24px; border-radius: 20px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); }
-.ts-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #ffe49a, #f2c35b); color: #0a2518; font-weight: 800; padding: 6px 24px; border-radius: 99px; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); white-space: nowrap; letter-spacing: 0.5px; }
-.ts-header { display: flex; gap: 10px; margin-bottom: 12px; }
-.ts-h-item { flex: 1; background: #102e20; border: 1px solid #1d3b2c; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; color: #a9d3bd; font-size: 13px; font-weight: 600; }
-.ts-h-item .ic { font-size: 16px; }
-.ts-h-item b { background: linear-gradient(180deg, #ffe49a, #f2c35b); color: #0a2518; border-radius: 6px; padding: 2px 10px; font-size: 16px; font-weight: 800; min-width: 32px; text-align: center; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15); }
-.ts-total { display: flex; align-items: center; background: linear-gradient(90deg, #1a3a28, #102e20); border: 1px solid #c9962c; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; gap: 12px; }
-.ts-t-icon { width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8df, #f2c35b 55%, #c9962c); box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); flex-shrink: 0; }
-.ts-t-info { flex: 1; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.3; }
-.ts-t-info small { color: #a9d3bd; font-size: 11px; font-weight: 600; }
-.ts-t-val { font-size: 26px; font-weight: 800; color: #ffe49a; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+/* ===== TARUHAN SAYA (Foto Baru - Dikecilkan) ===== */
+.ts-panel { position: relative; background: #0a2518; border: 1.5px solid #c9962c; padding: 16px 10px 10px; margin-top: 20px; border-radius: 16px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); }
+.ts-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #ffe49a, #f2c35b); color: #0a2518; font-weight: 800; padding: 4px 18px; border-radius: 99px; font-size: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); white-space: nowrap; letter-spacing: 0.5px; }
+.ts-header { display: flex; gap: 8px; margin-bottom: 10px; }
+.ts-h-item { flex: 1; background: #102e20; border: 1px solid #1d3b2c; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; color: #a9d3bd; font-size: 11px; font-weight: 600; }
+.ts-h-item .ic { font-size: 14px; }
+.ts-h-item b { background: linear-gradient(180deg, #ffe49a, #f2c35b); color: #0a2518; border-radius: 4px; padding: 2px 8px; font-size: 13px; font-weight: 800; min-width: 24px; text-align: center; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15); }
+.ts-total { display: flex; align-items: center; background: linear-gradient(90deg, #1a3a28, #102e20); border: 1px solid #c9962c; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; gap: 10px; }
+.ts-t-icon { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8df, #f2c35b 55%, #c9962c); box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); flex-shrink: 0; }
+.ts-t-info { flex: 1; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.2; }
+.ts-t-info small { color: #a9d3bd; font-size: 9.5px; font-weight: 600; }
+.ts-t-val { font-size: 20px; font-weight: 800; color: #ffe49a; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
 
-.ts-list { display: flex; flex-direction: column; gap: 16px; }
-.bet-card { background: #102e20; border: 1px solid #c9962c; border-radius: 16px; position: relative; color: #fff; }
+.ts-list { display: flex; flex-direction: column; gap: 12px; }
+.bet-card { background: #102e20; border: 1px solid #c9962c; border-radius: 12px; position: relative; color: #fff; }
 .bet-card.win { border-color: #2fae72; }
 .bet-card.lose { border-color: #c2502a; }
-.bet-card::before { content: ""; position: absolute; top: 0; left: 12px; right: 12px; height: 4px; border-radius: 0 0 4px 4px; background: #c9962c; }
+.bet-card::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: 3px; border-radius: 0 0 3px 3px; background: #c9962c; }
 .bet-card.win::before { background: #2fae72; }
 .bet-card.lose::before { background: #c2502a; }
 
-.bet-top { display: flex; justify-content: space-between; padding: 16px 16px 12px; align-items: flex-start; }
-.bet-top-left { display: flex; flex-direction: column; gap: 4px; }
-.bet-time-wrap { display: flex; align-items: baseline; gap: 8px; }
-.bet-time { font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; color: #fff; }
-.bet-date { font-size: 12px; color: #a9d3bd; font-weight: 600; }
-.bet-sub { font-size: 13px; color: #a9d3bd; font-weight: 600; }
+.bet-top { display: flex; justify-content: space-between; padding: 12px 12px 8px; align-items: flex-start; }
+.bet-top-left { display: flex; flex-direction: column; gap: 2px; }
+.bet-time-wrap { display: flex; align-items: baseline; gap: 6px; }
+.bet-time { font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; color: #fff; }
+.bet-date { font-size: 10px; color: #a9d3bd; font-weight: 600; }
+.bet-sub { font-size: 11px; color: #a9d3bd; font-weight: 600; }
 
-.bet-status { padding: 6px 14px; border-radius: 99px; font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.bet-status { padding: 4px 10px; border-radius: 99px; font-weight: 800; font-size: 11px; display: flex; align-items: center; gap: 4px; }
 .bet-status.wait { background: #223c2d; color: #f2c35b; }
 .bet-status.win { background: #194b32; color: #6fe3a3; }
 .bet-status.lose { background: #3b2118; color: #ff8a6b; }
-.bet-status .res-box { display: inline-flex; gap: 3px; }
-.bet-status .res-box i { background: #f2c35b; color: #0a2518; width: 20px; height: 26px; border-radius: 4px; display: grid; place-items: center; font-style: normal; font-size: 14px; border: 1.5px solid #0a2518; }
+.bet-status .res-box { display: inline-flex; gap: 2px; }
+.bet-status .res-box i { background: #f2c35b; color: #0a2518; width: 15px; height: 19px; border-radius: 3px; display: grid; place-items: center; font-style: normal; font-size: 11px; border: 1px solid #0a2518; }
 
-.bet-divider { position: relative; height: 2px; margin: 16px 16px; border-bottom: 1px dashed #5a7a6b; }
-.bet-divider::before, .bet-divider::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; background: #0a2518; border: 1px solid #c9962c; border-radius: 50%; }
-.bet-divider::before { left: -27px; }
-.bet-divider::after { right: -27px; }
+.bet-divider { position: relative; height: 2px; margin: 10px 12px; border-bottom: 1px dashed #5a7a6b; }
+.bet-divider::before, .bet-divider::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; background: #0a2518; border: 1px solid #c9962c; border-radius: 50%; }
+.bet-divider::before { left: -19px; }
+.bet-divider::after { right: -19px; }
 .bet-card.win .bet-divider::before, .bet-card.win .bet-divider::after { border-color: #2fae72; }
 .bet-card.lose .bet-divider::before, .bet-card.lose .bet-divider::after { border-color: #c2502a; }
 
-.bet-choices { padding: 0 16px 16px; display: flex; flex-wrap: wrap; gap: 8px; }
-.bet-chip { display: inline-flex; align-items: center; gap: 6px; background: #1a3a28; border: 1px solid #2d5a43; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; color: #fff; }
-.bet-chip i { font-style: normal; background: #f2c35b; color: #0a2518; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 800; }
-.btn-more { background: transparent; border: 1px dashed #5a7a6b; color: #a9d3bd; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.bet-choices { padding: 0 12px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.bet-chip { display: inline-flex; align-items: center; gap: 4px; background: #1a3a28; border: 1px solid #2d5a43; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; color: #fff; }
+.bet-chip i { font-style: normal; background: #f2c35b; color: #0a2518; padding: 1px 5px; border-radius: 3px; font-size: 9.5px; font-weight: 800; }
+.btn-more { background: transparent; border: 1px dashed #5a7a6b; color: #a9d3bd; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
 .btn-more:hover { border-color: #f2c35b; color: #f2c35b; }
 .bet-choices .hide-choice { display: none; }
 .bet-choices.show-all .hide-choice { display: inline-flex; }
 
-.bet-win-banner { margin: 0 16px 16px; background: linear-gradient(90deg, #c9962c, #f2c35b, #c9962c); color: #0a2518; font-weight: 800; text-align: center; padding: 8px; border-radius: 8px; letter-spacing: 2px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; }
-.bet-win-banner::before, .bet-win-banner::after { content: "◆"; font-size: 12px; }
+.bet-win-banner { margin: 0 12px 12px; background: linear-gradient(90deg, #c9962c, #f2c35b, #c9962c); color: #0a2518; font-weight: 800; text-align: center; padding: 6px; border-radius: 6px; letter-spacing: 2px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; }
+.bet-win-banner::before, .bet-win-banner::after { content: "◆"; font-size: 10px; }
 
 /* ===== QR deposit & rekening penarikan ===== */
 .qrbox{display:grid;justify-items:center;gap:10px;padding:14px;margin:4px 0 14px;border-radius:16px;background:var(--soft2);border:1px dashed var(--line)}
