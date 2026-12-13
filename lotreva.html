@@ -55,8 +55,7 @@ button:disabled{cursor:not-allowed}
 .csBtn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:400px){.csBtn{width:29px;height:29px}.csBtn svg{width:16px;height:16px}}
 #uName{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.coin{position:relative;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:99px;background:linear-gradient(180deg,rgba(242,195,91,.28),rgba(242,195,91,.12));border:1px solid rgba(242,195,91,.4);color:#ffeab0;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.coin::before{content:"";width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,var(--gold) 55%,var(--gold-d));box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.coin{position:relative;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:linear-gradient(180deg,rgba(242,195,91,.28),rgba(242,195,91,.12));border:1px solid rgba(242,195,91,.4);color:#ffeab0;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:#e06c4b;box-shadow:0 0 0 2px rgba(224,108,75,.12);flex:none}
 .dot.on{background:#6fe3a3;box-shadow:0 0 0 2px rgba(111,227,163,.12)}
 .ghost{border:1px solid var(--line);padding:6px 12px;border-radius:10px;font-size:14px;font-weight:600}
@@ -845,7 +844,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
     <span class="dot" id="dot" title="Status koneksi database"></span>
     <a class="csBtn" id="csBtn" href="mailto:hpr10712@gmail.com" title="Hubungi Customer Service" aria-label="Customer Service"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.7"/><rect x="17" y="13" width="4" height="6" rx="1.7"/><path d="M20 19a4 4 0 0 1-4 3h-2"/></svg></a>
     <button class="pBtn" id="profBtn" aria-label="Profil"><span class="av" id="av"></span><span id="uName"></span></button>
-    <span class="coin" id="uCoins" title="Saldo koin">0</span>
+    <span class="coin" id="uCoins" title="Saldo koin">💵 0</span>
     <button class="ghost" id="logout">Keluar</button>
   </div>
 </header>
@@ -1027,7 +1026,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
         <div class="balcard">
           <div>
             <span class="lbl">Saldo dompet</span>
-            <b id="wBal">0</b>
+            <b id="wBal">💵 0</b>
           </div>
         </div>
 
@@ -1101,7 +1100,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
         <div class="balcard">
           <div>
             <span class="lbl">Saldo koin</span>
-            <b id="aBal">0</b>
+            <b id="aBal">💵 0</b>
           </div>
           <div class="bcta">
             <button class="btn" id="daily">Klaim bonus harian</button>
@@ -1174,7 +1173,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
     <b id="pName"></b><small class="mute" id="pMail"></small>
     <span class="pill" id="pJoin" hidden></span>
     <div class="pStats">
-      <div class="tile"><small>Saldo koin</small><b id="pCoins">0</b></div>
+      <div class="tile"><small>Saldo koin</small><b id="pCoins">💵 0</b></div>
       <div class="tile"><small>Kali menang</small><b id="pWins">0</b></div>
       <div class="tile"><small>Total taruhan</small><b id="pBet">0</b></div>
     </div>
@@ -1260,6 +1259,7 @@ const initial = s => (String(s ?? "?").trim()[0] || "?").toUpperCase();
 const tagsOf = n => [+n >= 50 ? "Besar" : "Kecil", +n % 2 ? "Ganjil" : "Genap"];
 const dsum = n => +n[0] + +n[1];
 const winOf = (id, a) => id === "s" ? Math.floor(a * MULT.s) : a * MULT[id];
+const moneyIcon = n => n < 10000 ? "💵" : n <= 100000 ? "💴" : "💶";
 const ago = t => {
   const s = Math.max(0, Math.floor((now() - t) / 1000));
   if (s < 45) return "baru saja";
@@ -1642,7 +1642,7 @@ $("betsMore").onclick = () => { betsAll = !betsAll; renderBets(); };
 
 function renderAccount() {
   const bet = +stats.bet || 0, win = +stats.win || 0, cnt = +stats.wins || 0, net = win - bet;
-  $("aBal").textContent = fmt(coins);
+  $("aBal").innerHTML = moneyIcon(coins) + " " + fmt(coins);
   renderWallet();
   $("aName").textContent = meName || "Pemain";
   $("aMail").textContent = (gUser && gUser.email) || "";
@@ -1836,7 +1836,7 @@ function renderWallet() {
   else if (!dep && after < 0) err = "Koin tidak cukup untuk withdraw ini.";
   else if (!dep && !hasBank) err = "Tambahkan rekening tujuan terlebih dahulu.";
   else if (pend >= 3) err = "Maksimal 3 permintaan menunggu. Tunggu admin memprosesnya.";
-  $("wBal").textContent = fmt(coins);
+  $("wBal").innerHTML = moneyIcon(coins) + " " + fmt(coins);
   $("wTitle").textContent = dep ? "Jumlah deposit" : "Jumlah withdraw";
   $("wGo").textContent = dep ? "Buat QR" : "Ajukan withdraw";
   $("wGo").disabled = !!err;
@@ -2102,7 +2102,7 @@ async function login(u) {
   subs.push(onValue(ref(db, `users/${me}/created`), s => { created = s.val() || 0; renderAccount(); }, fail));
   subs.push(onValue(ref(db, `users/${me}/coins`), s => {
     coins = s.val() || 0;
-    $("uCoins").textContent = fmt(coins);
+    $("uCoins").innerHTML = moneyIcon(coins) + " " + fmt(coins);
     renderAccount();
     paint();
     renderLb();
@@ -2149,6 +2149,7 @@ const doLogout = () => {
   document.body.classList.remove("logged-in");
   picked.clear();
   renderLb();
+  $("uCoins").innerHTML = moneyIcon(0) + " 0";
 };
 $("logout").onclick = () => $("outDlg").showModal();
 $("outNo").onclick = () => $("outDlg").close();
@@ -2161,7 +2162,7 @@ function openProf() {
   $("pMail").textContent = (gUser && gUser.email) || "";
   setAv($("pAv"), meName, gUser && gUser.photoURL);
   const dt = t => new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-  $("pCoins").textContent = fmt(coins);
+  $("pCoins").innerHTML = moneyIcon(coins) + " " + fmt(coins);
   $("pWins").textContent = fmt(stats && stats.wins);
   $("pBet").textContent = fmt(stats && stats.bet);
   $("pJoin").hidden = !created;
