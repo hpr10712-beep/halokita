@@ -484,7 +484,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .bet-win-banner{margin:0 12px 12px;background:linear-gradient(90deg,var(--gold-d),var(--gold) 50%,var(--gold-d));color:var(--felt);font-weight:800;text-align:center;padding:6px;border-radius:6px;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;box-shadow:0 0 18px rgba(242,195,91,.45),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.15);text-shadow:0 1px 0 rgba(255,255,255,.35)}
 .bet-win-banner::before,.bet-win-banner::after{content:"◆";font-size:10px}
 
-/* ===== QR deposit & rekening penarikan ===== */
+/* ===== QR deposit & rekening penarikan (enhanced sesuai foto) ===== */
 .qrbox{display:grid;justify-items:center;gap:10px;padding:14px;margin:4px 0 14px;border-radius:16px;background:var(--soft2);border:1px dashed var(--line)}
 .qrbox img{width:100%;max-width:240px;height:auto;display:block;border-radius:12px;background:#fff;padding:8px;box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
 .qrbox p{margin:0;text-align:center;font-size:12.5px;color:var(--mute);line-height:1.5}
@@ -495,7 +495,7 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 #wQRPanel{margin:4px 0 14px}
 #wQRInfo{margin-top:10px}
 #wQRTimer.warn{color:var(--bad);font-weight:800}
-.bankcard{margin:4px 0 14px;padding:14px;border-radius:16px;background:var(--soft2);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--panel-hi)}
+.bankcard{margin:4px 0 14px;padding:14px;border-radius:16px;background:var(--soft2);border:1px solid var(--line)}
 .bankcard .row{margin-bottom:8px}
 .bankcard .lbl{color:var(--mute)}
 .bankcard .tg{background:rgba(242,195,91,.22);color:var(--gold-d)}
@@ -503,6 +503,233 @@ body.logged-in .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .bankForm label:first-of-type{margin-top:4px}
 .bankForm .field{margin:0}
 #bankErr{min-height:0}
+
+/* ===== TOMBOL DEPOSIT / WITHDRAW & KARTU REKENING (Tema Emas sesuai foto) ===== */
+#pageWallet #wTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0 18px;
+  padding: 14px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 75% 15%, rgba(212,155,42,.32), transparent 60%),
+    radial-gradient(circle at 20% 85%, rgba(150,100,20,.2), transparent 55%),
+    repeating-linear-gradient(-45deg, rgba(255,220,130,.045) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #241a08 0%, #171004 100%);
+  border: 1.5px solid rgba(201,150,44,.45);
+  box-shadow: inset 0 1px 0 rgba(255,224,140,.15), 0 12px 26px -12px rgba(0,0,0,.85);
+}
+#pageWallet #wTabs button {
+  position: relative;
+  flex: unset;
+  height: 68px;
+  padding: 0 14px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: .3px;
+  overflow: hidden;
+  transition: all .2s ease;
+  /* Inactive: Dark vertical ribbed bronze (Deposit look) */
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.32) 0 3px, rgba(255,215,110,.05) 3px 5px, transparent 5px 9px),
+    linear-gradient(180deg, #4b3a1a 0%, #38290e 55%, #261b07 100%);
+  color: #e3bc6b;
+  border: 2px solid #9a7632;
+  box-shadow:
+    inset 0 1px 0 rgba(255,230,150,.3),
+    inset 0 -3px 0 rgba(0,0,0,.45),
+    0 5px 10px -4px rgba(0,0,0,.65);
+  text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}
+#pageWallet #wTabs button::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle, #ffe8a3 0 20%, #a62018 20% 40%, #e2b24c 40% 60%, #7a130d 60% 80%, #e2b24c 80% 100%);
+  box-shadow: 0 2px 4px rgba(0,0,0,.5), inset 0 1px 1px rgba(255,255,255,.5);
+  opacity: .85;
+}
+#pageWallet #wTabs button[data-m="dep"]::before {
+  background: radial-gradient(circle at 35% 30%, #fff6d0, #f2c35b 55%, #b9841d 100%);
+  box-shadow: 0 2px 5px rgba(0,0,0,.5), inset 0 0 0 2px rgba(100,65,10,.4);
+  opacity: .9;
+}
+#pageWallet #wTabs button:hover {
+  filter: brightness(1.08);
+}
+#pageWallet #wTabs button.on {
+  /* Active: Bright metallic gold 3D button (Withdraw look) */
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.65) 0%, rgba(255,255,255,0) 45%),
+    linear-gradient(180deg, #fff2be 0%, #f6cf68 42%, #dfa630 78%, #b87e14 100%);
+  color: #201403;
+  border: 2px solid #fff2be;
+  text-shadow: 0 1px 0 rgba(255,255,255,.55);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.85),
+    inset 0 -4px 0 rgba(130,82,10,.45),
+    0 6px 0 -1px #7d520c,
+    0 10px 18px -6px rgba(0,0,0,.75),
+    0 0 22px rgba(242,195,91,.45);
+  transform: translateY(-2px);
+}
+#pageWallet #wTabs button.on::before {
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgba(255,248,220,.8), 0 2px 6px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.6);
+}
+@media (max-width:400px) {
+  #pageWallet #wTabs { gap: 10px; padding: 10px; }
+  #pageWallet #wTabs button { height: 58px; font-size: 15px; gap: 7px; }
+  #pageWallet #wTabs button::before { width: 20px; height: 20px; }
+}
+
+/* Kartu Rekening Tujuan Emas */
+#wBankSaved {
+  position: relative;
+  overflow: hidden;
+  margin: 4px 0 16px;
+  padding: 18px 16px 16px;
+  border-radius: 18px;
+  color: #2b1c04;
+  border: 2px solid #6e4b0e;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255,248,210,.55), transparent 55%),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 2px, transparent 2px 10px),
+    linear-gradient(145deg, #f7d97e 0%, #f2c85b 38%, #e0ae3e 72%, #c68e24 100%);
+  box-shadow:
+    inset 0 0 0 3px #fae294,
+    inset 0 0 0 4.5px #9c711c,
+    inset 0 2px 8px rgba(255,255,255,.6),
+    inset 0 -12px 24px rgba(140,90,15,.28),
+    0 14px 28px -10px rgba(0,0,0,.75),
+    0 0 26px rgba(242,195,91,.25);
+}
+#wBankSaved::after {
+  content: "福";
+  position: absolute;
+  right: 8px;
+  bottom: -22px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 130px;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(125, 80, 10, .16);
+  transform: rotate(-8deg);
+  pointer-events: none;
+  z-index: 0;
+  text-shadow: 0 2px 0 rgba(255,255,255,.25);
+}
+#wBankSaved > * { position: relative; z-index: 1; }
+#wBankSaved .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid rgba(92, 62, 12, .45);
+}
+#wBankSaved .lbl {
+  color: #332105 !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: 2.2px !important;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#wBankSaved .lbl::before {
+  content: "◆";
+  font-size: 11px;
+  color: #332105;
+}
+#wBankSaved .tg {
+  background: linear-gradient(180deg, #ab1c13 0%, #7d100a 100%) !important;
+  color: #fff5e0 !important;
+  border: 1.5px solid #f7dca0;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transform: rotate(-3.5deg);
+  box-shadow: 0 4px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);
+  white-space: nowrap;
+}
+#wBankSaved #wBankType {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px !important;
+  font-weight: 900 !important;
+  letter-spacing: 1.5px;
+  color: #2b1c04;
+  text-transform: uppercase;
+  line-height: 1.1;
+  margin-top: 2px;
+  text-shadow: 0 1px 0 rgba(255,255,255,.55);
+}
+#wBankSaved #wBankNum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 12px 0 14px !important;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+#wBankSaved #wBankNum .dgt {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 36px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fffdf6 0%, #f6ebd1 62%, #dcc391 100%);
+  color: #251704;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1;
+  border: 1px solid #b58e3e;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 0 rgba(160,115,30,.35),
+    0 3px 0 #8c6720,
+    0 5px 8px rgba(0,0,0,.35);
+}
+#wBankSaved #wBankNum .dgt:nth-child(4n) {
+  margin-right: 6px;
+}
+#wBankSaved #wBankOwner {
+  color: #2f2006 !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  margin-top: 4px !important;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#wBankSaved #wBankOwner::before {
+  content: "◆";
+  font-size: 11px;
+  color: #3d2907;
+}
+@media (max-width:400px) {
+  #wBankSaved { padding: 14px 12px 12px; }
+  #wBankSaved #wBankType { font-size: 23px !important; }
+  #wBankSaved #wBankNum .dgt { min-width: 22px; height: 31px; font-size: 17px; }
+  #wBankSaved .tg { padding: 5px 9px; font-size: 11px; }
+}
+
 /* ===== Profil (dirapikan) ===== */
 #prof{padding:0;overflow:hidden auto}
 .pBan{position:relative;height:104px;background:radial-gradient(130px 90px at 12% 18%,rgba(111,227,163,.32),transparent 70%),radial-gradient(150px 100px at 92% 92%,rgba(242,195,91,.28),transparent 70%),linear-gradient(160deg,var(--felt-2),var(--felt))}
@@ -1561,7 +1788,8 @@ function renderWallet() {
   $("wAddBank").hidden = hasBank;
   if (hasBank) {
     $("wBankType").textContent = bankAcc.type || "-";
-    $("wBankNum").textContent = bankAcc.num || "-";
+    const rawNum = String(bankAcc.num || "-").replace(/\s+/g, "");
+    $("wBankNum").innerHTML = [...rawNum].map(c => `<span class="dgt">${esc(c)}</span>`).join("");
     $("wBankOwner").textContent = "a.n. " + (bankAcc.name || "-");
   }
   const pend = Object.values(dep ? dps : wds).filter(w => w.status === "pending").length;
