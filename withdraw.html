@@ -189,7 +189,7 @@ onAuthStateChanged(auth, async (u) => {
   $('user').hidden = true; $('title').hidden = true; $('list').innerHTML = ''; say('');
   if (!u) return;
 
-  try { admin = (await get(ref(db, 'merchant/admins/' + u.uid))).exists(); } catch { admin = false; }
+  try { admin = (await get(ref(db, 'admins/' + u.uid))).exists(); } catch { admin = false; }
 
   const all = ref(db, 'merchant/withdrawals');
   const fail = (e) => say('Gagal memuat: ' + e.message);
