@@ -1,217 +1,121 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Profil - NEV Merchant</title>
-    <link rel="stylesheet" href="merchant.css" />
-    <script type="importmap">
-        { "imports": {
-            "firebase-app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
-            "firebase-database": "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js",
-            "firebase-auth": "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js" } }
-    </script>
-    <style>
-        .who { display: flex; align-items: center; gap: 14px; }
-        .av {
-            width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-            display: flex; align-items: center; justify-content: center;
-            background: var(--surface-2); border: 2px solid var(--sand); color: var(--sand);
-            font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.4rem;
-        }
-        .av img { width: 100%; height: 100%; object-fit: cover; }
-        .who .n { font-weight: 600; font-size: 1.02rem; }
-        .who .m { font-size: .84rem; color: var(--muted); word-break: break-all; }
-    </style>
-    <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap');
-:root{color-scheme:dark;--ink:#0e1a24;--bg:#0e1a24;--surface:#15242f;--surface-2:#0b141c;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--copper:#d9824b;--blue:#d9824b;--blue-d:#c06f3a;--rust:#f08a7a;--ok:#7fce9f;--wait:#e6c98a}
-*{box-sizing:border-box}
-html body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 'Inter',sans-serif}
-body .page{max-width:520px;margin:0 auto;padding:28px 18px 110px}
-body h1,body h2,body h3,body .hero-name,body .av{font-family:'Inter',sans-serif;color:var(--text);letter-spacing:-.02em;line-height:1.2}
-body h1{font-size:1.75rem;font-weight:800;margin:0 0 6px}
-body h3{font-size:1.05rem;margin:0 0 4px}
-body .sub,body .hero-desc{color:var(--muted);margin:0 0 20px}
-body .hero-name{font-size:1.9rem;font-weight:800;text-align:center;margin-bottom:6px}
-body .hero-desc{text-align:center}
-body .card,body .item{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 14px;box-shadow:none}
-/* QRIS */
-body .qr-wrap{text-align:center;background:var(--blue);border:0;border-radius:24px;padding:18px}
-body .qr-wrap .label{color:#fff;font-weight:700;font-size:1rem;margin:0 0 14px;text-transform:none;letter-spacing:0}
-body .qr-wrap img{display:block;width:100%;max-width:340px;margin:0 auto;background:#fff;border-radius:14px;padding:12px}
-body .notice{background:var(--surface);color:var(--text);border:1px solid var(--line);border-left:4px solid var(--rust);border-radius:12px;padding:14px 16px;font-size:.9rem}
-/* Formulir */
-body label{display:block;font-weight:600;font-size:.86rem;color:var(--text);margin:14px 0 6px;text-transform:none;letter-spacing:0}
-body input,body select,body textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--surface-2);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
-body textarea{min-height:84px;resize:vertical}
-body input:focus,body select:focus,body textarea:focus{outline:0;border-color:var(--sand);background:var(--surface)}
-body :focus-visible{outline:3px solid var(--sand);outline-offset:2px}
-body label.upload{border:2px dashed var(--sand);border-radius:14px;background:var(--surface-2);padding:18px;text-align:center;color:var(--muted);cursor:pointer}
-body label.upload input{margin-top:10px;font-size:.82rem;padding:8px}
-body .preview{display:none;max-width:100%;max-height:320px;margin:12px auto 0;border-radius:12px}
-body .preview.on{display:block}
-/* Tombol */
-body .btn,body .google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:18px;font:700 .95rem 'Inter',sans-serif;border-radius:12px;border:1.5px solid transparent;background:var(--blue);color:#fff;cursor:pointer}
-body .btn:hover:not(:disabled){background:var(--blue-d)}
-body .btn:disabled{opacity:.45;cursor:not-allowed}
-body .btn.ghost,body .google{background:var(--surface);color:var(--text);border-color:var(--line)}
-body .btn.ghost:hover:not(:disabled){background:var(--surface-2)}
-body .google{margin:0}
-body .google svg{width:20px;height:20px}
-body .btn.sm{width:auto;flex:1;min-height:40px;margin:0;font-size:.84rem;padding:0 12px}
-body .btn.ok{background:#12784a}
-body .btn.no{background:#c8281f}
-/* Daftar */
-body .chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding:3px}
-body .chip{flex:1 0 auto;font:600 .86rem 'Inter',sans-serif;padding:10px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
-body .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
-body .list{display:block}
-body .item{padding:16px}
-body .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-body .item-top>div:first-child{min-width:0}
-body .name{font-weight:700}
-body .meta{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
-body .amt{font-family:inherit;font-weight:800;font-size:1.08rem;white-space:nowrap;color:var(--text);font-variant-numeric:tabular-nums}
-body .pill{display:inline-block;margin-top:8px;padding:3px 11px;border-radius:99px;font-size:.76rem;font-weight:700;border:1.5px solid currentColor;background:transparent;text-transform:none}
-body .pill.confirmed{color:var(--ok)}body .pill.pending{color:var(--wait)}body .pill.rejected{color:var(--rust)}
-body .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-body .thumb{display:block;width:100%;margin-top:12px;border-radius:12px}
-body .empty{text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:18px;padding:32px 18px}
-/* Saldo, profil, pesan */
-body .row2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-body .row2 .k{color:var(--muted)}
-body #adminArea>.card:first-child{background:var(--blue);border:0;padding:24px 20px}
-body #adminArea>.card:first-child .k{color:#fff}
-body #adminArea .big{color:#fff;font:800 1.9rem 'Inter',sans-serif;font-variant-numeric:tabular-nums}
-body .done{display:none;background:var(--surface);border:2px solid var(--ok);border-radius:14px;padding:16px}
-body .done.on{display:block}
-body .msg{margin-top:10px;font-size:.86rem;color:var(--ok)}
-body .msg.err{color:var(--rust)}
-/* Gaya mengikuti home.html */
-body .page{max-width:1040px;padding:34px 20px 110px}
-body .page>*{max-width:640px}
-body h1,body h2,body h3,body .hero-name,body .av,body #adminArea .big{font-family:'Fraunces',serif;font-weight:800}
-body h1,body .hero-name{font-size:2.1rem;line-height:1.12;letter-spacing:-.4px;text-align:left}
-body .sub,body .hero-desc{text-align:left;font-size:.95rem;margin-top:12px;padding-bottom:28px;border-bottom:1px solid var(--line)}
-body .card,body .item{border-radius:14px}
-body .btn,body .google,body input,body select,body textarea,body label.upload,body .notice,body .done{border-radius:10px}
-body .qr-wrap,body #adminArea>.card:first-child{background:var(--surface);border:1px solid var(--line);border-radius:14px}
-body .qr-wrap .label,body #adminArea .big,body .amt{color:var(--sand)}
-body #adminArea>.card:first-child .k{color:var(--muted)}
-body .qr-wrap img{border-radius:10px}
-body .notice{border:1px solid var(--line)}
-body .btn.ok{background:#2f7a55}body .btn.no{background:#a8433a}
-body .chip.on{color:#fff}
-@media(min-width:720px){body .page{padding:56px 32px 110px}body h1,body .hero-name{font-size:3rem}}
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Profil - NEV Merchant</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<script type="importmap">
+{ "imports": {
+  "firebase-app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
+  "firebase-database": "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js",
+  "firebase-auth": "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js" } }
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0e1a24;--surface:#15242f;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--copper:#d9824b}
+body{background:var(--ink);color:var(--text);font:400 15px/1.6 Inter,sans-serif;padding:28px 18px 60px}
+main{max-width:520px;margin:0 auto}
+[hidden]{display:none!important}
+h1,h2{font-family:Fraunces,serif;font-weight:800;line-height:1.2}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:14px}
+.center{text-align:center}
+.av{width:88px;height:88px;border-radius:50%;border:2px solid var(--sand);margin:0 auto 12px;display:grid;place-items:center;overflow:hidden;font:800 2rem Fraunces,serif;color:var(--sand)}
+.av img{width:100%;height:100%;object-fit:cover}
+.muted{color:var(--muted);overflow-wrap:anywhere}
+.role{display:inline-block;margin-top:10px;padding:3px 14px;border:1px solid var(--sand);border-radius:99px;color:var(--sand);font-size:.8rem;font-weight:600}
+label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
+button{width:100%;min-height:48px;margin-top:18px;border-radius:12px;border:1px solid transparent;background:var(--copper);color:#fff;font:700 .95rem Inter,sans-serif;cursor:pointer}
+button.ghost{background:none;border-color:var(--line);color:var(--text)}
+#msg{color:var(--sand);text-align:center;margin-top:12px;font-size:.88rem}
+a{color:var(--sand)}
+</style>
 </head>
 <body>
-<div class="page">
+<main>
+  <p id="back" hidden><a href="index.html">Kembali ke aplikasi</a></p>
+  <section class="card center" id="guest">
+    <div class="av">?</div>
     <h1>Profil</h1>
-    <p class="sub" id="sub">Masuk dengan akun Google kamu.</p>
-
-    <div class="card" id="loginCard">
-        <button class="google" id="googleBtn" type="button">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 36 26.7 37 24 37c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.6 44 30.2 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-            Masuk dengan Google
-        </button>
-        <div class="msg err" id="loginErr"></div>
-    </div>
-
-    <div class="card" id="accCard" style="display:none">
-        <div class="who">
-            <div class="av" id="av">?</div>
-            <div>
-                <div class="n" id="accName">-</div>
-                <div class="m" id="accMail">-</div>
-            </div>
-        </div>
-        <div class="row2" style="margin-top:14px"><span class="k">Peran</span><span id="accRole">-</span></div>
-        <button class="btn ghost" id="logoutBtn" type="button">Keluar</button>
-    </div>
-
-    <div class="card" id="adminCard" style="display:none">
-        <h3>Pengaturan merchant</h3>
-        <label for="sName">Nama merchant</label>
-        <input id="sName" maxlength="60" />
-        <label for="sDesc">Deskripsi</label>
-        <textarea id="sDesc" maxlength="300"></textarea>
-        <label for="sWa">WhatsApp</label>
-        <input id="sWa" placeholder="08xxxxxxxxxx" />
-        <label for="sQris">Link gambar QRIS (kosongkan untuk pakai qris.jpg)</label>
-        <input id="sQris" type="url" placeholder="https://..." />
-        <button class="btn" id="saveInfo" type="button">Simpan pengaturan</button>
-        <div class="msg" id="saveMsg"></div>
-    </div>
-</div>
-<div class="toast" id="toast"></div>
-
+    <p class="muted">Masuk dengan akun Google kamu.</p>
+    <button id="login" type="button">Masuk dengan Google</button>
+  </section>
+  <section class="card center" id="account" hidden>
+    <div class="av" id="av"></div>
+    <h2 id="name"></h2>
+    <p class="muted" id="mail"></p>
+    <span class="role" id="role"></span>
+    <button class="ghost" id="logout" type="button">Keluar</button>
+  </section>
+  <section class="card" id="admin" hidden>
+    <h2>Pengaturan merchant</h2>
+    <label for="sName">Nama merchant</label><input id="sName" maxlength="60" />
+    <label for="sDesc">Deskripsi</label><textarea id="sDesc" maxlength="300"></textarea>
+    <label for="sWa">WhatsApp</label><input id="sWa" inputmode="tel" />
+    <label for="sQris">Link gambar QRIS</label><input id="sQris" placeholder="qris.jpg" />
+    <button id="save" type="button">Simpan pengaturan</button>
+  </section>
+  <p id="msg" role="status"></p>
+</main>
 <script type="module">
-    import { db, auth, $, esc, DEFAULT_INFO, isOwner, toast, googleSignIn, handleRedirect, logout } from "./merchant-core.js";
-    import { ref, onValue, set } from "firebase-database";
-    import { onAuthStateChanged } from "firebase-auth";
+import { initializeApp } from "firebase-app";
+import { getDatabase, ref, get, set } from "firebase-database";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "firebase-auth";
 
-    let owner = false;
+const app = initializeApp({
+  apiKey: "AIzaSyCHr0eemIkfHNFDUkSaFDklp_c1OgmSnl8",
+  authDomain: "mybro-9ba5f.firebaseapp.com",
+  databaseURL: "https://mybro-9ba5f-default-rtdb.firebaseio.com/",
+  projectId: "mybro-9ba5f"
+});
+const db = getDatabase(app), auth = getAuth(app);
+const $ = (id) => document.getElementById(id);
+const say = (t) => { $('msg').textContent = t; };
+const FIELDS = { name: 'sName', desc: 'sDesc', whatsapp: 'sWa', qrisUrl: 'sQris' };
+$('back').hidden = window !== window.top;
 
-    $('googleBtn').addEventListener('click', () => googleSignIn($('loginErr')));
-    handleRedirect($('loginErr'));
-    $('logoutBtn').addEventListener('click', () => logout());
+$('login').onclick = async () => {
+  say('');
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { say('Gagal masuk: ' + e.code); }
+};
+$('logout').onclick = () => signOut(auth);
 
-    onValue(ref(db, 'merchant/info'), (snap) => {
-        const raw = snap.val() || {};
-        const info = { ...DEFAULT_INFO, ...raw };
-        $('sName').value = info.name;
-        $('sDesc').value = info.desc;
-        $('sWa').value = info.whatsapp || '';
-        $('sQris').value = raw.qrisUrl && raw.qrisUrl !== 'qris.jpg' ? raw.qrisUrl : '';
-    });
+onAuthStateChanged(auth, async (u) => {
+  $('guest').hidden = !!u;
+  $('account').hidden = !u;
+  $('admin').hidden = true;
+  if (!u) return;
+  $('name').textContent = u.displayName || 'Pengguna';
+  $('mail').textContent = u.email || '';
+  $('role').textContent = 'Pelanggan';
+  const av = $('av');
+  av.textContent = (u.displayName || u.email || '?')[0].toUpperCase();
+  if (u.photoURL) {
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer'; img.alt = '';
+    img.onload = () => av.replaceChildren(img);
+    img.src = u.photoURL;
+  }
+  // Admin = akun yang diizinkan rules membaca data withdraw.
+  try { await get(ref(db, 'merchant/withdrawals')); } catch { return; }
+  if (auth.currentUser?.uid !== u.uid) return;
+  $('role').textContent = 'Admin merchant';
+  try {
+    const info = (await get(ref(db, 'merchant/info'))).val() || {};
+    for (const [k, id] of Object.entries(FIELDS)) $(id).value = info[k] || '';
+    $('admin').hidden = false;
+  } catch (e) { say('Pengaturan gagal dimuat: ' + e.message); }
+});
 
-    $('saveInfo').addEventListener('click', async () => {
-        if (!owner) return toast('Hanya admin');
-        const name = $('sName').value.trim();
-        if (!name) return toast('Nama wajib diisi');
-        const qris = $('sQris').value.trim();
-        const data = { name, desc: $('sDesc').value.trim(), whatsapp: $('sWa').value.trim(), qrisUrl: qris || 'qris.jpg' };
-        try {
-            await set(ref(db, 'merchant/info'), data);
-            $('saveMsg').className = 'msg';
-            $('saveMsg').textContent = 'Pengaturan tersimpan.';
-        } catch (e) {
-            $('saveMsg').className = 'msg err';
-            $('saveMsg').textContent = 'Gagal: ' + (e.code || 'coba lagi');
-        }
-    });
-
-    onAuthStateChanged(auth, (u) => {
-        owner = isOwner(u);
-        $('loginCard').style.display = u ? 'none' : 'block';
-        $('accCard').style.display = u ? 'block' : 'none';
-        $('adminCard').style.display = owner ? 'block' : 'none';
-        $('sub').textContent = u
-            ? (owner ? 'Kamu masuk sebagai admin.' : 'Kamu sudah masuk.')
-            : 'Masuk dengan akun Google kamu.';
-        if (u) {
-            $('accName').textContent = u.displayName || 'Pengguna';
-            $('accMail').textContent = u.email || '';
-            $('accRole').textContent = owner ? 'Admin merchant' : 'Pelanggan';
-            $('av').innerHTML = u.photoURL
-                ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" />`
-                : esc((u.displayName || u.email || '?').charAt(0).toUpperCase());
-        }
-    });
-</script>
-<script>
-    // Login Google diblokir di dalam iframe: buka Profil secara penuh dulu.
-    if (window !== window.top) {
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('#googleBtn')) return;
-            e.stopPropagation();
-            window.top.location.href = 'profil.html';
-        }, true);
-    } else {
-        document.querySelector('.page').insertAdjacentHTML('afterbegin', '<p><a href="index.html" style="color:#e6c98a">Kembali ke aplikasi</a></p>');
-    }
+$('save').onclick = async () => {
+  const data = Object.fromEntries(Object.entries(FIELDS).map(([k, id]) => [k, $(id).value.trim()]));
+  if (!data.name) return say('Nama merchant wajib diisi.');
+  data.qrisUrl ||= 'qris.jpg';
+  try { await set(ref(db, 'merchant/info'), data); say('Pengaturan tersimpan.'); }
+  catch (e) { say('Gagal menyimpan: ' + e.message); }
+};
 </script>
 </body>
 </html>
