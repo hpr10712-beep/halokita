@@ -201,5 +201,17 @@ body .chip.on{color:#fff}
         }
     });
 </script>
+<script>
+    // Login Google diblokir di dalam iframe: buka Profil secara penuh dulu.
+    if (window !== window.top) {
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#googleBtn')) return;
+            e.stopPropagation();
+            window.top.location.href = 'profil.html';
+        }, true);
+    } else {
+        document.querySelector('.page').insertAdjacentHTML('afterbegin', '<p><a href="index.html" style="color:#e6c98a">Kembali ke aplikasi</a></p>');
+    }
+</script>
 </body>
 </html>
