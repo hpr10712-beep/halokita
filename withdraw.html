@@ -4,164 +4,230 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Withdraw - NEV Merchant</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-<script type="importmap">
-{ "imports": {
-  "firebase-app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
-  "firebase-database": "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js",
-  "firebase-auth": "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js" } }
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{color-scheme:dark;--ink:#0e1a24;--surface:#15242f;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--copper:#d9824b}
-body{background:var(--ink);color:var(--text);font:400 15px/1.6 Inter,sans-serif;padding:28px 18px 60px}
+:root{color-scheme:dark;--ink:#0e1a24;--surface:#15242f;--surface-2:#0b141c;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--ok:#7fce9f;--wait:#e6c98a;--rust:#f08a7a}
+body{background:var(--ink);color:var(--text);font:400 15px/1.55 Inter,sans-serif;padding:28px 18px 60px}
 main{max-width:520px;margin:0 auto}
 [hidden]{display:none!important}
-h1,h2{font-family:Fraunces,serif;font-weight:800;line-height:1.2}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:14px}
-.center{text-align:center}
-.av{width:88px;height:88px;border-radius:50%;border:2px solid var(--sand);margin:0 auto 12px;display:grid;place-items:center;overflow:hidden;font:800 2rem Fraunces,serif;color:var(--sand)}
-.av img{width:100%;height:100%;object-fit:cover}
-.muted{color:var(--muted);overflow-wrap:anywhere}
-.role{display:inline-block;margin-top:10px;padding:3px 14px;border:1px solid var(--sand);border-radius:99px;color:var(--sand);font-size:.8rem;font-weight:600}
-label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}
-input,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
-button{width:100%;min-height:48px;margin-top:18px;border-radius:12px;border:1px solid transparent;background:var(--copper);color:#fff;font:700 .95rem Inter,sans-serif;cursor:pointer}
-select{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
-.big{font:800 2rem Fraunces,serif;color:var(--sand)}
-button.ghost{background:none;border-color:var(--line);color:var(--text)}
-#msg{color:var(--sand);text-align:center;margin-top:12px;font-size:.88rem}
-a{color:var(--sand)}
-/* Tata letak */
-body{padding:20px 16px 48px}
-.card{border-radius:16px;padding:18px}
-h1{font-size:1.7rem}h2{font-size:1.1rem}
+h1{font-family:Fraunces,serif;font-weight:800;font-size:2rem;line-height:1.15;margin-bottom:14px}
+h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:22px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
 .hero{background:linear-gradient(150deg,#22384a,#15242f 70%);border-color:rgba(230,201,138,.3);padding:22px 20px}
-.big{font-size:2.3rem;line-height:1.25;margin:2px 0 16px;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.big{font:800 2.2rem Fraunces,serif;color:var(--sand);margin:4px 0 14px;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:14px}
 .stats span{display:block;color:var(--muted);font-size:.78rem}
 .stats b{font-size:.98rem;font-variant-numeric:tabular-nums}
-input,select,textarea{height:48px}
-#list .card{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-bottom:10px;padding:14px 16px}
-#list p:first-child{font-weight:700;font-size:1.05rem}
-#list p:nth-child(2){grid-column:1/-1;grid-row:2;font-size:.82rem;overflow-wrap:anywhere}
-#list p:nth-child(3){grid-column:2;grid-row:1;font-size:.75rem;font-weight:600;color:var(--sand);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
-#list button{grid-column:1/-1;min-height:40px;margin-top:10px}
-#list:not(:has(.card)){text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px;padding:24px}
+label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;height:48px;font:inherit;font-size:16px;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.calc{margin-top:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.88rem}
+.calc div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.calc .net{color:var(--sand);font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:var(--sand);color:var(--ink);font:700 .95rem Inter,sans-serif;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+button.no{background:#a8433a;color:#fff}
+#msg{color:var(--sand);text-align:center;margin-top:12px;font-size:.88rem;min-height:1.2em}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{margin-top:0;min-height:40px;font-size:.84rem;flex:1}
+.item .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.name{font-weight:700}
+.amt{font-weight:800;color:var(--sand);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:.76rem;font-weight:700;border:1.5px solid currentColor}
+.pill.pending{color:var(--wait)}.pill.done{color:var(--ok)}.pill.rejected{color:var(--rust)}
+.empty{text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:24px 16px}
 </style>
 </head>
 <body>
 <main>
-  <h1 style="margin-bottom:14px">Tarik saldo</h1>
-  <section class="card center" id="guest" hidden>
-    <p>Masuk untuk melihat saldo kamu.</p>
+  <h1>Tarik saldo</h1>
+
+  <section class="card" id="guest" hidden>
+    <p class="muted">Masuk dengan akun Google untuk melihat saldo kamu.</p>
     <button id="login" type="button">Masuk dengan Google</button>
   </section>
+
   <div id="user" hidden>
-    <section class="card hero"><p class="muted">Saldo bisa ditarik</p><p class="big" id="bal">Rp 0</p>
-      <div class="stats"><div><span>Diterima</span><b id="in">Rp 0</b></div><div><span>Ditarik / diproses</span><b id="out">Rp 0</b></div></div></section>
+    <section class="card hero">
+      <p class="muted">Saldo bisa ditarik</p>
+      <p class="big" id="bal">Rp 0</p>
+      <div class="stats">
+        <div><span>Diterima</span><b id="in">Rp 0</b></div>
+        <div><span>Ditarik / diproses</span><b id="out">Rp 0</b></div>
+      </div>
+    </section>
+
     <section class="card">
-      <label for="amt">Jumlah (Rp)</label><input id="amt" type="number" min="1" inputmode="numeric" />
-      <label for="method">Tujuan</label><select id="method"><option>Bank</option><option>E-wallet</option></select>
-      <label for="owner">Nama pemilik rekening</label><input id="owner" maxlength="60" />
-      <label for="no">Nama bank / e-wallet dan nomornya</label><input id="no" maxlength="40" />
-      <button id="send" type="button">Ajukan penarikan</button>
-      <p class="muted">Admin mentransfer uangnya, lalu status berubah jadi Sudah ditransfer.</p>
+      <label for="amt">Jumlah penarikan (Rp)</label>
+      <input id="amt" type="number" min="1000" inputmode="numeric" placeholder="Minimal 1.000" />
+      <div class="calc" id="calc">
+        <div><span>Biaya admin (10%)</span><span id="fee">Rp 0</span></div>
+        <div class="net"><span>Kamu menerima</span><span id="net">Rp 0</span></div>
+      </div>
+      <label for="method">Tujuan</label>
+      <select id="method"><option>Bank</option><option>E-wallet</option></select>
+      <label for="owner">Nama pemilik rekening</label>
+      <input id="owner" maxlength="60" />
+      <label for="no">Nama bank / e-wallet dan nomornya</label>
+      <input id="no" maxlength="40" />
+      <button id="send" type="button" disabled>Ajukan penarikan</button>
+      <p class="muted" style="margin-top:12px">Minimal penarikan Rp 1.000. Biaya admin 10% dipotong dari jumlah penarikan. Admin mentransfer uangnya, lalu status berubah jadi Sudah ditransfer.</p>
     </section>
   </div>
+
   <p id="msg" role="status"></p>
-  <h2 id="title" style="margin:20px 0 10px" hidden></h2>
+  <h2 id="title" hidden></h2>
   <div id="list"></div>
 </main>
-<script>
-    // Jika modul gagal dimuat, tampilkan pesan alih-alih halaman kosong.
-    setTimeout(() => {
-        if (document.getElementById('guest').hidden && document.getElementById('user').hidden) {
-            document.getElementById('msg').textContent = 'Halaman belum bisa dimuat. Cek koneksi lalu muat ulang halaman.';
-        }
-    }, 8000);
-</script>
-<script type="module">
-import { db, auth, $, fmt, fmtDate, isOwner, googleSignIn } from "./merchant-core.js";
-import { ref, onValue, set, update, query, orderByChild, equalTo } from "firebase-database";
-import { onAuthStateChanged } from "firebase-auth";
 
-const rp = (n) => 'Rp ' + fmt(n);
-const say = (t) => { $('msg').textContent = t; };
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, get, set, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCHr0eemIkfHNFDUkSaFDklp_c1OgmSnl8",
+  authDomain: "mybro-9ba5f.firebaseapp.com",
+  databaseURL: "https://mybro-9ba5f-default-rtdb.firebaseio.com/",
+  projectId: "mybro-9ba5f"
+});
+const db = getDatabase(app), auth = getAuth(app);
+
+const $ = (id) => document.getElementById(id);
+const MIN = 1000, FEE_RATE = 0.1;
+const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(n) || 0);
+const fmtDate = (ms) => ms ? new Date(ms).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LABEL = { pending: 'Menunggu', done: 'Sudah ditransfer', rejected: 'Ditolak' };
-let tx = null, wd = null, user = null, admin = false, stops = [];
-const total = (o, ok) => Object.values(o || {}).filter(ok).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-const earned = (uid) => total(tx, t => t.uid === uid && t.status === 'confirmed');
-const balance = () => earned(user.uid) - total(wd, w => w.uid === user.uid && w.status !== 'rejected');
+const say = (t) => { $('msg').textContent = t; };
+const calcFee = (amount) => { const fee = Math.round(amount * FEE_RATE); return { fee, net: amount - fee }; };
+
+let user = null, admin = false, tx = null, wd = null, stops = [];
+
+const sum = (obj, ok) => Object.values(obj || {}).filter(ok).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+const earned = (uid) => sum(tx, t => t.uid === uid && t.status === 'confirmed');
+// Penarikan yang masih dihitung sebagai pengurang saldo: semua yang belum ditolak.
+const balance = () => earned(user.uid) - sum(wd, w => w.uid === user.uid && w.status !== 'rejected');
+
+function updatePreview() {
+  const amount = Math.floor(Number($('amt').value));
+  const valid = amount >= MIN;
+  const { fee, net } = calcFee(valid ? amount : 0);
+  $('fee').textContent = valid ? rp(fee) : '-';
+  $('net').textContent = valid ? rp(net) : '-';
+  $('send').disabled = !valid;
+}
+$('amt').addEventListener('input', updatePreview);
 
 function render() {
   if (!user || !tx || !wd) return;
   say('');
-  $('user').hidden = admin;
-  if (!admin) {
-    $('bal').textContent = rp(Math.max(0, balance()));
-    $('in').textContent = rp(earned(user.uid));
-    $('out').textContent = rp(total(wd, w => w.status !== 'rejected'));
-  }
+  $('user').hidden = false;
+  $('bal').textContent = rp(Math.max(0, balance()));
+  $('in').textContent = rp(earned(user.uid));
+  $('out').textContent = rp(sum(wd, w => w.uid === user.uid && w.status !== 'rejected'));
+  // Admin hanya melihat daftar permintaan, tidak menarik saldo.
+  $('user').querySelector('.hero').hidden = admin;
+  $('user').querySelectorAll('section.card:not(.hero)').forEach(s => s.hidden = admin);
+
   $('title').hidden = false;
   $('title').textContent = admin ? 'Permintaan pelanggan' : 'Riwayat penarikan';
-  const items = Object.entries(wd).sort((a, b) => b[1].createdAt - a[1].createdAt);
-  $('list').replaceChildren(...items.map(([id, w]) => {
-    const card = document.createElement('div'); card.className = 'card';
-    const line = (text) => { const p = document.createElement('p'); p.textContent = text; card.append(p); };
-    // Saldo tersedia untuk permintaan ini = pendapatan dikurangi penarikan lain yang belum ditolak.
-    const have = earned(w.uid) - total(wd, x => x.uid === w.uid && x.status !== 'rejected' && x !== w);
-    line(rp(w.amount));
-    line(`${w.accountName} (${w.method}) ${w.number}, ${fmtDate(w.createdAt)}` + (admin && w.status === 'pending' ? `. Saldo pelanggan: ${rp(have)}${w.amount > have ? ' (TIDAK CUKUP)' : ''}` : ''));
-    line(LABEL[w.status] || w.status);
-    if (admin && w.status === 'pending') {
-      const action = (text, status, allowed) => {
-        const b = document.createElement('button'); b.textContent = text; b.disabled = !allowed;
-        if (status === 'rejected') b.className = 'ghost';
-        b.onclick = () => {
-          if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tekan lagi untuk yakin'; return; }
-          update(ref(db, 'merchant/withdrawals/' + id), { status, doneAt: Date.now() }).catch(e => say('Gagal: ' + e.message));
-        };
-        card.append(b);
-      };
-      action('Sudah saya transfer', 'done', w.amount <= have);
-      action('Tolak', 'rejected', true);
-    }
-    return card;
-  }));
-  if (!items.length) $('list').textContent = 'Belum ada penarikan.';
+
+  const items = Object.entries(wd).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+  if (!items.length) { $('list').innerHTML = '<div class="empty">Belum ada penarikan.</div>'; return; }
+
+  $('list').innerHTML = items.map(([id, w]) => {
+    const have = earned(w.uid) - sum(wd, x => x.uid === w.uid && x.status !== 'rejected' && x !== w);
+    const net = w.net ?? calcFee(w.amount).net;
+    const fee = w.fee ?? calcFee(w.amount).fee;
+    const check = admin && w.status === 'pending'
+      ? `<div class="muted">Saldo pelanggan: ${rp(have)}${w.amount > have ? ' (TIDAK CUKUP)' : ''}</div>` : '';
+    const actions = admin && w.status === 'pending'
+      ? `<div class="row">
+           <button data-act="done" data-id="${esc(id)}" ${w.amount > have ? 'disabled' : ''}>Sudah saya transfer</button>
+           <button class="ghost" data-act="rejected" data-id="${esc(id)}">Tolak</button>
+         </div>` : '';
+    return `
+      <section class="card item">
+        <div class="top">
+          <div style="min-width:0">
+            <div class="name">${esc(w.accountName)} (${esc(w.method)})</div>
+            <div class="muted">${esc(w.number)} · ${fmtDate(w.createdAt)}</div>
+            <div class="muted">Biaya admin ${rp(fee)} · Diterima ${rp(net)}</div>
+            <span class="pill ${esc(w.status)}">${LABEL[w.status] || esc(w.status)}</span>
+            ${check}
+          </div>
+          <div class="amt">${rp(w.amount)}</div>
+        </div>
+        ${actions}
+      </section>`;
+  }).join('');
 }
 
-$('login').onclick = () => googleSignIn($('msg'));
-onAuthStateChanged(auth, (u) => {
-  stops.forEach(f => f()); stops = []; tx = wd = null;
-  user = u; admin = isOwner(u);
+$('login').onclick = async () => {
+  say('');
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { say('Gagal masuk: ' + e.code); }
+};
+
+$('list').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tekan lagi untuk yakin'; return; }
+  update(ref(db, 'merchant/withdrawals/' + b.dataset.id), { status: b.dataset.act, doneAt: Date.now() })
+    .catch(err => say('Gagal: ' + err.message));
+});
+
+onAuthStateChanged(auth, async (u) => {
+  stops.forEach(f => f()); stops = [];
+  tx = wd = null;
+  user = u;
+  admin = false;
   $('guest').hidden = !!u;
-  $('user').hidden = true; $('title').hidden = true; $('list').replaceChildren(); say('');
+  $('user').hidden = true; $('title').hidden = true; $('list').innerHTML = ''; say('');
   if (!u) return;
-  say('Memuat...');
-  const fail = (e) => say('Gagal memuat: ' + e.message);
+
+  try { admin = (await get(ref(db, 'merchant/admins/' + u.uid))).exists(); } catch { admin = false; }
+
   const all = ref(db, 'merchant/withdrawals');
+  const fail = (e) => say('Gagal memuat: ' + e.message);
+  say('Memuat...');
   stops = [
-    onValue(admin ? all : query(all, orderByChild('uid'), equalTo(u.uid)), s => { wd = s.val() || {}; render(); }, fail),
-    onValue(ref(db, 'merchant/transactions'), s => { tx = s.val() || {}; render(); }, fail)
+    onValue(admin ? all : query(all, orderByChild('uid'), equalTo(u.uid)),
+      s => { wd = s.val() || {}; render(); }, fail),
+    onValue(ref(db, 'merchant/transactions'),
+      s => { tx = s.val() || {}; render(); }, fail)
   ];
 });
 
 $('send').onclick = async () => {
   if (!user || !tx || !wd) return;
-  const amount = Number($('amt').value), accountName = $('owner').value.trim(), number = $('no').value.trim();
-  if (!amount || amount < 1) return say('Isi jumlah.');
-  if (amount > balance()) return say('Jumlah melebihi saldo.');
+  const amount = Math.floor(Number($('amt').value));
+  const accountName = $('owner').value.trim(), number = $('no').value.trim();
+  if (amount < MIN) return say('Minimal penarikan Rp 1.000.');
+  if (amount > balance()) return say('Jumlah melebihi saldo yang bisa ditarik.');
   if (!accountName || !number) return say('Lengkapi tujuan penarikan.');
+
+  const { fee, net } = calcFee(amount);
   const id = 'WD' + Date.now().toString(36).toUpperCase();
   $('send').disabled = true;
   try {
-    await set(ref(db, 'merchant/withdrawals/' + id), { id, uid: user.uid, amount, method: $('method').value, accountName, number, status: 'pending', createdAt: Date.now() });
-    $('amt').value = ''; say('Penarikan diajukan.');
-  } catch (e) { say('Gagal: ' + e.message); }
-  $('send').disabled = false;
+    await set(ref(db, 'merchant/withdrawals/' + id), {
+      id, uid: user.uid, amount, fee, net,
+      method: $('method').value, accountName, number,
+      status: 'pending', createdAt: Date.now()
+    });
+    $('amt').value = ''; $('owner').value = ''; $('no').value = '';
+    updatePreview();
+    say('Penarikan diajukan.');
+  } catch (e) {
+    say('Gagal: ' + e.message);
+    $('send').disabled = false;
+  }
 };
+
 </script>
 </body>
 </html>
