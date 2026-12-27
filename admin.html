@@ -51,6 +51,34 @@ textarea{min-height:76px;resize:vertical}
 .gate{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px}
 .gate p{color:var(--muted);max-width:340px}
 .gate code{background:var(--surface-2);padding:4px 8px;border-radius:8px;font-size:.82rem;word-break:break-all;color:var(--sand)}
+/* Tampilan samakan dengan halaman utama */
+header{padding:14px 16px;background:var(--ink)}
+.brand{font-size:1.25rem}
+.brand span{color:var(--sand)}
+header .who{font-size:.76rem;max-width:40%}
+nav{padding:12px 14px;gap:8px;border-bottom:0;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{border:0;border-radius:99px;padding:8px 14px;background:var(--surface-2);color:var(--muted);font-size:.84rem}
+.tab.on{background:var(--sand);color:var(--ink)}
+main{padding:16px 14px 60px}
+h2{font-size:1.15rem;margin:0 0 12px}
+.card{border-radius:14px;padding:16px;margin-bottom:10px}
+.stat{border-radius:14px;padding:14px 14px 12px}
+.stat b{font-size:1.2rem}
+.chips{gap:6px;margin-bottom:12px}
+.chip{padding:7px 12px;font-size:.8rem}
+.acts{gap:6px}
+.acts button{min-height:38px;font-size:.82rem}
+input,textarea{border-radius:12px}
+details.user{padding:0}
+details.user summary{list-style:none;cursor:pointer;padding:16px}
+details.user summary::-webkit-details-marker{display:none}
+details.user[open] summary{border-bottom:1px solid var(--line)}
+.ustats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ustats span{display:block;color:var(--muted);font-size:.74rem}
+.ustats b{font-variant-numeric:tabular-nums;font-size:.92rem}
+.hist{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:.88rem}
+.hist:last-child{border-bottom:0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sand);color:var(--ink);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.88rem;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
 #toast.on{opacity:1}
 </style>
@@ -79,6 +107,7 @@ textarea{min-height:76px;resize:vertical}
     <button class="tab on" data-tab="ringkasan">Ringkasan</button>
     <button class="tab" data-tab="transaksi">Transaksi</button>
     <button class="tab" data-tab="penarikan">Penarikan</button>
+    <button class="tab" data-tab="pelanggan">Pelanggan</button>
     <button class="tab" data-tab="pengaturan">Pengaturan</button>
   </nav>
 
@@ -135,6 +164,11 @@ textarea{min-height:76px;resize:vertical}
         <input id="newUid" placeholder="Tempel UID di sini" />
         <button class="btn" id="addAdmin" type="button">Tambahkan admin</button>
       </div>
+    </section>
+    <section id="tab-pelanggan" hidden>
+      <h2>Pelanggan</h2>
+      <input id="userSearch" placeholder="Cari nama atau UID" style="margin-bottom:12px" />
+      <div id="userList"></div>
     </section>
   </main>
 </div>
@@ -257,11 +291,84 @@ function fillInfo() {
   $('sQris').value = i.qrisUrl || '';
 }
 
-function renderAll() { renderSummary(); renderTx(); renderWd(); renderAdmins(); }
+// Gabungkan transaksi dan penarikan per pelanggan (UID), lalu hitung saldo masing-masing.
+function buildUsers() {
+  const users = {};
+  const pick = (uid) => (users[uid] ||= { uid, name: '', tx: [], wd: [] });
+  Object.values(state.tx).forEach(t => {
+    if (!t.uid) return;
+    const u = pick(t.uid);
+    u.tx.push(t);
+    if (!u.name && t.name) u.name = t.name;
+  });
+  Object.values(state.wd).forEach(w => { if (w.uid) pick(w.uid).wd.push(w); });
+
+  return Object.values(users).map(u => {
+    const earned = u.tx.filter(t => t.status === 'confirmed').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const withdrawn = u.wd.filter(w => w.status !== 'rejected').reduce((s, w) => s + (Number(w.amount) || 0), 0);
+    const last = Math.max(0, ...u.tx.map(t => t.createdAt || 0), ...u.wd.map(w => w.createdAt || 0));
+    const times = [...u.tx.map(t => t.createdAt || 0), ...u.wd.map(w => w.createdAt || 0)].filter(Boolean);
+    const first = times.length ? Math.min(...times) : 0;
+    return { ...u, earned, withdrawn, balance: earned - withdrawn, last, first };
+  }).sort((a, b) => b.last - a.last);
+}
+
+function renderUsers() {
+  const q = $('userSearch').value.trim().toLowerCase();
+  const users = buildUsers().filter(u => !q || (u.name || '').toLowerCase().includes(q) || u.uid.toLowerCase().includes(q));
+
+  const guest = Object.values(state.tx).filter(t => !t.uid);
+  const guestOk = guest.filter(t => t.status === 'confirmed').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+  const guestHtml = guest.length
+    ? `<div class="card"><div class="name">Transaksi tanpa akun</div><div class="muted">${guest.length} transaksi dari perangkat tanpa login · Berhasil: ${rp(guestOk)}</div></div>`
+    : '';
+
+  const usersHtml = users.map(u => {
+    const history = [
+      ...u.tx.map(t => ({ at: t.createdAt || 0, kind: 'Masuk', amount: t.amount, status: t.status || 'pending', label: TXLABEL[t.status || 'pending'], id: t.id })),
+      ...u.wd.map(w => ({ at: w.createdAt || 0, kind: 'Tarik', amount: w.amount, status: w.status, label: WDLABEL[w.status] || w.status, id: w.id, extra: 'Biaya ' + rp(w.fee ?? calcFee(w.amount).fee) }))
+    ].sort((a, b) => b.at - a.at);
+
+    return `
+      <details class="card user">
+        <summary>
+          <div class="top">
+            <div style="min-width:0">
+              <div class="name">${esc(u.name || 'Tanpa nama')}</div>
+              <div class="muted">${esc(u.uid)}</div>
+              <div class="muted">Bergabung: ${u.first ? fmtDate(u.first) : '-'}</div>
+            </div>
+            <div class="amt">${rp(u.balance)}</div>
+          </div>
+        </summary>
+        <div class="ustats">
+          <div><span>Total pemasukan</span><b>${rp(u.earned)}</b></div>
+          <div><span>Total ditarik</span><b>${rp(u.withdrawn)}</b></div>
+          <div><span>Saldo</span><b>${rp(u.balance)}</b></div>
+        </div>
+        ${history.map(h => `
+          <div class="hist">
+            <div>
+              <b>${h.kind}</b> · ${esc(h.id)}
+              <div class="muted">${fmtDate(h.at)}${h.extra ? ' · ' + esc(h.extra) : ''}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="amt">${rp(h.amount)}</div>
+              <span class="pill ${esc(h.status)}">${esc(h.label)}</span>
+            </div>
+          </div>`).join('')}
+      </details>`;
+  }).join('');
+
+  $('userList').innerHTML = guestHtml + (usersHtml || (guestHtml ? '' : '<div class="empty">Belum ada pelanggan.</div>'));
+}
+
+function renderAll() { renderSummary(); renderTx(); renderWd(); renderUsers(); renderAdmins(); }
+$('userSearch').addEventListener('input', renderUsers);
 
 document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b === btn));
-  ['ringkasan', 'transaksi', 'penarikan', 'pengaturan'].forEach(k => $('tab-' + k).hidden = k !== btn.dataset.tab);
+  ['ringkasan', 'transaksi', 'penarikan', 'pelanggan', 'pengaturan'].forEach(k => $('tab-' + k).hidden = k !== btn.dataset.tab);
 }));
 
 document.querySelectorAll('.chips').forEach(group => group.addEventListener('click', (e) => {
