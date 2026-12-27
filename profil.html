@@ -15,19 +15,6 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{color-scheme:dark;--ink:#0e1a24;--surface:#15242f;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--copper:#d9824b}
 body{background:var(--ink);color:var(--text);font:400 15px/1.6 Inter,sans-serif;padding:28px 18px 60px}
-body::after{content:'';position:fixed;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;z-index:-3;pointer-events:none;background:radial-gradient(closest-side,rgba(110,84,190,.2),transparent 70%),radial-gradient(closest-side at 35% 62%,rgba(230,201,138,.09),transparent 70%);animation:galaksi 140s linear infinite}
-body::before{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1.2px 1.2px at 120px 80px,#f2ece0,transparent),radial-gradient(1px 1px at 200px 150px,#e6c98a,transparent),radial-gradient(1.5px 1.5px at 300px 40px,#fff,transparent),radial-gradient(1px 1px at 60px 180px,#cfe3ff,transparent),radial-gradient(1px 1px at 250px 200px,#fff,transparent);background-size:340px 220px;opacity:.85;animation:bintang 90s linear infinite}
-@keyframes galaksi{to{transform:rotate(360deg)}}
-.meteor-layer{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
-.meteor-layer i{position:absolute;top:-8%;left:72%;width:120px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,#f2ece0 85%,#fff);opacity:0;transform:rotate(-35deg);animation:meteor 3s linear infinite}
-.meteor-layer i:nth-child(2){left:28%;width:84px;animation-duration:3.8s;animation-delay:1.2s}
-.meteor-layer i:nth-child(3){left:88%;width:150px;animation-duration:2.6s;animation-delay:2s}
-.meteor-layer i:nth-child(4){left:50%;width:100px;animation-duration:3.1s;animation-delay:.6s}
-.meteor-layer i:nth-child(5){left:12%;width:130px;animation-duration:4.4s;animation-delay:2.9s}
-@keyframes meteor{0%{opacity:0;transform:translate(0,0) rotate(-35deg)}3%{opacity:1}22%{opacity:0;transform:translate(-460px,330px) rotate(-35deg)}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.meteor-layer i{animation:none;display:none}}
-@keyframes bintang{to{background-position:340px 220px}}
-@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
 main{max-width:520px;margin:0 auto}
 [hidden]{display:none!important}
 h1,h2{font-family:Fraunces,serif;font-weight:800;line-height:1.2}
@@ -54,9 +41,9 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 #chart rect{cursor:pointer}
 .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem}
 /* Kartu profil */
-#account{position:relative;overflow:hidden;padding:0 22px 26px;background:repeating-linear-gradient(45deg,rgba(230,201,138,.07) 0 2px,transparent 2px 12px) top/100% 92px no-repeat,linear-gradient(180deg,#2c5a70 0,#1d3443 92px,#15242f 92px,#0f1c26 100%);border-color:rgba(230,201,138,.28)}
+#account{position:relative;padding:50px 22px 26px;background:repeating-linear-gradient(45deg,rgba(230,201,138,.07) 0 2px,transparent 2px 12px) top/100% 92px no-repeat,linear-gradient(180deg,#2c5a70 0,#1d3443 92px,#15242f 92px,#0f1c26 100%);border-color:rgba(230,201,138,.28)}
 #account::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--sand),transparent)}
-#account .av{width:100px;height:100px;margin:-50px auto 12px;font-size:2.4rem;border:3px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from 200deg,#f3dba0,#b8892e,#e6c98a,#f3dba0) border-box;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+#account .av{width:100px;height:100px;margin:0 auto 12px;font-size:2.4rem;border:3px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from 200deg,#f3dba0,#b8892e,#e6c98a,#f3dba0) border-box;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 #account h2{font-size:1.55rem;margin-top:8px}
 #account .muted{font-size:.85rem;display:inline-block;margin-top:4px;padding:4px 14px;border-radius:99px;background:var(--ink);border:1px solid var(--line)}
 #account .role{margin-top:14px;padding:4px 18px;border:0;background:linear-gradient(135deg,#f3dba0 0%,#e6c98a 50%,#b8892e 100%);color:var(--ink);font-weight:700;font-size:.8rem}
@@ -77,7 +64,6 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 </style>
 </head>
 <body>
-<div class="meteor-layer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <main>
   <p id="back" hidden><a href="index.html">Kembali ke aplikasi</a></p>
   <section class="card center" id="guest">
