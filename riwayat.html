@@ -173,11 +173,11 @@ onValue(ref(db, 'merchant/transactions'),
   (snap) => { all = snap.val() || {}; loaded = true; error = null; render(); },
   (e) => { error = e.message; render(); });
 
-// Admin = UID yang terdaftar di merchant/admins.
+// Admin = UID yang terdaftar di admins.
 onAuthStateChanged(auth, async (u) => {
   owner = false;
   if (u) {
-    try { owner = (await get(ref(db, 'merchant/admins/' + u.uid))).exists(); }
+    try { owner = (await get(ref(db, 'admins/' + u.uid))).exists(); }
     catch { owner = false; }
   }
   render();
