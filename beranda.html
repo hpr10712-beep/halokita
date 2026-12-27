@@ -33,14 +33,33 @@ body{background:var(--ink);color:var(--text);font:400 15px/1.55 Inter,sans-serif
 .qr{text-align:center}
 .qr .label{font-weight:700;color:var(--sand);margin-bottom:14px}
 .qr img{display:block;width:100%;max-width:320px;margin:0 auto;background:#fff;border-radius:12px;padding:10px}
+.dl{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 20px;border-radius:99px;background:var(--sand);color:var(--ink);font-weight:700;font-size:.88rem;text-decoration:none}
+.dl::before{content:'↓';font-size:1rem;line-height:1}
 .closed{text-align:center;border-color:rgba(240,138,122,.4)}
 .closed-title{font-family:Fraunces,serif;font-weight:800;font-size:1.2rem;color:var(--rust);margin-bottom:8px}
 .closed p{color:var(--text);white-space:pre-line;font-size:.95rem}
 .notice{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--rust);border-radius:12px;padding:14px 16px;font-size:.9rem;margin-bottom:18px}
 h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:0 0 10px}
-.steps{list-style:none;counter-reset:s}
-.steps li{counter-increment:s;display:flex;gap:12px;padding:8px 0;align-items:center}
-.steps li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--sand);color:var(--ink);font-weight:700;display:grid;place-items:center;font-size:.85rem}
+.guide{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border:1px solid var(--line);border-top:3px solid var(--sand);border-radius:18px;padding:20px 18px 6px;margin-bottom:14px}
+.steps{list-style:none;position:relative}
+.steps li{position:relative;display:flex;gap:14px;align-items:flex-start;padding-bottom:18px}
+.steps li:last-child{padding-bottom:4px}
+.steps li:not(:last-child)::after{content:'';position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:linear-gradient(var(--sand),rgba(230,201,138,.12))}
+.steps .num{flex:0 0 32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f3dba0 0%,#e6c98a 50%,#b8892e 100%);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:.9rem;position:relative;z-index:1;border:3px solid var(--surface)}
+.steps b{font-size:.98rem}
+.bf{position:absolute;width:50px;height:50px;color:var(--sand);pointer-events:none;animation:melayang 1.6s ease-in-out infinite alternate}
+.bf1{right:16px;top:90px;animation-duration:1.6s;animation-delay:0s}
+.bf2{right:84px;top:126px;animation-duration:2.1s;animation-delay:-.9s}
+.bf3{right:34px;top:166px;animation-duration:1.3s;animation-delay:-.4s}
+.bf .sayap{transform-box:view-box;transform-origin:20px 20px;animation:kepak .5s ease-in-out infinite alternate}
+.bf1 .sayap{animation-duration:.5s}
+.bf2 .sayap{animation-duration:.38s;animation-delay:-.15s}
+.bf3 .sayap{animation-duration:.62s;animation-delay:-.3s}
+@keyframes melayang{to{transform:translateY(-3px)}}
+@keyframes kepak{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+.steps li:not(:last-child)::after{background:linear-gradient(var(--sand),rgba(230,201,138,.35))}
+.steps b{display:block;font-weight:700;color:var(--text);margin-top:4px}
+.steps small{display:block;color:var(--muted);font-size:.84rem;line-height:1.45;margin-top:2px}
 .help{display:flex;align-items:center;gap:14px;padding:14px 16px;color:var(--text);text-decoration:none}
 .help i{flex:0 0 44px;height:44px;border-radius:50%;background:#1faf57;display:grid;place-items:center}
 .help svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -67,6 +86,7 @@ h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:0 0 10px}
   <section class="card qr" id="qrCard">
     <div class="label">Scan QRIS untuk membayar</div>
     <img id="mQris" src="qris.jpg" alt="QRIS" />
+    <a class="dl" id="qrDl" href="qris.jpg" download="QRIS-NEV-Merchant.jpg">Unduh QRIS</a>
   </section>
 
   <section class="card closed" id="closedCard" hidden>
@@ -77,13 +97,55 @@ h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:0 0 10px}
   <div class="notice"><strong>Penting:</strong> setelah membayar, buka menu <strong>Bayar</strong> dan unggah bukti transfer. Transaksi tanpa bukti tidak akan diproses.</div>
 
   <h2>Cara membayar</h2>
-  <section class="card">
+  <section class="guide">
     <ol class="steps">
-      <li>Scan QRIS dan transfer sesuai nominal.</li>
-      <li>Simpan tangkapan layar bukti transfer.</li>
-      <li>Kirim bukti lewat menu Bayar.</li>
-      <li>Pantau statusnya di Riwayat.</li>
+      <li><span class="num">1</span><div><b>Scan QRIS</b><small>Scan kode QRIS dan transfer sesuai nominal.</small></div></li>
+      <li><span class="num">2</span><div><b>Simpan bukti</b><small>Simpan tangkapan layar bukti transfer.</small></div></li>
+      <li><span class="num">3</span><div><b>Kirim bukti</b><small>Unggah bukti lewat menu Bayar.</small></div></li>
+      <li><span class="num">4</span><div><b>Pantau status</b><small>Cek perkembangan transaksi di Riwayat.</small></div></li>
     </ol>
+    <svg class="bf bf1" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M19 12 Q15 4 10 5 M21 12 Q25 4 30 5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <g class="sayap">
+        <path d="M19 19 C13 5 2 6 4 16 C5 21 12 22 19 20 Z" fill="currentColor"/>
+        <path d="M19 21 C12 21 6 26 9 32 C12 36 18 30 19 24 Z" fill="currentColor"/>
+        <path d="M21 19 C27 5 38 6 36 16 C35 21 28 22 21 20 Z" fill="currentColor"/>
+        <path d="M21 21 C28 21 34 26 31 32 C28 36 22 30 21 24 Z" fill="currentColor"/>
+        <circle cx="10" cy="14" r="2.2" fill="var(--surface)"/>
+        <circle cx="30" cy="14" r="2.2" fill="var(--surface)"/>
+        <circle cx="11" cy="27" r="1.6" fill="var(--surface)"/>
+        <circle cx="29" cy="27" r="1.6" fill="var(--surface)"/>
+      </g>
+      <rect x="19" y="11" width="2" height="21" rx="1" fill="var(--ink)"/>
+    </svg>
+    <svg class="bf bf2" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M19 12 Q15 4 10 5 M21 12 Q25 4 30 5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <g class="sayap">
+        <path d="M19 19 C13 5 2 6 4 16 C5 21 12 22 19 20 Z" fill="currentColor"/>
+        <path d="M19 21 C12 21 6 26 9 32 C12 36 18 30 19 24 Z" fill="currentColor"/>
+        <path d="M21 19 C27 5 38 6 36 16 C35 21 28 22 21 20 Z" fill="currentColor"/>
+        <path d="M21 21 C28 21 34 26 31 32 C28 36 22 30 21 24 Z" fill="currentColor"/>
+        <circle cx="10" cy="14" r="2.2" fill="var(--surface)"/>
+        <circle cx="30" cy="14" r="2.2" fill="var(--surface)"/>
+        <circle cx="11" cy="27" r="1.6" fill="var(--surface)"/>
+        <circle cx="29" cy="27" r="1.6" fill="var(--surface)"/>
+      </g>
+      <rect x="19" y="11" width="2" height="21" rx="1" fill="var(--ink)"/>
+    </svg>
+    <svg class="bf bf3" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M19 12 Q15 4 10 5 M21 12 Q25 4 30 5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <g class="sayap">
+        <path d="M19 19 C13 5 2 6 4 16 C5 21 12 22 19 20 Z" fill="currentColor"/>
+        <path d="M19 21 C12 21 6 26 9 32 C12 36 18 30 19 24 Z" fill="currentColor"/>
+        <path d="M21 19 C27 5 38 6 36 16 C35 21 28 22 21 20 Z" fill="currentColor"/>
+        <path d="M21 21 C28 21 34 26 31 32 C28 36 22 30 21 24 Z" fill="currentColor"/>
+        <circle cx="10" cy="14" r="2.2" fill="var(--surface)"/>
+        <circle cx="30" cy="14" r="2.2" fill="var(--surface)"/>
+        <circle cx="11" cy="27" r="1.6" fill="var(--surface)"/>
+        <circle cx="29" cy="27" r="1.6" fill="var(--surface)"/>
+      </g>
+      <rect x="19" y="11" width="2" height="21" rx="1" fill="var(--ink)"/>
+    </svg>
   </section>
 
   <a class="card help" href="https://wa.me/628993360673" target="_blank" rel="noopener">
@@ -132,6 +194,26 @@ function typeLoop(text) {
 // Animasi langsung jalan saat halaman dibuka, tidak menunggu data Firebase.
 typeLoop('Merchant Sedang Buka');
 
+// Unduh QRIS: ambil file lalu simpan. Kalau gagal (mis. beda domain), buka di tab baru.
+$('qrDl').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const a = e.currentTarget;
+  try {
+    const res = await fetch(a.href);
+    if (!res.ok) throw new Error('gagal');
+    const url = URL.createObjectURL(await res.blob());
+    const tmp = document.createElement('a');
+    tmp.href = url;
+    tmp.download = 'QRIS-NEV-Merchant.jpg';
+    document.body.appendChild(tmp);
+    tmp.click();
+    tmp.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch {
+    window.open(a.href, '_blank', 'noopener');
+  }
+});
+
 onValue(ref(db, 'merchant/info'), (snap) => {
   const info = { ...DEFAULT_INFO, ...(snap.val() || {}) };
   const open = info.open !== false;
@@ -139,6 +221,7 @@ onValue(ref(db, 'merchant/info'), (snap) => {
   $('mName').textContent = info.name;
   $('mDesc').textContent = info.desc || '';
   $('mQris').src = info.qrisUrl || 'qris.jpg';
+  $('qrDl').href = info.qrisUrl || 'qris.jpg';
 
   typeLoop(open ? 'Merchant Sedang Buka' : 'Merchant Sedang Tutup');
   $('status').className = 'status ' + (open ? 'open' : 'closed');
