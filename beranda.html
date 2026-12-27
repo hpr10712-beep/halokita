@@ -47,10 +47,16 @@ h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:0 0 10px}
 .steps li:not(:last-child)::after{content:'';position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:linear-gradient(var(--sand),rgba(230,201,138,.12))}
 .steps .num{flex:0 0 32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f3dba0 0%,#e6c98a 50%,#b8892e 100%);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:.9rem;position:relative;z-index:1;border:3px solid var(--surface)}
 .steps b{font-size:.98rem}
-.bf{position:absolute;width:50px;height:50px;color:var(--sand);pointer-events:none;animation:melayang 1.6s ease-in-out infinite alternate}
-.bf1{right:16px;top:90px;animation-duration:1.6s;animation-delay:0s}
-.bf2{right:84px;top:126px;animation-duration:2.1s;animation-delay:-.9s}
-.bf3{right:34px;top:166px;animation-duration:1.3s;animation-delay:-.4s}
+.bf{position:absolute;width:50px;height:50px;color:var(--sand);pointer-events:none}
+.bf1{right:16px;top:90px;animation:melayang 1.6s ease-in-out infinite alternate,hempas 2.8s ease-in-out infinite}
+.bf2{right:84px;top:126px;animation:melayang 2.1s ease-in-out -.9s infinite alternate,hempas 3.4s ease-in-out -1.2s infinite}
+.bf3{right:34px;top:166px;animation:melayang 1.3s ease-in-out -.4s infinite alternate,hempas 2.3s ease-in-out -.5s infinite}
+.angin{position:absolute;right:0;top:96px;width:130px;height:130px;pointer-events:none;overflow:visible}
+.gust{fill:none;stroke:var(--sand);stroke-width:1.1;stroke-linecap:round;stroke-dasharray:12 220;opacity:0;animation:alir 4.2s ease-in-out infinite}
+.gust.g2{stroke-width:.9;animation-delay:-1.4s}
+.gust.g3{stroke-width:.8;animation-delay:-2.8s}
+@keyframes alir{0%{opacity:0;stroke-dashoffset:30}25%{opacity:.6}75%{opacity:.4}100%{opacity:0;stroke-dashoffset:-190}}
+@keyframes hempas{0%,100%{translate:0 0}50%{translate:-8px 0}}
 .bf .sayap{transform-box:view-box;transform-origin:20px 20px;animation:kepak .5s ease-in-out infinite alternate}
 .bf1 .sayap{animation-duration:.5s}
 .bf2 .sayap{animation-duration:.38s;animation-delay:-.15s}
@@ -131,6 +137,11 @@ h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:0 0 10px}
         <circle cx="29" cy="27" r="1.6" fill="var(--surface)"/>
       </g>
       <rect x="19" y="11" width="2" height="21" rx="1" fill="var(--ink)"/>
+    </svg>
+    <svg class="angin" viewBox="0 0 130 130" aria-hidden="true">
+      <path class="gust" d="M130 26 C104 14 78 34 56 22 S22 24 8 36"/>
+      <path class="gust g2" d="M130 62 C108 52 84 70 62 60 S30 64 14 76"/>
+      <path class="gust g3" d="M130 100 C110 92 88 106 66 98 S36 102 20 112"/>
     </svg>
     <svg class="bf bf3" viewBox="0 0 40 40" aria-hidden="true">
       <path d="M19 12 Q15 4 10 5 M21 12 Q25 4 30 5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
