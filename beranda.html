@@ -92,7 +92,21 @@ body .notice{border:1px solid var(--line)}
 body .btn.ok{background:#2f7a55}body .btn.no{background:#a8433a}
 body .chip.on{color:#fff}
 @media(min-width:720px){body .page{padding:56px 32px 110px}body h1,body .hero-name{font-size:3rem}}
-    </style>
+    /* Isi tambahan */
+body .page{padding-top:22px;margin:0 auto;max-width:560px}
+body .sub,body .hero-desc{padding-bottom:18px;margin-bottom:18px}
+body .hero-desc:empty{padding:0;margin-bottom:10px}
+body .page h2.sec{font-size:1.1rem;margin:24px 0 10px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.quick a,.quick button,.quick div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 6px;text-align:center;color:var(--text);text-decoration:none;font:600 .86rem Inter,sans-serif}
+.quick b{display:block;font:800 1.4rem Fraunces,serif;color:var(--sand)}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:9px 0;margin:0}
+.steps li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--copper);color:#fff;font-weight:700;display:grid;place-items:center}
+.tips{margin:0;padding-left:18px;color:var(--muted);font-size:.9rem}
+.tips li{margin:6px 0}
+body .help{display:block;text-align:center;color:var(--sand);font-weight:600;text-decoration:none}
+</style>
 </head>
 <body>
 <div class="page">
@@ -104,12 +118,17 @@ body .chip.on{color:#fff}
         <div id="mSaldo" style="font:800 1.9rem 'Fraunces',serif;color:var(--sand)">Rp 0</div>
     </div>
 
+    <div class="quick"><a href="bayar.html">Bayar</a><a href="riwayat.html">Riwayat</a><a href="profil.html">Profil</a></div>
+
     <div class="card qr-wrap">
         <div class="label">Scan QRIS untuk membayar</div>
         <img id="mQris" src="qris.jpg" alt="QRIS" />
     </div>
 
     <div class="notice"><strong>Penting:</strong> setelah membayar, buka menu <strong>Bayar</strong> dan unggah bukti transfer. Transaksi tanpa bukti tidak akan diproses.</div>
+    <h2 class="sec">Cara membayar</h2>
+    <div class="card"><ol class="steps"><li>Scan QRIS dan transfer sesuai nominal.</li><li>Simpan tangkapan layar bukti transfer.</li><li>Kirim bukti lewat menu Bayar.</li><li>Pantau statusnya di Riwayat.</li></ol></div>
+    <a class="card help" href="https://wa.me/628993360673" target="_blank" rel="noopener">Butuh bantuan? Chat WhatsApp</a>
 </div>
 
 <script type="module">
