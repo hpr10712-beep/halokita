@@ -265,7 +265,7 @@
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getDatabase, ref, get, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getDatabase, ref, get, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const app = initializeApp({
@@ -315,6 +315,14 @@ onAuthStateChanged(auth, async (u) => {
 
   try { admin = (await get(ref(db, 'admins/' + u.uid))).exists(); }
   catch { admin = false; }
+
+  // Catat akun yang login supaya muncul di daftar pelanggan admin.
+  try {
+    const uref = ref(db, 'users/' + u.uid);
+    const snap = await get(uref);
+    const firstSeen = snap.exists() && snap.val().firstSeen ? snap.val().firstSeen : Date.now();
+    await update(uref, { name: u.displayName || '', email: u.email || '', firstSeen, lastLogin: Date.now() });
+  } catch { /* tidak fatal: pelanggan tetap bisa memakai halaman */ }
 
   stops = [
     onValue(ref(db, 'merchant/transactions'), (s) => { tx = s.val() || {}; updateBal(); }, () => {}),
