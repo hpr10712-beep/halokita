@@ -52,92 +52,104 @@ input,select,textarea{height:48px}
 </head>
 <body>
 <main>
-  <h1 style="margin-bottom:14px">Withdraw</h1>
-  <section class="card center" id="gate">
-    <p id="gateText">Memuat...</p>
-    <p><a href="profil.html">Buka Profil</a></p>
+  <h1 style="margin-bottom:14px">Tarik saldo</h1>
+  <section class="card center" id="guest" hidden>
+    <p>Masuk untuk melihat saldo kamu.</p>
+    <button id="login" type="button">Masuk dengan Google</button>
   </section>
-  <div id="area" hidden>
-    <section class="card hero"><p class="muted">Saldo tersedia</p><p class="big" id="bal">Rp 0</p>
-      <div class="stats"><div><span>Uang masuk</span><b id="in">Rp 0</b></div><div><span>Ditarik / diproses</span><b id="out">Rp 0</b></div></div></section>
+  <div id="user" hidden>
+    <section class="card hero"><p class="muted">Saldo bisa ditarik</p><p class="big" id="bal">Rp 0</p>
+      <div class="stats"><div><span>Diterima</span><b id="in">Rp 0</b></div><div><span>Ditarik / diproses</span><b id="out">Rp 0</b></div></div></section>
     <section class="card">
-      <h2>Ajukan withdraw</h2>
       <label for="amt">Jumlah (Rp)</label><input id="amt" type="number" min="1" inputmode="numeric" />
       <label for="method">Tujuan</label><select id="method"><option>Bank</option><option>E-wallet</option></select>
       <label for="owner">Nama pemilik rekening</label><input id="owner" maxlength="60" />
-      <label for="no">Nomor rekening / e-wallet</label><input id="no" maxlength="40" inputmode="numeric" />
-      <button id="send" type="button">Ajukan withdraw</button>
+      <label for="no">Nama bank / e-wallet dan nomornya</label><input id="no" maxlength="40" />
+      <button id="send" type="button">Ajukan penarikan</button>
+      <p class="muted">Admin mentransfer uangnya, lalu status berubah jadi Sudah ditransfer.</p>
     </section>
-    <h2 style="margin:20px 0 10px">Riwayat withdraw</h2>
-    <div id="list"></div>
   </div>
   <p id="msg" role="status"></p>
+  <h2 id="title" style="margin:20px 0 10px" hidden></h2>
+  <div id="list"></div>
 </main>
 <script type="module">
-import { initializeApp } from "firebase-app";
-import { getDatabase, ref, onValue, set, update } from "firebase-database";
-import { getAuth, GoogleAuthProvider, onAuthStateChanged } from "firebase-auth";
+import { db, auth, $, fmt, fmtDate, isOwner, googleSignIn } from "./merchant-core.js";
+import { ref, onValue, set, update, query, orderByChild, equalTo } from "firebase-database";
+import { onAuthStateChanged } from "firebase-auth";
 
-const app = initializeApp({
-  apiKey: "AIzaSyCHr0eemIkfHNFDUkSaFDklp_c1OgmSnl8",
-  authDomain: "mybro-9ba5f.firebaseapp.com",
-  databaseURL: "https://mybro-9ba5f-default-rtdb.firebaseio.com/",
-  projectId: "mybro-9ba5f"
-});
-const db = getDatabase(app), auth = getAuth(app);
-const $ = (id) => document.getElementById(id);
+const rp = (n) => 'Rp ' + fmt(n);
 const say = (t) => { $('msg').textContent = t; };
-const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
-let tx = null, wd = null, stops = [];
-const sum = (o, ok) => Object.values(o || {}).filter(ok).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-const balance = () => sum(tx, t => t.status === 'confirmed') - sum(wd, w => w.status !== 'rejected');
-
-function gate(text) { $('gate').hidden = false; $('area').hidden = true; $('gateText').textContent = text; }
+const LABEL = { pending: 'Menunggu', done: 'Sudah ditransfer', rejected: 'Ditolak' };
+let tx = null, wd = null, user = null, admin = false, stops = [];
+const total = (o, ok) => Object.values(o || {}).filter(ok).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+const earned = (uid) => total(tx, t => t.uid === uid && t.status === 'confirmed');
+const balance = () => earned(user.uid) - total(wd, w => w.uid === user.uid && w.status !== 'rejected');
 
 function render() {
-  if (!tx || !wd) return;
-  $('gate').hidden = true; $('area').hidden = false;
-  $('bal').textContent = rp(Math.max(0, balance()));
-  $('in').textContent = rp(sum(tx, t => t.status === 'confirmed'));
-  $('out').textContent = rp(sum(wd, w => w.status !== 'rejected'));
+  if (!user || !tx || !wd) return;
+  say('');
+  $('user').hidden = admin;
+  if (!admin) {
+    $('bal').textContent = rp(Math.max(0, balance()));
+    $('in').textContent = rp(earned(user.uid));
+    $('out').textContent = rp(total(wd, w => w.status !== 'rejected'));
+  }
+  $('title').hidden = false;
+  $('title').textContent = admin ? 'Permintaan pelanggan' : 'Riwayat penarikan';
   const items = Object.entries(wd).sort((a, b) => b[1].createdAt - a[1].createdAt);
   $('list').replaceChildren(...items.map(([id, w]) => {
     const card = document.createElement('div'); card.className = 'card';
-    const line = (text, cls) => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; card.append(p); };
+    const line = (text) => { const p = document.createElement('p'); p.textContent = text; card.append(p); };
+    const have = earned(w.uid) - total(wd, x => x.uid === w.uid && x.status === 'done');
     line(rp(w.amount));
-    line(`${w.accountName} (${w.method}) ${w.number}`, 'muted');
-    line(w.status === 'done' ? 'Selesai' : w.status === 'rejected' ? 'Ditolak' : 'Diproses', 'muted');
-    if (w.status === 'pending') {
-      const b = document.createElement('button'); b.textContent = 'Tandai selesai';
-      b.onclick = () => update(ref(db, 'merchant/withdrawals/' + id), { status: 'done', doneAt: Date.now() }).catch(e => say('Gagal: ' + e.message));
-      card.append(b);
+    line(`${w.accountName} (${w.method}) ${w.number}, ${fmtDate(w.createdAt)}` + (admin && w.status === 'pending' ? `. Saldo pelanggan: ${rp(have)}${w.amount > have ? ' (TIDAK CUKUP)' : ''}` : ''));
+    line(LABEL[w.status] || w.status);
+    if (admin && w.status === 'pending') {
+      const action = (text, status, allowed) => {
+        const b = document.createElement('button'); b.textContent = text; b.disabled = !allowed;
+        if (status === 'rejected') b.className = 'ghost';
+        b.onclick = () => {
+          if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tekan lagi untuk yakin'; return; }
+          update(ref(db, 'merchant/withdrawals/' + id), { status, doneAt: Date.now() }).catch(e => say('Gagal: ' + e.message));
+        };
+        card.append(b);
+      };
+      action('Sudah saya transfer', 'done', w.amount <= have);
+      action('Tolak', 'rejected', true);
     }
     return card;
   }));
-  if (!items.length) $('list').textContent = 'Belum ada withdraw.';
+  if (!items.length) $('list').textContent = 'Belum ada penarikan.';
 }
 
+$('login').onclick = () => googleSignIn($('msg'));
 onAuthStateChanged(auth, (u) => {
   stops.forEach(f => f()); stops = []; tx = wd = null;
-  if (!u) return gate('Masuk dulu sebagai admin lewat halaman Profil.');
-  gate('Memuat...');
-  const denied = () => gate('Halaman ini hanya untuk admin merchant.');
+  user = u; admin = isOwner(u);
+  $('guest').hidden = !!u;
+  $('user').hidden = true; $('title').hidden = true; $('list').replaceChildren(); say('');
+  if (!u) return;
+  say('Memuat...');
+  const fail = (e) => say('Gagal memuat: ' + e.message);
+  const all = ref(db, 'merchant/withdrawals');
   stops = [
-    onValue(ref(db, 'merchant/withdrawals'), s => { wd = s.val() || {}; render(); }, denied),
-    onValue(ref(db, 'merchant/transactions'), s => { tx = s.val() || {}; render(); }, denied)
+    onValue(admin ? all : query(all, orderByChild('uid'), equalTo(u.uid)), s => { wd = s.val() || {}; render(); }, fail),
+    onValue(ref(db, 'merchant/transactions'), s => { tx = s.val() || {}; render(); }, fail)
   ];
 });
 
 $('send').onclick = async () => {
+  if (!user || !tx || !wd) return;
   const amount = Number($('amt').value), accountName = $('owner').value.trim(), number = $('no').value.trim();
   if (!amount || amount < 1) return say('Isi jumlah.');
   if (amount > balance()) return say('Jumlah melebihi saldo.');
-  if (!accountName || !number) return say('Lengkapi tujuan withdraw.');
+  if (!accountName || !number) return say('Lengkapi tujuan penarikan.');
   const id = 'WD' + Date.now().toString(36).toUpperCase();
   $('send').disabled = true;
   try {
-    await set(ref(db, 'merchant/withdrawals/' + id), { id, amount, method: $('method').value, accountName, number, status: 'pending', createdAt: Date.now() });
-    $('amt').value = ''; say('Withdraw diajukan.');
+    await set(ref(db, 'merchant/withdrawals/' + id), { id, uid: user.uid, amount, method: $('method').value, accountName, number, status: 'pending', createdAt: Date.now() });
+    $('amt').value = ''; say('Penarikan diajukan.');
   } catch (e) { say('Gagal: ' + e.message); }
   $('send').disabled = false;
 };
