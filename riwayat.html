@@ -108,6 +108,13 @@ body .btn.ok{background:#2f7a55}body .btn.no{background:#a8433a}
     <div class="list" id="list"><div class="empty">Memuat...</div></div>
 </div>
 <div class="toast" id="toast"></div>
+<script>
+    // Jika modul gagal dimuat (misalnya merchant-core.js tidak ditemukan), jangan biarkan "Memuat..." selamanya.
+    setTimeout(() => {
+        const l = document.getElementById('list');
+        if (l && l.textContent.includes('Memuat')) l.innerHTML = '<div class="empty">Data belum bisa dimuat. Cek koneksi lalu muat ulang halaman.</div>';
+    }, 8000);
+</script>
 
 <script type="module">
     import { db, auth, $, esc, fmt, fmtDate, STATUS, isOwner, myIds, toast } from "./merchant-core.js";
@@ -183,7 +190,8 @@ body .btn.ok{background:#2f7a55}body .btn.no{background:#a8433a}
         } catch (err) { toast('Gagal: ' + (err.code || 'coba lagi')); }
     });
 
-    onValue(ref(db, 'merchant/transactions'), (snap) => { all = snap.val() || {}; render(); });
+    onValue(ref(db, 'merchant/transactions'), (snap) => { all = snap.val() || {}; render(); },
+        (e) => { $('list').innerHTML = '<div class="empty">Gagal memuat: ' + esc(e.message) + '</div>'; });
     onAuthStateChanged(auth, (u) => { owner = isOwner(u); render(); });
     ids = myIds();
     render();
