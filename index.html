@@ -103,14 +103,31 @@
         #refresh svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         #refresh.spin svg { animation: putar .6s cubic-bezier(.4,0,.2,1); }
         @keyframes putar { to { transform: rotate(360deg); } }
+        /* Saldo di header */
+        .bal { font-size: .8rem; font-weight: 700; color: var(--sand); background: rgba(230,201,138,.1); border: 1px solid var(--line); border-radius: 99px; padding: 5px 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .bal[hidden] { display: none; }
+        @media (max-width: 380px) { .page-name { display: none; } }
+        /* Gerbang login */
+        .gate { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: var(--ink); text-align: center; }
+        .gate[hidden] { display: none; }
+        .gate h2 { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.7rem; }
+        .gate p { color: var(--muted); font-size: .92rem; max-width: 300px; }
+        .gate button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--sand); color: var(--ink); font: 700 .95rem Inter, sans-serif; cursor: pointer; }
+        .gate .err { color: var(--rust, #f08a7a); font-size: .85rem; min-height: 1em; }
     </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i3" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#e3e9ef"/><stop offset="1" stop-color="#7f909f"/></linearGradient><linearGradient id="i3on" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#d9824b"/></linearGradient></defs></svg>
+<div class="gate" id="gate" hidden>
+    <h2>NEV<span style="color:var(--sand)">.</span> Merchant</h2>
+    <p>Masuk dengan akun Google untuk melanjutkan.</p>
+    <button type="button" id="gateLogin">Masuk dengan Google</button>
+    <p class="err" id="gateErr"></p>
+</div>
 <div class="app">
     <header class="app-header">
         <div class="brand">NEV<span>.</span> Merchant</div>
-        <div class="head-right"><span class="page-name" id="pageName">Beranda</span><button type="button" id="refresh" aria-label="Muat ulang halaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></button></div>
+        <div class="head-right"><span class="page-name" id="pageName">Beranda</span><span class="bal" id="bal" hidden>Rp 0</span><button type="button" id="refresh" aria-label="Muat ulang halaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></button></div>
     </header>
 
     <main class="content">
@@ -232,8 +249,7 @@
     document.querySelectorAll('.frame').forEach(f => {
         if (f.id !== 'frame-beranda') f.addEventListener('load', () => tidyFrame(f));
     });
-    const first = document.getElementById('frame-beranda');
-    first.src = fresh(first.dataset.src);
+    // Halaman baru dimuat setelah login (lihat modul Firebase di bawah).
     document.getElementById('refresh').addEventListener('click', function () {
         const active = document.querySelector('.frame.active');
         active.src = fresh(active.dataset.src);
@@ -241,6 +257,65 @@
         loaded.add(active.id); // tab lain dimuat ulang saat dibuka
         this.classList.remove('spin'); void this.offsetWidth; this.classList.add('spin');
     });
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, get, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCHr0eemIkfHNFDUkSaFDklp_c1OgmSnl8",
+  authDomain: "mybro-9ba5f.firebaseapp.com",
+  databaseURL: "https://mybro-9ba5f-default-rtdb.firebaseio.com/",
+  projectId: "mybro-9ba5f"
+});
+const db = getDatabase(app), auth = getAuth(app);
+const $ = (id) => document.getElementById(id);
+const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(n) || 0);
+const frameBeranda = $('frame-beranda');
+let started = false, user = null, admin = false, tx = null, wd = null, stops = [];
+
+$('gateLogin').onclick = async () => {
+  $('gateErr').textContent = '';
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $('gateErr').textContent = 'Gagal masuk: ' + (e.code || e.message); }
+};
+
+function updateBal() {
+  const bal = $('bal');
+  if (!user || admin || !tx || !wd) { bal.hidden = true; return; }
+  const sum = (obj, ok) => Object.values(obj || {}).filter(ok).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const earned = sum(tx, t => t.uid === user.uid && t.status === 'confirmed');
+  const used = sum(wd, w => w.uid === user.uid && w.status !== 'rejected');
+  bal.textContent = rp(Math.max(0, earned - used));
+  bal.hidden = false;
+}
+
+onAuthStateChanged(auth, async (u) => {
+  stops.forEach(f => f()); stops = [];
+  user = u; admin = false; tx = null; wd = null;
+  $('bal').hidden = true;
+
+  if (!u) {
+    $('gate').hidden = false;
+    loader.classList.add('hide');
+    return;
+  }
+
+  $('gate').hidden = true;
+  if (!started) {
+    started = true;
+    frameBeranda.src = fresh(frameBeranda.dataset.src);
+  }
+
+  try { admin = (await get(ref(db, 'merchant/admins/' + u.uid))).exists(); }
+  catch { admin = false; }
+
+  stops = [
+    onValue(ref(db, 'merchant/transactions'), (s) => { tx = s.val() || {}; updateBal(); }, () => {}),
+    onValue(query(ref(db, 'merchant/withdrawals'), orderByChild('uid'), equalTo(u.uid)), (s) => { wd = s.val() || {}; updateBal(); }, () => {})
+  ];
+});
 </script>
 </body>
 </html>
