@@ -73,6 +73,14 @@ input,select,textarea{height:48px}
   <h2 id="title" style="margin:20px 0 10px" hidden></h2>
   <div id="list"></div>
 </main>
+<script>
+    // Jika modul gagal dimuat, tampilkan pesan alih-alih halaman kosong.
+    setTimeout(() => {
+        if (document.getElementById('guest').hidden && document.getElementById('user').hidden) {
+            document.getElementById('msg').textContent = 'Halaman belum bisa dimuat. Cek koneksi lalu muat ulang halaman.';
+        }
+    }, 8000);
+</script>
 <script type="module">
 import { db, auth, $, fmt, fmtDate, isOwner, googleSignIn } from "./merchant-core.js";
 import { ref, onValue, set, update, query, orderByChild, equalTo } from "firebase-database";
@@ -101,7 +109,8 @@ function render() {
   $('list').replaceChildren(...items.map(([id, w]) => {
     const card = document.createElement('div'); card.className = 'card';
     const line = (text) => { const p = document.createElement('p'); p.textContent = text; card.append(p); };
-    const have = earned(w.uid) - total(wd, x => x.uid === w.uid && x.status === 'done');
+    // Saldo tersedia untuk permintaan ini = pendapatan dikurangi penarikan lain yang belum ditolak.
+    const have = earned(w.uid) - total(wd, x => x.uid === w.uid && x.status !== 'rejected' && x !== w);
     line(rp(w.amount));
     line(`${w.accountName} (${w.method}) ${w.number}, ${fmtDate(w.createdAt)}` + (admin && w.status === 'pending' ? `. Saldo pelanggan: ${rp(have)}${w.amount > have ? ' (TIDAK CUKUP)' : ''}` : ''));
     line(LABEL[w.status] || w.status);
