@@ -302,20 +302,25 @@ function buildUsers() {
     if (!u.name && t.name) u.name = t.name;
   });
   Object.values(state.wd).forEach(w => { if (w.uid) pick(w.uid).wd.push(w); });
+  // Akun yang pernah login (dari node users), termasuk yang belum pernah bertransaksi.
+  Object.entries(state.users || {}).forEach(([uid, p]) => { pick(uid).profile = p || {}; });
 
   return Object.values(users).map(u => {
     const earned = u.tx.filter(t => t.status === 'confirmed').reduce((s, t) => s + (Number(t.amount) || 0), 0);
     const withdrawn = u.wd.filter(w => w.status !== 'rejected').reduce((s, w) => s + (Number(w.amount) || 0), 0);
     const last = Math.max(0, ...u.tx.map(t => t.createdAt || 0), ...u.wd.map(w => w.createdAt || 0));
-    const times = [...u.tx.map(t => t.createdAt || 0), ...u.wd.map(w => w.createdAt || 0)].filter(Boolean);
-    const first = times.length ? Math.min(...times) : 0;
-    return { ...u, earned, withdrawn, balance: earned - withdrawn, last, first };
+    const p = u.profile || {};
+    const times = [...u.tx.map(t => t.createdAt || 0), ...u.wd.map(w => w.createdAt || 0), p.lastLogin || 0].filter(Boolean);
+    const first = p.firstSeen || (times.length ? Math.min(...times) : 0);
+    const name = p.name || u.name || '';
+    const email = p.email || '';
+    return { ...u, name, email, earned, withdrawn, balance: earned - withdrawn, last: Math.max(0, ...times), first, lastLogin: p.lastLogin || 0 };
   }).sort((a, b) => b.last - a.last);
 }
 
 function renderUsers() {
   const q = $('userSearch').value.trim().toLowerCase();
-  const users = buildUsers().filter(u => !q || (u.name || '').toLowerCase().includes(q) || u.uid.toLowerCase().includes(q));
+  const users = buildUsers().filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || u.uid.toLowerCase().includes(q));
 
   const guest = Object.values(state.tx).filter(t => !t.uid);
   const guestOk = guest.filter(t => t.status === 'confirmed').reduce((s, t) => s + (Number(t.amount) || 0), 0);
@@ -335,8 +340,9 @@ function renderUsers() {
           <div class="top">
             <div style="min-width:0">
               <div class="name">${esc(u.name || 'Tanpa nama')}</div>
-              <div class="muted">${esc(u.uid)}</div>
-              <div class="muted">Bergabung: ${u.first ? fmtDate(u.first) : '-'}</div>
+              ${u.email ? `<div class="muted">${esc(u.email)}</div>` : ''}
+              <div class="muted" style="font-size:.74rem">${esc(u.uid)}</div>
+              <div class="muted">Bergabung: ${u.first ? fmtDate(u.first) : '-'} · Login terakhir: ${u.lastLogin ? fmtDate(u.lastLogin) : '-'}</div>
             </div>
             <div class="amt">${rp(u.balance)}</div>
           </div>
@@ -461,7 +467,8 @@ function startListeners() {
     onValue(ref(db, 'merchant/transactions'), s => { state.tx = s.val() || {}; renderAll(); }, e => toast('Gagal memuat transaksi: ' + e.message)),
     onValue(ref(db, 'merchant/withdrawals'), s => { state.wd = s.val() || {}; renderAll(); }, e => toast('Gagal memuat penarikan: ' + e.message)),
     onValue(ref(db, 'merchant/info'), s => { state.info = s.val() || {}; fillInfo(); }),
-    onValue(ref(db, 'admins'), s => { state.admins = s.val() || {}; renderAdmins(); })
+    onValue(ref(db, 'admins'), s => { state.admins = s.val() || {}; renderAdmins(); }),
+    onValue(ref(db, 'users'), s => { state.users = s.val() || {}; renderUsers(); }, () => {})
   ];
 }
 
