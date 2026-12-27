@@ -51,9 +51,9 @@ body .btn.sm{width:auto;flex:1;min-height:40px;margin:0;font-size:.84rem;padding
 body .btn.ok{background:#12784a}
 body .btn.no{background:#c8281f}
 /* Daftar */
-body .chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding:3px}
-body .chip{flex:1 0 auto;font:600 .86rem 'Inter',sans-serif;padding:10px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
-body .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+body .chips{display:flex;gap:8px;margin-bottom:18px}
+body .chip{flex:1 1 0;min-width:0;aspect-ratio:2.2/1;display:flex;align-items:center;justify-content:center;text-align:center;font:600 .8rem/1.2 'Inter',sans-serif;padding:6px;border-radius:12px;border:0;background:var(--surface-2);color:var(--muted);cursor:pointer}
+body .chip.on{background:var(--sand);color:var(--ink)}
 body .list{display:block}
 body .item{padding:16px}
 body .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -90,7 +90,6 @@ body #adminArea>.card:first-child .k{color:var(--muted)}
 body .qr-wrap img{border-radius:10px}
 body .notice{border:1px solid var(--line)}
 body .btn.ok{background:#2f7a55}body .btn.no{background:#a8433a}
-body .chip.on{color:#fff}
 @media(min-width:720px){body .page{padding:56px 32px 110px}body h1,body .hero-name{font-size:3rem}}
     </style>
 </head>
