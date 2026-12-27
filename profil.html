@@ -109,7 +109,7 @@ body .chip.on{color:#fff}
 <body>
 <div class="page">
     <h1>Profil</h1>
-    <p class="sub" id="sub">Masuk dengan Google jika kamu admin merchant.</p>
+    <p class="sub" id="sub">Masuk dengan akun Google kamu.</p>
 
     <div class="card" id="loginCard">
         <button class="google" id="googleBtn" type="button">
@@ -189,8 +189,8 @@ body .chip.on{color:#fff}
         $('accCard').style.display = u ? 'block' : 'none';
         $('adminCard').style.display = owner ? 'block' : 'none';
         $('sub').textContent = u
-            ? (owner ? 'Kamu masuk sebagai admin.' : 'Kamu masuk, tetapi bukan akun admin.')
-            : 'Masuk dengan Google jika kamu admin merchant.';
+            ? (owner ? 'Kamu masuk sebagai admin.' : 'Kamu sudah masuk.')
+            : 'Masuk dengan akun Google kamu.';
         if (u) {
             $('accName').textContent = u.displayName || 'Pengguna';
             $('accMail').textContent = u.email || '';
