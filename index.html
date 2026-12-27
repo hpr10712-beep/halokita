@@ -313,7 +313,7 @@ onAuthStateChanged(auth, async (u) => {
     frameBeranda.src = fresh(frameBeranda.dataset.src);
   }
 
-  try { admin = (await get(ref(db, 'merchant/admins/' + u.uid))).exists(); }
+  try { admin = (await get(ref(db, 'admins/' + u.uid))).exists(); }
   catch { admin = false; }
 
   stops = [
