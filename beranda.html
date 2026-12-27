@@ -99,6 +99,11 @@ body .chip.on{color:#fff}
     <div class="hero-name" id="mName">NEV Merchant</div>
     <div class="hero-desc" id="mDesc"></div>
 
+    <div class="card">
+        <div style="color:var(--muted)">Saldo terkonfirmasi kamu</div>
+        <div id="mSaldo" style="font:800 1.9rem 'Fraunces',serif;color:var(--sand)">Rp 0</div>
+    </div>
+
     <div class="card qr-wrap">
         <div class="label">Scan QRIS untuk membayar</div>
         <img id="mQris" src="qris.jpg" alt="QRIS" />
@@ -108,7 +113,7 @@ body .chip.on{color:#fff}
 </div>
 
 <script type="module">
-    import { db, DEFAULT_INFO, $ } from "./merchant-core.js";
+    import { db, DEFAULT_INFO, $, fmt, myIds } from "./merchant-core.js";
     import { ref, onValue } from "firebase-database";
 
     onValue(ref(db, 'merchant/info'), (snap) => {
@@ -116,6 +121,13 @@ body .chip.on{color:#fff}
         $('mName').textContent = info.name;
         $('mDesc').textContent = info.desc;
         $('mQris').src = info.qrisUrl || 'qris.jpg';
+    });
+    // Jumlah transaksi berstatus diterima yang dikirim dari perangkat ini.
+    onValue(ref(db, 'merchant/transactions'), (snap) => {
+        const all = snap.val() || {};
+        const total = myIds().map(id => all[id]).filter(t => t && t.status === 'confirmed')
+            .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        $('mSaldo').textContent = 'Rp ' + fmt(total);
     });
 </script>
 </body>
