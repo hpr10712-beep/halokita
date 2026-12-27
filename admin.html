@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin - NEV Merchant</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0e1a24;--surface:#15242f;--surface-2:#0b141c;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--ok:#7fce9f;--wait:#e6c98a;--rust:#f08a7a}
+body{background:var(--ink);color:var(--text);font:400 15px/1.55 Inter,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--ink);position:sticky;top:0;z-index:5}
+.brand{font-family:Fraunces,serif;font-weight:800;font-size:1.3rem}
+.brand span{color:var(--sand)}
+.who{font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+nav{display:flex;gap:4px;padding:10px 16px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 .9rem Inter,sans-serif;padding:10px 12px;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--sand);border-bottom-color:var(--sand)}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h2{font-family:Fraunces,serif;font-weight:800;font-size:1.25rem;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat span{display:block;color:var(--muted);font-size:.78rem}
+.stat b{display:block;font:800 1.3rem Fraunces,serif;color:var(--sand);margin-top:4px;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.name{font-weight:700}
+.muted{color:var(--muted);font-size:.84rem;overflow-wrap:anywhere}
+.amt{font-weight:800;color:var(--sand);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:.76rem;font-weight:700;border:1.5px solid currentColor}
+.pill.pending{color:var(--wait)}.pill.confirmed,.pill.done{color:var(--ok)}.pill.rejected{color:var(--rust)}
+.warn{color:var(--rust);font-weight:700}
+.chips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.chip{padding:7px 14px;border:0;border-radius:99px;background:var(--surface-2);color:var(--muted);font:600 .82rem Inter,sans-serif;cursor:pointer}
+.chip.on{background:var(--sand);color:var(--ink)}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.acts button{flex:1;min-height:40px;border:0;border-radius:10px;font:700 .84rem Inter,sans-serif;background:var(--surface-2);color:var(--text);cursor:pointer;padding:0 10px}
+.acts button.ok{background:#2f7a55}
+.acts button.no{background:#a8433a}
+.acts button:disabled{opacity:.45}
+.thumb{display:block;width:100%;margin-top:12px;border-radius:10px}
+.empty{text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:26px 16px}
+label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:76px;resize:vertical}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--sand);color:var(--ink);font:700 .92rem Inter,sans-serif;cursor:pointer;margin-top:14px}
+.btn.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+#msg{color:var(--sand);font-size:.88rem;margin-top:10px;min-height:1.2em}
+.gate{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px}
+.gate p{color:var(--muted);max-width:340px}
+.gate code{background:var(--surface-2);padding:4px 8px;border-radius:8px;font-size:.82rem;word-break:break-all;color:var(--sand)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sand);color:var(--ink);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.88rem;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate" hidden>
+  <div class="brand" style="font-size:1.8rem">NEV<span>.</span> Admin</div>
+  <p id="gateText">Masuk dengan akun Google untuk membuka panel admin.</p>
+  <button class="btn" id="login" type="button">Masuk dengan Google</button>
+  <p id="denied" hidden>Akun ini belum punya akses admin. Minta admin utama menambahkan UID berikut di merchant/admins:</p>
+  <code id="uid" hidden></code>
+  <button class="btn ghost" id="logoutDenied" type="button" hidden>Keluar</button>
+  <p id="gateErr" class="warn"></p>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="brand">NEV<span>.</span> Admin</div>
+    <div style="display:flex;gap:10px;align-items:center;min-width:0">
+      <span class="who" id="who"></span>
+      <button class="btn ghost" id="logout" type="button" style="margin:0;min-height:36px;padding:0 12px">Keluar</button>
+    </div>
+  </header>
+  <nav>
+    <button class="tab on" data-tab="ringkasan">Ringkasan</button>
+    <button class="tab" data-tab="transaksi">Transaksi</button>
+    <button class="tab" data-tab="penarikan">Penarikan</button>
+    <button class="tab" data-tab="pengaturan">Pengaturan</button>
+  </nav>
+
+  <main>
+    <section id="tab-ringkasan">
+      <h2>Ringkasan bulan ini</h2>
+      <div class="grid">
+        <div class="stat"><span>Pemasukan diterima</span><b id="sIncome">Rp 0</b></div>
+        <div class="stat"><span>Biaya admin masuk</span><b id="sFee">Rp 0</b></div>
+        <div class="stat"><span>Transaksi menunggu</span><b id="sTxPending">0</b></div>
+        <div class="stat"><span>Penarikan menunggu</span><b id="sWdPending">0</b></div>
+      </div>
+      <p class="muted">Pemasukan dan biaya admin dihitung dari transaksi berhasil dan penarikan yang sudah ditransfer di bulan ini.</p>
+    </section>
+
+    <section id="tab-transaksi" hidden>
+      <h2>Transaksi masuk</h2>
+      <div class="chips" data-group="tx">
+        <button class="chip on" data-f="pending">Menunggu</button>
+        <button class="chip" data-f="confirmed">Berhasil</button>
+        <button class="chip" data-f="rejected">Ditolak</button>
+        <button class="chip" data-f="all">Semua</button>
+      </div>
+      <div id="txList"></div>
+    </section>
+
+    <section id="tab-penarikan" hidden>
+      <h2>Permintaan penarikan</h2>
+      <div class="chips" data-group="wd">
+        <button class="chip on" data-f="pending">Menunggu</button>
+        <button class="chip" data-f="done">Sudah ditransfer</button>
+        <button class="chip" data-f="rejected">Ditolak</button>
+        <button class="chip" data-f="all">Semua</button>
+      </div>
+      <div id="wdList"></div>
+    </section>
+
+    <section id="tab-pengaturan" hidden>
+      <h2>Pengaturan merchant</h2>
+      <div class="card">
+        <label for="sName">Nama merchant</label><input id="sName" maxlength="60" />
+        <label for="sDesc">Deskripsi</label><textarea id="sDesc" maxlength="300"></textarea>
+        <label for="sWa">WhatsApp</label><input id="sWa" inputmode="tel" />
+        <label for="sQris">Link gambar QRIS</label><input id="sQris" placeholder="qris.jpg" />
+        <button class="btn" id="saveInfo" type="button">Simpan pengaturan</button>
+        <p id="infoMsg" class="muted" style="margin-top:8px"></p>
+      </div>
+
+      <h2 style="margin-top:24px">Admin</h2>
+      <div class="card">
+        <p class="muted" style="margin-bottom:6px">Admin yang terdaftar:</p>
+        <div id="adminList"></div>
+        <label for="newUid">Tambah admin (UID akun Google)</label>
+        <input id="newUid" placeholder="Tempel UID di sini" />
+        <button class="btn" id="addAdmin" type="button">Tambahkan admin</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyCHr0eemIkfHNFDUkSaFDklp_c1OgmSnl8",
+  authDomain: "mybro-9ba5f.firebaseapp.com",
+  databaseURL: "https://mybro-9ba5f-default-rtdb.firebaseio.com/",
+  projectId: "mybro-9ba5f"
+});
+const db = getDatabase(app), auth = getAuth(app);
+
+const $ = (id) => document.getElementById(id);
+const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(n) || 0);
+const fmtDate = (ms) => ms ? new Date(ms).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TXLABEL = { pending: 'Menunggu', confirmed: 'Berhasil', rejected: 'Ditolak' };
+const WDLABEL = { pending: 'Menunggu', done: 'Sudah ditransfer', rejected: 'Ditolak' };
+const calcFee = (amount) => { const fee = Math.round(amount * 0.1); return { fee, net: amount - fee }; };
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+const state = { tx: {}, wd: {}, info: {}, admins: {}, txFilter: 'pending', wdFilter: 'pending' };
+let stops = [];
+
+function sum(obj, ok) { return Object.values(obj || {}).filter(ok).reduce((s, x) => s + (Number(x.amount) || 0), 0); }
+function sameMonth(ms) { if (!ms) return false; const d = new Date(ms), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); }
+
+function renderSummary() {
+  const tx = Object.values(state.tx), wd = Object.values(state.wd);
+  $('sIncome').textContent = rp(sum(state.tx, t => t.status === 'confirmed' && sameMonth(t.createdAt)));
+  $('sFee').textContent = rp(wd.filter(w => w.status === 'done' && sameMonth(w.doneAt || w.createdAt)).reduce((s, w) => s + (Number(w.fee) || calcFee(w.amount).fee), 0));
+  $('sTxPending').textContent = tx.filter(t => (t.status || 'pending') === 'pending').length;
+  $('sWdPending').textContent = wd.filter(w => w.status === 'pending').length;
+}
+
+function renderTx() {
+  let items = Object.values(state.tx).filter(t => state.txFilter === 'all' || (t.status || 'pending') === state.txFilter);
+  items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (!items.length) { $('txList').innerHTML = '<div class="empty">Tidak ada transaksi di daftar ini.</div>'; return; }
+  $('txList').innerHTML = items.map(t => {
+    const st = t.status || 'pending';
+    return `
+      <div class="card" id="tx-${esc(t.id)}">
+        <div class="top">
+          <div style="min-width:0">
+            <div class="name">${esc(t.name || 'Pengirim')}</div>
+            <div class="muted">${esc(t.id)} · ${fmtDate(t.createdAt)}</div>
+            ${t.note ? `<div class="muted">${esc(t.note)}</div>` : ''}
+            <span class="pill ${esc(st)}">${TXLABEL[st] || esc(st)}</span>
+          </div>
+          <div class="amt">${rp(t.amount)}</div>
+        </div>
+        <div class="acts">
+          <button data-kind="tx" data-act="proof" data-id="${esc(t.id)}">Lihat bukti</button>
+          ${st !== 'confirmed' ? `<button class="ok" data-kind="tx" data-act="confirmed" data-id="${esc(t.id)}">Terima</button>` : ''}
+          ${st !== 'rejected' ? `<button class="no" data-kind="tx" data-act="rejected" data-id="${esc(t.id)}">Tolak</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderWd() {
+  const all = Object.values(state.wd);
+  let items = all.filter(w => state.wdFilter === 'all' || w.status === state.wdFilter);
+  items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if (!items.length) { $('wdList').innerHTML = '<div class="empty">Tidak ada penarikan di daftar ini.</div>'; return; }
+  $('wdList').innerHTML = items.map(w => {
+    const fee = w.fee ?? calcFee(w.amount).fee;
+    const net = w.net ?? calcFee(w.amount).net;
+    const earned = sum(state.tx, t => t.uid === w.uid && t.status === 'confirmed');
+    const others = sum(state.wd, x => x.uid === w.uid && x.status !== 'rejected' && x !== w);
+    const have = earned - others;
+    const short = w.status === 'pending' && w.amount > have;
+    const acts = w.status === 'pending' ? `
+      <div class="acts">
+        <button class="ok" data-kind="wd" data-act="done" data-id="${esc(w.id)}" ${short ? 'disabled' : ''}>Sudah saya transfer</button>
+        <button class="no" data-kind="wd" data-act="rejected" data-id="${esc(w.id)}">Tolak</button>
+      </div>` : '';
+    return `
+      <div class="card">
+        <div class="top">
+          <div style="min-width:0">
+            <div class="name">${esc(w.accountName)} (${esc(w.method)})</div>
+            <div class="muted">${esc(w.number)} · ${fmtDate(w.createdAt)}</div>
+            <div class="muted">Biaya ${rp(fee)} · Transfer ke pelanggan <b style="color:var(--sand)">${rp(net)}</b></div>
+            <span class="pill ${esc(w.status)}">${WDLABEL[w.status] || esc(w.status)}</span>
+            ${w.status === 'pending' ? `<div class="muted" style="margin-top:4px">Saldo pelanggan: ${rp(have)}${short ? ' <span class="warn">(TIDAK CUKUP)</span>' : ''}</div>` : ''}
+          </div>
+          <div class="amt">${rp(w.amount)}</div>
+        </div>
+        ${acts}
+      </div>`;
+  }).join('');
+}
+
+function renderAdmins() {
+  const uids = Object.keys(state.admins);
+  $('adminList').innerHTML = uids.length
+    ? uids.map(u => `<div class="muted" style="font-family:monospace;margin:4px 0">${esc(u)}${u === auth.currentUser?.uid ? ' (kamu)' : ''}</div>`).join('')
+    : '<div class="muted">Belum ada admin.</div>';
+}
+
+function fillInfo() {
+  const i = state.info;
+  $('sName').value = i.name || '';
+  $('sDesc').value = i.desc || '';
+  $('sWa').value = i.whatsapp || '';
+  $('sQris').value = i.qrisUrl || '';
+}
+
+function renderAll() { renderSummary(); renderTx(); renderWd(); renderAdmins(); }
+
+document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b === btn));
+  ['ringkasan', 'transaksi', 'penarikan', 'pengaturan'].forEach(k => $('tab-' + k).hidden = k !== btn.dataset.tab);
+}));
+
+document.querySelectorAll('.chips').forEach(group => group.addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  group.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+  if (group.dataset.group === 'tx') { state.txFilter = b.dataset.f; renderTx(); }
+  else { state.wdFilter = b.dataset.f; renderWd(); }
+}));
+
+$('app').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-kind]'); if (!b) return;
+  const { kind, act, id } = b.dataset;
+
+  if (kind === 'tx' && act === 'proof') {
+    const card = $('tx-' + id);
+    const existing = card.querySelector('img.thumb');
+    if (existing) { existing.remove(); return; }
+    b.disabled = true;
+    try {
+      const snap = await get(ref(db, 'merchant/proofs/' + id));
+      if (!snap.exists()) toast('Bukti tidak ditemukan');
+      else {
+        const img = document.createElement('img');
+        img.className = 'thumb'; img.alt = 'Bukti transfer ' + id; img.src = snap.val();
+        card.appendChild(img);
+      }
+    } catch (err) { toast('Gagal memuat bukti: ' + (err.code || err.message)); }
+    b.disabled = false;
+    return;
+  }
+
+  if (kind === 'tx') {
+    try {
+      await update(ref(db, 'merchant/transactions/' + id), { status: act, reviewedAt: Date.now() });
+      toast(act === 'confirmed' ? 'Transaksi diterima' : 'Transaksi ditolak');
+    } catch (err) { toast('Gagal: ' + (err.code || 'coba lagi')); }
+    return;
+  }
+
+  if (kind === 'wd') {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tekan lagi untuk yakin'; return; }
+    try {
+      await update(ref(db, 'merchant/withdrawals/' + id), { status: act, doneAt: Date.now() });
+      toast(act === 'done' ? 'Ditandai sudah ditransfer' : 'Penarikan ditolak');
+    } catch (err) { toast('Gagal: ' + (err.code || err.message)); }
+  }
+});
+
+$('saveInfo').onclick = async () => {
+  const data = {
+    name: $('sName').value.trim(),
+    desc: $('sDesc').value.trim(),
+    whatsapp: $('sWa').value.trim(),
+    qrisUrl: $('sQris').value.trim() || 'qris.jpg'
+  };
+  if (!data.name) { $('infoMsg').textContent = 'Nama merchant wajib diisi.'; return; }
+  try { await set(ref(db, 'merchant/info'), data); $('infoMsg').textContent = 'Pengaturan tersimpan.'; }
+  catch (e) { $('infoMsg').textContent = 'Gagal menyimpan: ' + (e.code || e.message); }
+};
+
+$('addAdmin').onclick = async () => {
+  const uid = $('newUid').value.trim();
+  if (!uid) return toast('Isi UID dulu');
+  try { await set(ref(db, 'merchant/admins/' + uid), true); $('newUid').value = ''; toast('Admin ditambahkan'); }
+  catch (e) { toast('Gagal: ' + (e.code || e.message)); }
+};
+
+$('login').onclick = async () => {
+  $('gateErr').textContent = '';
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $('gateErr').textContent = 'Gagal masuk: ' + (e.code || e.message); }
+};
+$('logout').onclick = () => signOut(auth);
+$('logoutDenied').onclick = () => signOut(auth);
+
+function showGate(mode, uid) {
+  $('app').hidden = true;
+  $('gate').hidden = false;
+  $('login').hidden = mode !== 'login';
+  $('gateText').hidden = mode !== 'login';
+  $('denied').hidden = mode !== 'denied';
+  $('uid').hidden = mode !== 'denied';
+  $('logoutDenied').hidden = mode !== 'denied';
+  if (uid) $('uid').textContent = uid;
+}
+
+function startListeners() {
+  stops.forEach(f => f()); stops = [];
+  stops = [
+    onValue(ref(db, 'merchant/transactions'), s => { state.tx = s.val() || {}; renderAll(); }, e => toast('Gagal memuat transaksi: ' + e.message)),
+    onValue(ref(db, 'merchant/withdrawals'), s => { state.wd = s.val() || {}; renderAll(); }, e => toast('Gagal memuat penarikan: ' + e.message)),
+    onValue(ref(db, 'merchant/info'), s => { state.info = s.val() || {}; fillInfo(); }),
+    onValue(ref(db, 'merchant/admins'), s => { state.admins = s.val() || {}; renderAdmins(); })
+  ];
+}
+
+onAuthStateChanged(auth, async (u) => {
+  stops.forEach(f => f()); stops = [];
+  if (!u) { showGate('login'); return; }
+  let isAdmin = false;
+  try { isAdmin = (await get(ref(db, 'merchant/admins/' + u.uid))).exists(); } catch { isAdmin = false; }
+  if (!isAdmin) { showGate('denied', u.uid); return; }
+  $('gate').hidden = true;
+  $('app').hidden = false;
+  $('who').textContent = u.email || u.displayName || '';
+  startListeners();
+});
+</script>
+</body>
+</html>
