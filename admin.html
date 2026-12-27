@@ -61,7 +61,7 @@ textarea{min-height:76px;resize:vertical}
   <div class="brand" style="font-size:1.8rem">NEV<span>.</span> Admin</div>
   <p id="gateText">Masuk dengan akun Google untuk membuka panel admin.</p>
   <button class="btn" id="login" type="button">Masuk dengan Google</button>
-  <p id="denied" hidden>Akun ini belum punya akses admin. Minta admin utama menambahkan UID berikut di merchant/admins:</p>
+  <p id="denied" hidden>Akun ini belum punya akses admin. Minta admin utama menambahkan UID berikut di admins:</p>
   <code id="uid" hidden></code>
   <button class="btn ghost" id="logoutDenied" type="button" hidden>Keluar</button>
   <p id="gateErr" class="warn"></p>
@@ -325,7 +325,7 @@ $('saveInfo').onclick = async () => {
 $('addAdmin').onclick = async () => {
   const uid = $('newUid').value.trim();
   if (!uid) return toast('Isi UID dulu');
-  try { await set(ref(db, 'merchant/admins/' + uid), true); $('newUid').value = ''; toast('Admin ditambahkan'); }
+  try { await set(ref(db, 'admins/' + uid), true); $('newUid').value = ''; toast('Admin ditambahkan'); }
   catch (e) { toast('Gagal: ' + (e.code || e.message)); }
 };
 
@@ -354,7 +354,7 @@ function startListeners() {
     onValue(ref(db, 'merchant/transactions'), s => { state.tx = s.val() || {}; renderAll(); }, e => toast('Gagal memuat transaksi: ' + e.message)),
     onValue(ref(db, 'merchant/withdrawals'), s => { state.wd = s.val() || {}; renderAll(); }, e => toast('Gagal memuat penarikan: ' + e.message)),
     onValue(ref(db, 'merchant/info'), s => { state.info = s.val() || {}; fillInfo(); }),
-    onValue(ref(db, 'merchant/admins'), s => { state.admins = s.val() || {}; renderAdmins(); })
+    onValue(ref(db, 'admins'), s => { state.admins = s.val() || {}; renderAdmins(); })
   ];
 }
 
@@ -362,7 +362,7 @@ onAuthStateChanged(auth, async (u) => {
   stops.forEach(f => f()); stops = [];
   if (!u) { showGate('login'); return; }
   let isAdmin = false;
-  try { isAdmin = (await get(ref(db, 'merchant/admins/' + u.uid))).exists(); } catch { isAdmin = false; }
+  try { isAdmin = (await get(ref(db, 'admins/' + u.uid))).exists(); } catch { isAdmin = false; }
   if (!isAdmin) { showGate('denied', u.uid); return; }
   $('gate').hidden = true;
   $('app').hidden = false;
