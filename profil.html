@@ -30,6 +30,16 @@ button{width:100%;min-height:48px;margin-top:18px;border-radius:12px;border:1px 
 button.ghost{background:none;border-color:var(--line);color:var(--text)}
 #msg{color:var(--sand);text-align:center;margin-top:12px;font-size:.88rem}
 a{color:var(--sand)}
+.menu{padding:6px 18px}
+.menu a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;color:var(--text);text-decoration:none;font-weight:600;border-bottom:1px solid var(--line)}
+.menu a:last-child{border:0}
+.menu a::after{content:'›';color:var(--sand);font-size:1.3rem}
+.menu small{display:block;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
+h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
+.total{font:800 2rem Fraunces,serif;color:var(--sand)}
+#chart{display:block;width:100%;height:140px;margin-top:14px;fill:var(--copper);border-bottom:1px solid var(--line)}
+#chart rect{cursor:pointer}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem}
 </style>
 </head>
 <body>
@@ -48,6 +58,23 @@ a{color:var(--sand)}
     <span class="role" id="role"></span>
     <button class="ghost" id="logout" type="button">Keluar</button>
   </section>
+  <section class="card" id="income" hidden>
+    <p class="muted">Pemasukan bulan ini</p>
+    <p class="total" id="total">Rp 0</p>
+    <p class="muted" id="count"></p>
+    <svg id="chart" viewBox="0 0 310 100" preserveAspectRatio="none" role="img" aria-label="Grafik pemasukan harian"></svg>
+    <div class="axis"><span>1</span><span>15</span><span id="last"></span></div>
+    <p class="muted" id="day">Ketuk batang untuk melihat nominal harian.</p>
+  </section>
+  <h3>Menu</h3>
+  <nav class="card menu">
+    <a href="beranda.html">Beranda</a><a href="bayar.html">Bayar</a><a href="riwayat.html">Riwayat</a><a href="withdraw.html">Withdraw</a>
+  </nav>
+  <h3>Bantuan</h3>
+  <nav class="card menu">
+    <a href="mailto:hpr10712@gmail.com" target="_blank" rel="noopener"><span>Email<small>hpr10712@gmail.com</small></span></a>
+    <a href="https://wa.me/628993360673" target="_blank" rel="noopener"><span>WhatsApp<small>08993360673</small></span></a>
+  </nav>
   <section class="card" id="admin" hidden>
     <h2>Pengaturan merchant</h2>
     <label for="sName">Nama merchant</label><input id="sName" maxlength="60" />
@@ -60,7 +87,7 @@ a{color:var(--sand)}
 </main>
 <script type="module">
 import { initializeApp } from "firebase-app";
-import { getDatabase, ref, get, set } from "firebase-database";
+import { getDatabase, ref, get, set, onValue } from "firebase-database";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "firebase-auth";
 
 const app = initializeApp({
@@ -82,7 +109,35 @@ $('login').onclick = async () => {
 };
 $('logout').onclick = () => signOut(auth);
 
+const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
+let stopIncome = null;
+function drawIncome(all) {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const days = Array(new Date(y, m + 1, 0).getDate()).fill(0);
+  let count = 0;
+  for (const t of Object.values(all || {})) {
+    const d = new Date(t.createdAt);
+    if (t.status !== 'confirmed' || d.getFullYear() !== y || d.getMonth() !== m) continue;
+    days[d.getDate() - 1] += Number(t.amount) || 0;
+    count++;
+  }
+  const max = Math.max(...days, 1), w = 310 / days.length;
+  $('total').textContent = rp(days.reduce((a, b) => a + b, 0));
+  $('count').textContent = count + ' transaksi diterima';
+  $('last').textContent = days.length;
+  $('chart').replaceChildren(...days.map((v, i) => {
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const h = v ? Math.max(3, v / max * 96) : 1;
+    r.setAttribute('x', i * w + 1); r.setAttribute('y', 100 - h);
+    r.setAttribute('width', w - 2); r.setAttribute('height', h);
+    r.onclick = () => { $('day').textContent = `Tanggal ${i + 1}: ${rp(v)}`; };
+    return r;
+  }));
+}
+
 onAuthStateChanged(auth, async (u) => {
+  stopIncome?.(); stopIncome = null;
+  $('income').hidden = true;
   $('guest').hidden = !!u;
   $('account').hidden = !u;
   $('admin').hidden = true;
@@ -102,6 +157,9 @@ onAuthStateChanged(auth, async (u) => {
   try { await get(ref(db, 'merchant/withdrawals')); } catch { return; }
   if (auth.currentUser?.uid !== u.uid) return;
   $('role').textContent = 'Admin merchant';
+  $('income').hidden = false;
+  stopIncome?.();
+  stopIncome = onValue(ref(db, 'merchant/transactions'), (snap) => drawIncome(snap.val()), (e) => say('Pemasukan gagal dimuat: ' + e.message));
   try {
     const info = (await get(ref(db, 'merchant/info'))).val() || {};
     for (const [k, id] of Object.entries(FIELDS)) $(id).value = info[k] || '';
