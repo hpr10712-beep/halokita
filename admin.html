@@ -185,6 +185,13 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
         <label for="sDesc">Deskripsi</label><textarea id="sDesc" maxlength="300"></textarea>
         <label for="sWa">WhatsApp</label><input id="sWa" inputmode="tel" />
         <label for="sQris">Link gambar QRIS</label><input id="sQris" placeholder="qris.jpg" />
+        <label for="sOpen">Status merchant</label>
+        <select id="sOpen" style="width:100%;height:46px;font:inherit;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:0 12px">
+          <option value="open">Buka</option>
+          <option value="closed">Tutup</option>
+        </select>
+        <label for="sReason">Pengumuman saat tutup (alasan)</label>
+        <textarea id="sReason" maxlength="300" placeholder="Contoh: Tutup sementara, buka kembali besok pukul 09.00"></textarea>
         <button class="btn" id="saveInfo" type="button">Simpan pengaturan</button>
         <p id="infoMsg" class="muted" style="margin-top:8px"></p>
       </div>
@@ -322,6 +329,8 @@ function fillInfo() {
   $('sDesc').value = i.desc || '';
   $('sWa').value = i.whatsapp || '';
   $('sQris').value = i.qrisUrl || '';
+  $('sOpen').value = i.open === false ? 'closed' : 'open';
+  $('sReason').value = i.closedReason || '';
   $('infoMsg').textContent = i.updatedAt ? 'Terakhir disimpan: ' + fmtDate(i.updatedAt) : '';
 }
 
@@ -511,7 +520,9 @@ $('saveInfo').onclick = async () => {
     desc: $('sDesc').value.trim(),
     whatsapp: $('sWa').value.trim(),
     qrisUrl: $('sQris').value.trim() || 'qris.jpg',
-    updatedAt: Date.now()
+    updatedAt: Date.now(),
+    open: $('sOpen').value === 'open',
+    closedReason: $('sReason').value.trim()
   };
   if (!data.name) { $('infoMsg').textContent = 'Nama merchant wajib diisi.'; return; }
   try { await set(ref(db, 'merchant/info'), data); $('infoMsg').textContent = 'Pengaturan tersimpan.'; }
