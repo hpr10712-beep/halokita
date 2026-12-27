@@ -70,6 +70,26 @@ h2{font-size:1.15rem;margin:0 0 12px}
 .acts{gap:6px}
 .acts button{min-height:38px;font-size:.82rem}
 input,textarea{border-radius:12px}
+/* Header dan navigasi bawah, gaya sama dengan halaman utama */
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(180deg,#17293a,#0e1a24);border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.head-l{display:flex;align-items:center;gap:10px;min-width:0}
+.av2{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#f8e7a6,#b8892e);color:var(--ink);font:800 1rem Fraunces,serif}
+.brand{font-size:1.1rem;line-height:1.2}
+.who{font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.icon-btn{flex:0 0 38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;margin:0;padding:0;width:38px;min-height:0}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:var(--sand);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);max-width:560px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px;border-radius:26px;border:1px solid rgba(230,201,138,.2);background:rgba(21,36,47,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:58px;margin:0;padding:0;border:1px solid transparent;border-radius:18px;background:none;color:var(--muted);font:500 .66rem Inter,sans-serif;cursor:pointer;width:auto;min-height:0;transition:background .25s,color .25s}
+.nav-item svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.on{color:var(--sand);background:rgba(230,201,138,.12);border-color:rgba(230,201,138,.35);font-weight:600}
+.nav-item:active{transform:scale(.94)}
+main{padding-bottom:110px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:12px;border-bottom:1px solid var(--line)}
+.bar{flex:1;min-width:0;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--sand),#b8892e)}
+.bar.zero{background:var(--surface-2)}
+.axis2{display:flex;justify-content:space-between;color:var(--muted);font-size:.72rem;margin-top:6px}
+.status-row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.status-row .pill{margin-top:0}
 details.user{padding:0}
 details.user summary{list-style:none;cursor:pointer;padding:16px}
 details.user summary::-webkit-details-marker{display:none}
@@ -97,18 +117,23 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
 
 <div id="app" hidden>
   <header>
-    <div class="brand">NEV<span>.</span> Admin</div>
-    <div style="display:flex;gap:10px;align-items:center;min-width:0">
-      <span class="who" id="who"></span>
-      <button class="btn ghost" id="logout" type="button" style="margin:0;min-height:36px;padding:0 12px">Keluar</button>
+    <div class="head-l">
+      <span class="av2" id="av">?</span>
+      <div style="min-width:0">
+        <div class="brand">NEV<span>.</span> Merchant</div>
+        <div class="who" id="who"></div>
+      </div>
     </div>
+    <button class="icon-btn" id="logout" type="button" aria-label="Keluar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h9"/></svg>
+    </button>
   </header>
-  <nav>
-    <button class="tab on" data-tab="ringkasan">Ringkasan</button>
-    <button class="tab" data-tab="transaksi">Transaksi</button>
-    <button class="tab" data-tab="penarikan">Penarikan</button>
-    <button class="tab" data-tab="pelanggan">Pelanggan</button>
-    <button class="tab" data-tab="pengaturan">Pengaturan</button>
+  <nav class="bottom-nav">
+    <button class="nav-item on" data-tab="ringkasan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Ringkasan</button>
+    <button class="nav-item" data-tab="transaksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>Transaksi</button>
+    <button class="nav-item" data-tab="penarikan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7V5h13"/><path d="M16 13.5h2"/></svg>Penarikan</button>
+    <button class="nav-item" data-tab="pelanggan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.5 2.6 2.5 5.2"/></svg>Pelanggan</button>
+    <button class="nav-item" data-tab="pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Pengaturan</button>
   </nav>
 
   <main>
@@ -120,11 +145,17 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
         <div class="stat"><span>Transaksi menunggu</span><b id="sTxPending">0</b></div>
         <div class="stat"><span>Penarikan menunggu</span><b id="sWdPending">0</b></div>
       </div>
+      <div class="card">
+        <h2 style="margin:0 0 4px;font-size:1rem">Pemasukan harian bulan ini</h2>
+        <div class="bars" id="chartBars"></div>
+        <div class="axis2" id="chartAxis"></div>
+      </div>
       <p class="muted">Pemasukan dan biaya admin dihitung dari transaksi berhasil dan penarikan yang sudah ditransfer di bulan ini.</p>
     </section>
 
     <section id="tab-transaksi" hidden>
       <h2>Transaksi masuk</h2>
+      <div id="statusTx" class="status-row"></div>
       <div class="chips" data-group="tx">
         <button class="chip on" data-f="pending">Menunggu</button>
         <button class="chip" data-f="confirmed">Berhasil</button>
@@ -136,6 +167,8 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
 
     <section id="tab-penarikan" hidden>
       <h2>Permintaan penarikan</h2>
+      <div id="statusWd" class="status-row"></div>
+      <p class="muted" id="wdStats" style="margin-bottom:12px"></p>
       <div class="chips" data-group="wd">
         <button class="chip on" data-f="pending">Menunggu</button>
         <button class="chip" data-f="done">Sudah ditransfer</button>
@@ -289,6 +322,7 @@ function fillInfo() {
   $('sDesc').value = i.desc || '';
   $('sWa').value = i.whatsapp || '';
   $('sQris').value = i.qrisUrl || '';
+  $('infoMsg').textContent = i.updatedAt ? 'Terakhir disimpan: ' + fmtDate(i.updatedAt) : '';
 }
 
 // Gabungkan transaksi dan penarikan per pelanggan (UID), lalu hitung saldo masing-masing.
@@ -347,6 +381,7 @@ function renderUsers() {
             <div class="amt">${rp(u.balance)}</div>
           </div>
         </summary>
+        <div class="acts" style="margin:0 16px 12px"><button class="no" data-del="${esc(u.uid)}" ${u.uid === auth.currentUser?.uid ? 'disabled' : ''}>Hapus user</button></div>
         <div class="ustats">
           <div><span>Total pemasukan</span><b>${rp(u.earned)}</b></div>
           <div><span>Total ditarik</span><b>${rp(u.withdrawn)}</b></div>
@@ -369,11 +404,58 @@ function renderUsers() {
   $('userList').innerHTML = guestHtml + (usersHtml || (guestHtml ? '' : '<div class="empty">Belum ada pelanggan.</div>'));
 }
 
-function renderAll() { renderSummary(); renderTx(); renderWd(); renderUsers(); renderAdmins(); }
+function renderChart() {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const days = new Date(y, m + 1, 0).getDate();
+  const totals = Array(days).fill(0);
+  Object.values(state.tx).forEach(t => {
+    if (t.status !== 'confirmed' || !t.createdAt) return;
+    const d = new Date(t.createdAt);
+    if (d.getFullYear() === y && d.getMonth() === m) totals[d.getDate() - 1] += Number(t.amount) || 0;
+  });
+  const max = Math.max(...totals, 1);
+  $('chartBars').innerHTML = totals.map((v, i) =>
+    `<div class="bar${v ? '' : ' zero'}" style="height:${v ? Math.max(6, v / max * 100) : 2}%" title="Tanggal ${i + 1}: ${rp(v)}"></div>`).join('');
+  $('chartAxis').innerHTML = `<span>1</span><span>${Math.ceil(days / 2)}</span><span>${days}</span>`;
+}
+
+function renderStatus() {
+  const count = (obj, s) => Object.values(obj || {}).filter(x => (x.status || 'pending') === s).length;
+  $('statusTx').innerHTML = ['pending', 'confirmed', 'rejected']
+    .map(s => `<span class="pill ${s}">${TXLABEL[s]}: ${count(state.tx, s)}</span>`).join('');
+  $('statusWd').innerHTML = ['pending', 'done', 'rejected']
+    .map(s => `<span class="pill ${s}">${WDLABEL[s]}: ${count(state.wd, s)}</span>`).join('');
+  const done = Object.values(state.wd || {}).filter(w => w.status === 'done');
+  const fee = done.reduce((s, w) => s + (Number(w.fee) || calcFee(w.amount).fee), 0);
+  const paid = done.reduce((s, w) => s + (Number(w.net) || calcFee(w.amount).net), 0);
+  $('wdStats').textContent = `Sudah ditransfer ke pelanggan: ${rp(paid)} · Biaya admin terkumpul: ${rp(fee)}`;
+}
+
+async function deleteUser(uid) {
+  const u = buildUsers().find(x => x.uid === uid);
+  if (!u) throw new Error('user tidak ditemukan');
+  const updates = { [`users/${uid}`]: null };
+  u.tx.forEach(t => { updates[`merchant/transactions/${t.id}`] = null; updates[`merchant/proofs/${t.id}`] = null; });
+  u.wd.forEach(w => { updates[`merchant/withdrawals/${w.id}`] = null; });
+  await update(ref(db), updates);
+}
+
+$('userList').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-del]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tekan lagi untuk hapus'; return; }
+  b.disabled = true;
+  try { await deleteUser(b.dataset.del); toast('User dan datanya dihapus'); }
+  catch (err) {
+    toast('Gagal menghapus: ' + (err.code || err.message));
+    b.disabled = false; b.dataset.sure = ''; b.textContent = 'Hapus user';
+  }
+});
+
+function renderAll() { renderSummary(); renderTx(); renderWd(); renderUsers(); renderAdmins(); renderChart(); renderStatus(); }
 $('userSearch').addEventListener('input', renderUsers);
 
-document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b === btn));
+document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('on', b === btn));
   ['ringkasan', 'transaksi', 'penarikan', 'pelanggan', 'pengaturan'].forEach(k => $('tab-' + k).hidden = k !== btn.dataset.tab);
 }));
 
@@ -428,7 +510,8 @@ $('saveInfo').onclick = async () => {
     name: $('sName').value.trim(),
     desc: $('sDesc').value.trim(),
     whatsapp: $('sWa').value.trim(),
-    qrisUrl: $('sQris').value.trim() || 'qris.jpg'
+    qrisUrl: $('sQris').value.trim() || 'qris.jpg',
+    updatedAt: Date.now()
   };
   if (!data.name) { $('infoMsg').textContent = 'Nama merchant wajib diisi.'; return; }
   try { await set(ref(db, 'merchant/info'), data); $('infoMsg').textContent = 'Pengaturan tersimpan.'; }
@@ -481,6 +564,7 @@ onAuthStateChanged(auth, async (u) => {
   $('gate').hidden = true;
   $('app').hidden = false;
   $('who').textContent = u.email || u.displayName || '';
+  $('av').textContent = (u.displayName || u.email || '?')[0].toUpperCase();
   startListeners();
 });
 </script>
