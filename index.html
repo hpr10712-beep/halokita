@@ -130,6 +130,22 @@
         .gg { width: 20px; height: 20px; flex: 0 0 20px; display: block; }
         @media (prefers-reduced-motion: reduce) { .gate-card, .gate button::after { animation: none; } }
         .gate .err { color: var(--rust, #f08a7a); font-size: .82rem; min-height: 1em; }
+        /* Form login email & password */
+        .gate .auth-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-top: 4px; border-radius: 14px; background: rgba(230, 201, 138, .08); border: 1px solid var(--line); }
+        .gate .auth-tabs button { width: auto; min-height: 42px; margin: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 600 .9rem Inter, sans-serif; cursor: pointer; }
+        .gate .auth-tabs button::after { display: none; }
+        .gate .auth-tabs button.on { background: var(--sand); color: var(--ink); }
+        .auth-form { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .auth-form[hidden] { display: none; }
+        .auth-form label { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+        .auth-form input { width: 100%; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--ink); color: var(--text); font: 500 .95rem Inter, sans-serif; }
+        .auth-form input::placeholder { color: #5d6c79; }
+        .auth-form input:focus { outline: 2px solid var(--sand); outline-offset: -1px; }
+        .auth-form .field[hidden] { display: none; }
+        .gate .auth-form button { margin-top: 10px; }
+        .gate .auth-form button:disabled { opacity: .6; cursor: default; }
+        .divider { width: 100%; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .78rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
     </style>
 </head>
 <body>
@@ -138,10 +154,26 @@
     <div class="gate-card">
         <img class="logo" src="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" alt="NEV Merchant" />
         <h2>NEV<span>.</span> Merchant</h2>
-        <p>Masuk dengan akun Google untuk melihat saldo dan melanjutkan.</p>
+        <p>Masuk atau buat akun untuk melihat saldo dan melanjutkan.</p>
+        <div class="auth-tabs" role="tablist">
+            <button type="button" id="tabLogin" class="on" role="tab">Masuk</button>
+            <button type="button" id="tabRegister" role="tab">Daftar</button>
+        </div>
+        <form class="auth-form" id="authForm" novalidate>
+            <div class="field" id="nameField" hidden>
+                <label for="authName">Nama</label>
+                <input id="authName" type="text" autocomplete="name" placeholder="Nama lengkap" />
+            </div>
+            <label for="authEmail">Email</label>
+            <input id="authEmail" type="email" autocomplete="email" placeholder="nama@email.com" required />
+            <label for="authPass">Password</label>
+            <input id="authPass" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" required />
+            <button type="submit" id="authSubmit">Masuk</button>
+        </form>
+        <div class="divider">atau</div>
         <button type="button" id="gateLogin"><svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6C12.3 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.1 5.3-4.5 6.9l7.2 5.6c4.2-3.9 6.6-9.6 6.6-16.5z"/><path fill="#FBBC05" d="M10.4 28.8c-.5-1.4-.8-2.9-.8-4.8s.3-3.4.8-4.8l-7.8-6C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.2-8.7 2.2-6.3 0-11.7-4.2-13.6-9.9l-7.8 6C6.5 42.6 14.6 48 24 48z"/></svg>Masuk dengan Google</button>
         <p class="err" id="gateErr"></p>
-        <p class="note">Akun Google hanya dipakai untuk masuk dan mencatat riwayat transaksimu.</p>
+        <p class="note">Akunmu hanya dipakai untuk masuk dan mencatat riwayat transaksimu.</p>
     </div>
 </div>
 <div class="app">
@@ -281,7 +313,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, get, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCHr0eemIkfHNFDUkSaFDklp_c1OgmSnl8",
@@ -299,6 +331,60 @@ $('gateLogin').onclick = async () => {
   $('gateErr').textContent = '';
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
   catch (e) { $('gateErr').textContent = 'Gagal masuk: ' + (e.code || e.message); }
+};
+
+// Login & daftar dengan email + password
+const AUTH_ERR = {
+  'auth/invalid-email': 'Format email tidak valid.',
+  'auth/missing-password': 'Password belum diisi.',
+  'auth/weak-password': 'Password terlalu lemah, minimal 6 karakter.',
+  'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan masuk.',
+  'auth/invalid-credential': 'Email atau password salah.',
+  'auth/wrong-password': 'Email atau password salah.',
+  'auth/user-not-found': 'Email atau password salah.',
+  'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi nanti.',
+  'auth/network-request-failed': 'Koneksi bermasalah. Periksa internetmu.',
+  'auth/operation-not-allowed': 'Login email/password belum diaktifkan di Firebase.'
+};
+let authMode = 'login', pendingName = '';
+
+function setAuthMode(mode) {
+  authMode = mode;
+  $('tabLogin').classList.toggle('on', mode === 'login');
+  $('tabRegister').classList.toggle('on', mode === 'register');
+  $('nameField').hidden = mode !== 'register';
+  $('authPass').setAttribute('autocomplete', mode === 'register' ? 'new-password' : 'current-password');
+  $('authSubmit').textContent = mode === 'register' ? 'Buat akun' : 'Masuk';
+  $('gateErr').textContent = '';
+}
+$('tabLogin').onclick = () => setAuthMode('login');
+$('tabRegister').onclick = () => setAuthMode('register');
+
+$('authForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const email = $('authEmail').value.trim();
+  const pass = $('authPass').value;
+  const name = $('authName').value.trim();
+  $('gateErr').textContent = '';
+
+  if (authMode === 'register' && !name) { $('gateErr').textContent = 'Nama wajib diisi.'; return; }
+  if (!email || !pass) { $('gateErr').textContent = 'Email dan password wajib diisi.'; return; }
+
+  const btn = $('authSubmit');
+  btn.disabled = true;
+  try {
+    if (authMode === 'register') {
+      pendingName = name; // dipakai saat mencatat akun di database
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      try { await updateProfile(cred.user, { displayName: name }); } catch { /* nama tetap tersimpan dari pendingName */ }
+    } else {
+      await signInWithEmailAndPassword(auth, email, pass);
+    }
+  } catch (err) {
+    $('gateErr').textContent = AUTH_ERR[err.code] || ('Gagal: ' + (err.code || err.message));
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 function updateBal() {
@@ -336,7 +422,7 @@ onAuthStateChanged(auth, async (u) => {
     const uref = ref(db, 'users/' + u.uid);
     const snap = await get(uref);
     const firstSeen = snap.exists() && snap.val().firstSeen ? snap.val().firstSeen : Date.now();
-    await update(uref, { name: u.displayName || '', email: u.email || '', firstSeen, lastLogin: Date.now() });
+    await update(uref, { name: u.displayName || pendingName || '', email: u.email || '', firstSeen, lastLogin: Date.now() });
   } catch { /* tidak fatal: pelanggan tetap bisa memakai halaman */ }
 
   stops = [
