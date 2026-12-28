@@ -303,7 +303,8 @@ function renderWd() {
       <div class="card">
         <div class="top">
           <div style="min-width:0">
-            <div class="name">${esc(w.accountName)} (${esc(w.method)})</div>
+            <div class="name">${esc(w.accountName)}</div>
+            <div class="muted">Jenis: <b style="color:var(--sand)">${esc(w.method)}</b>${w.bank ? ` · Tujuan: <b style="color:var(--sand)">${esc(w.bank)}</b>` : ''}</div>
             <div class="muted">${esc(w.number)} · ${fmtDate(w.createdAt)}</div>
             <div class="muted">Biaya ${rp(fee)} · Transfer ke pelanggan <b style="color:var(--sand)">${rp(net)}</b></div>
             <span class="pill ${esc(w.status)}">${WDLABEL[w.status] || esc(w.status)}</span>
