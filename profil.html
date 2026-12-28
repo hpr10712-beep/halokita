@@ -79,18 +79,20 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 .tier{display:inline-block;margin-top:8px;padding:3px 14px;border-radius:99px;background:linear-gradient(135deg,#f3dba0 0%,#e6c98a 50%,#b8892e 100%);color:var(--ink);font-weight:800;font-size:.75rem;letter-spacing:.06em}
 #subs h2{font-size:1.1rem;margin-bottom:6px}
 #subs .muted{font-size:.88rem}
-#plans{display:grid;gap:14px;margin-top:14px}
-.plan{position:relative;overflow:hidden;text-align:left;border-radius:18px;padding:18px;border:1px solid var(--line);background:linear-gradient(160deg,#1d3443,#15242f 70%);--tc:#b9c7d3}
+/* Paket digeser ke kiri/kanan */
+#plans{display:flex;gap:12px;margin:12px -22px 0;padding:4px 22px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#plans::-webkit-scrollbar{display:none}
+.plan{flex:0 0 76%;max-width:280px;scroll-snap-align:center;position:relative;overflow:hidden;text-align:left;border-radius:16px;padding:14px;border:1px solid var(--line);background:linear-gradient(160deg,#1d3443,#15242f 70%);--tc:#b9c7d3}
 .plan::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--tc)}
 .plan.vvip{--tc:#e6c98a;background:linear-gradient(160deg,#2b3f38,#15242f 70%);border-color:rgba(230,201,138,.35)}
 .plan.supreme{--tc:#f3dba0;background:radial-gradient(120% 80% at 100% 0%,rgba(230,201,138,.22),transparent 60%),linear-gradient(160deg,#2b2a2a,#0e1a24 80%);border-color:rgba(230,201,138,.6);box-shadow:0 12px 30px rgba(0,0,0,.35)}
-.plan-name{display:block;font:800 1.3rem Fraunces,serif;letter-spacing:.04em;color:var(--tc)}
-.plan-price{font:800 1.9rem Fraunces,serif;color:var(--text);margin:8px 0 2px;font-variant-numeric:tabular-nums}
-.plan-price small{font:500 .8rem Inter,sans-serif;color:var(--muted);margin-left:6px}
-.plan ul{list-style:none;margin:10px 0 0;padding:0}
-.plan li{display:flex;gap:8px;font-size:.88rem;padding:4px 0}
+.plan-name{display:block;font:800 1.05rem Fraunces,serif;letter-spacing:.04em;color:var(--tc)}
+.plan-price{font:800 1.4rem Fraunces,serif;color:var(--text);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.plan-price small{font:500 .74rem Inter,sans-serif;color:var(--muted);margin-left:5px}
+.plan ul{list-style:none;margin:8px 0 0;padding:0}
+.plan li{display:flex;gap:6px;font-size:.78rem;line-height:1.35;padding:3px 0}
 .plan li::before{content:'✓';color:var(--tc);font-weight:800}
-.plan button{margin-top:14px;min-height:48px;border-radius:14px;border:0;background:linear-gradient(135deg,#f8e7a6 0%,#e6c98a 45%,#b8892e 100%);color:var(--ink);font:800 .92rem Inter,sans-serif;letter-spacing:.02em;box-shadow:0 8px 18px rgba(184,137,46,.3);cursor:pointer}
+.plan button{margin-top:12px;min-height:40px;border-radius:12px;border:0;background:linear-gradient(135deg,#f8e7a6 0%,#e6c98a 45%,#b8892e 100%);color:var(--ink);font:800 .82rem Inter,sans-serif;letter-spacing:.02em;box-shadow:0 8px 18px rgba(184,137,46,.3);cursor:pointer}
 .plan button:active{transform:scale(.98)}
 .plan button:disabled{opacity:.5}
 </style>
@@ -116,6 +118,7 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
     <h2>Langganan</h2>
     <p class="muted">Bebas biaya admin penarikan dan badge di profil.</p>
     <p class="muted" id="subStatus">Memuat...</p>
+    <p class="muted" style="font-size:.76rem;margin-top:12px">Geser ke kiri atau kanan untuk melihat paket.</p>
     <div id="plans"></div>
     <p id="subMsg" class="muted" style="margin-top:8px;text-align:center"></p>
   </section>
