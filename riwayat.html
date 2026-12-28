@@ -80,7 +80,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
 }
 
-let all = {}, subs = {}, filter = 'confirmed', owner = false, loaded = false, error = null;
+let all = {}, subs = {}, filter = 'all', owner = false, loaded = false, error = null;
 
 function render() {
   $('sub').textContent = owner
@@ -94,7 +94,7 @@ function render() {
   // Pembelian langganan ikut tampil sebagai pengeluaran (status Berhasil).
   const subItems = Object.values(subs).map(s => ({
     id: s.id, uid: s.uid, sub: true, name: 'Langganan ' + (s.label || ''),
-    amount: s.amount, status: 'confirmed', createdAt: s.createdAt,
+    amount: s.amount, status: s.status === 'done' ? 'confirmed' : (s.status || 'pending'), createdAt: s.createdAt,
   }));
   let items = [...(owner ? Object.values(all) : Object.values(all).filter(t => ids.has(t.id))), ...subItems];
   if (filter !== 'all') items = items.filter(t => (t.status || 'pending') === filter);
