@@ -50,17 +50,17 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 #account #logout{width:auto;margin-top:22px;padding:0 28px;min-height:40px;font-size:.88rem;border-radius:99px;border-color:rgba(230,201,138,.4);color:var(--sand)}
 /* Daftar menu */
 .menu{padding:6px 8px}
-.menu a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 12px;margin:2px 0;border-bottom:0;border-radius:12px;color:var(--text);text-decoration:none;font-weight:600;font-size:.98rem;transition:background .15s}
+.menu a{justify-content:space-between;padding:15px 12px;margin:2px 0;border-bottom:0;border-radius:12px;font-size:.98rem;transition:background .15s}
 .menu a span{flex:1;min-width:0}
-.menu small{display:block;margin-top:2px;color:var(--muted);font-size:.8rem;font-weight:400;overflow-wrap:anywhere}
-.menu a::after{content:'›';color:var(--sand);font-size:1.4rem;line-height:1}
+.menu small{margin-top:2px;font-size:.8rem}
 .menu a:hover,.menu a:active{background:var(--ink)}
-.menu .ic{flex:0 0 36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ink);border:1px solid var(--line)}
-.menu .ic svg{width:18px;height:18px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.menu .ic.gm{background:#fff;border-color:transparent}
-.menu .ic.gm svg{stroke:#ea4335}
-.menu .ic.wa{background:#1faf57;border-color:transparent}
-.menu .ic.wa svg{stroke:#fff}
+/* Grafik dana */
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.legend span{display:block;color:var(--muted);font-size:.8rem}
+.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:#6fcf97}
+.legend div+div span::before{background:var(--copper)}
+.legend b{font:800 1.25rem Fraunces,serif;overflow-wrap:anywhere}
+#chart .in{fill:#6fcf97}#chart .out{fill:var(--copper)}#chart .hit{fill:transparent}
 </style>
 </head>
 <body>
@@ -80,19 +80,15 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
     <button class="ghost" id="logout" type="button">Keluar</button>
   </section>
   <section class="card" id="income" hidden>
-    <p class="muted">Pemasukan bulan ini</p>
-    <p class="total" id="total">Rp 0</p>
-    <p class="muted" id="count"></p>
-    <svg id="chart" viewBox="0 0 310 100" preserveAspectRatio="none" role="img" aria-label="Grafik pemasukan harian"></svg>
+    <h2 id="chartTitle">Dana bulan ini</h2>
+    <div class="legend"><div><span>Berhasil masuk</span><b id="total">Rp 0</b></div><div><span>Dana ditarik</span><b id="totalOut">Rp 0</b></div></div>
+    <svg id="chart" viewBox="0 0 310 100" preserveAspectRatio="none" role="img" aria-label="Grafik harian dana masuk dan ditarik"></svg>
     <div class="axis"><span>1</span><span>15</span><span id="last"></span></div>
-    <p class="muted" id="day">Ketuk batang untuk melihat nominal harian.</p>
+    <p class="muted" id="day">Ketuk grafik untuk melihat nominal harian.</p>
   </section>
   <h3>Menu</h3>
   <nav class="card menu">
-    <a href="beranda.html"><span>Beranda</span></a>
-    <a href="bayar.html"><span>Bayar</span></a>
-    <a href="riwayat.html"><span>Riwayat</span></a>
-    <a href="withdraw.html"><span>Withdraw</span></a>
+    <a href="beranda.html"><span>Beranda</span></a><a href="bayar.html"><span>Bayar</span></a><a href="riwayat.html"><span>Riwayat</span></a><a href="withdraw.html"><span>Withdraw</span></a>
   </nav>
   <h3>Bantuan</h3>
   <nav class="card menu">
@@ -111,7 +107,7 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 </main>
 <script type="module">
 import { initializeApp } from "firebase-app";
-import { getDatabase, ref, get, set, onValue } from "firebase-database";
+import { getDatabase, ref, get, set, onValue, query, orderByChild, equalTo } from "firebase-database";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "firebase-auth";
 
 const app = initializeApp({
@@ -134,33 +130,53 @@ $('login').onclick = async () => {
 $('logout').onclick = () => signOut(auth);
 
 const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
-let stopIncome = null;
-function drawIncome(all) {
+let stops = [], txData = null, wdData = null;
+function drawChart(uid) {
+  if (!txData || !wdData) return;
   const now = new Date(), y = now.getFullYear(), m = now.getMonth();
-  const days = Array(new Date(y, m + 1, 0).getDate()).fill(0);
-  let count = 0;
-  for (const t of Object.values(all || {})) {
-    const d = new Date(t.createdAt);
-    if (t.status !== 'confirmed' || d.getFullYear() !== y || d.getMonth() !== m) continue;
-    days[d.getDate() - 1] += Number(t.amount) || 0;
-    count++;
-  }
-  const max = Math.max(...days, 1), w = 310 / days.length;
-  $('total').textContent = rp(days.reduce((a, b) => a + b, 0));
-  $('count').textContent = count + ' transaksi diterima';
-  $('last').textContent = days.length;
-  $('chart').replaceChildren(...days.map((v, i) => {
+  const len = new Date(y, m + 1, 0).getDate();
+  const perDay = (data, status, time) => {
+    const days = Array(len).fill(0);
+    for (const x of Object.values(data)) {
+      const d = new Date(time(x));
+      if (x.status !== status || (uid && x.uid !== uid) || d.getFullYear() !== y || d.getMonth() !== m) continue;
+      days[d.getDate() - 1] += Number(x.amount) || 0;
+    }
+    return days;
+  };
+  const masuk = perDay(txData, 'confirmed', t => t.createdAt);
+  const keluar = perDay(wdData, 'done', w => w.doneAt || w.createdAt);
+  const add = (a) => a.reduce((x, z) => x + z, 0);
+  const max = Math.max(...masuk, ...keluar, 1), w = 310 / len;
+  $('total').textContent = rp(add(masuk));
+  $('totalOut').textContent = rp(add(keluar));
+  $('last').textContent = len;
+  const rect = (cls, x, width, h) => {
     const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    const h = v ? Math.max(3, v / max * 96) : 1;
-    r.setAttribute('x', i * w + 1); r.setAttribute('y', 100 - h);
-    r.setAttribute('width', w - 2); r.setAttribute('height', h);
-    r.onclick = () => { $('day').textContent = `Tanggal ${i + 1}: ${rp(v)}`; };
+    for (const [k, v] of Object.entries({ class: cls, x, y: 100 - h, width, height: h })) r.setAttribute(k, v);
     return r;
+  };
+  const bar = (v) => v ? Math.max(3, v / max * 96) : 1;
+  $('chart').replaceChildren(...masuk.flatMap((v, i) => {
+    const hit = rect('hit', i * w, w, 100);
+    hit.onclick = () => { $('day').textContent = `Tanggal ${i + 1}: masuk ${rp(v)}, ditarik ${rp(keluar[i])}`; };
+    return [rect('in', i * w + 1, w / 2 - 1, bar(v)), rect('out', i * w + w / 2, w / 2 - 1, bar(keluar[i])), hit];
   }));
 }
 
+function watchFunds(uid) {
+  const fail = (e) => say('Grafik gagal dimuat: ' + e.message);
+  const wdRef = ref(db, 'merchant/withdrawals');
+  stops = [
+    onValue(ref(db, 'merchant/transactions'), s => { txData = s.val() || {}; drawChart(uid); }, fail),
+    onValue(uid ? query(wdRef, orderByChild('uid'), equalTo(uid)) : wdRef, s => { wdData = s.val() || {}; drawChart(uid); }, fail)
+  ];
+  $('income').hidden = false;
+}
+
 onAuthStateChanged(auth, async (u) => {
-  stopIncome?.(); stopIncome = null;
+  stops.forEach(f => f()); stops = []; txData = wdData = null;
+  say('');
   $('income').hidden = true;
   $('guest').hidden = !!u;
   $('account').hidden = !u;
@@ -178,12 +194,13 @@ onAuthStateChanged(auth, async (u) => {
     img.src = u.photoURL;
   }
   // Admin = akun yang diizinkan rules membaca data withdraw.
-  try { await get(ref(db, 'merchant/withdrawals')); } catch { return; }
+  let admin = true;
+  try { await get(ref(db, 'merchant/withdrawals')); } catch { admin = false; }
   if (auth.currentUser?.uid !== u.uid) return;
+  $('chartTitle').textContent = admin ? 'Dana usaha bulan ini' : 'Dana kamu bulan ini';
+  watchFunds(admin ? null : u.uid);
+  if (!admin) return;
   $('role').textContent = 'Admin merchant';
-  $('income').hidden = false;
-  stopIncome?.();
-  stopIncome = onValue(ref(db, 'merchant/transactions'), (snap) => drawIncome(snap.val()), (e) => say('Pemasukan gagal dimuat: ' + e.message));
   try {
     const info = (await get(ref(db, 'merchant/info'))).val() || {};
     for (const [k, id] of Object.entries(FIELDS)) $(id).value = info[k] || '';
