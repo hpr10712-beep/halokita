@@ -39,34 +39,18 @@ body{background:var(--ink);color:var(--text);font:400 15px/1.55 Inter,sans-serif
 .closed-title{font-family:Fraunces,serif;font-weight:800;font-size:1.2rem;color:var(--rust);margin-bottom:8px}
 .closed p{color:var(--text);white-space:pre-line;font-size:.95rem}
 .notice{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--rust);border-radius:12px;padding:14px 16px;font-size:.9rem;margin-bottom:18px}
-h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:0 0 10px}
-.guide{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);border:1px solid var(--line);border-top:3px solid var(--sand);border-radius:18px;padding:20px 18px 6px;margin-bottom:14px}
-.steps{list-style:none;position:relative}
-.steps li{position:relative;display:flex;gap:14px;align-items:flex-start;padding-bottom:18px}
-.steps li:last-child{padding-bottom:4px}
-.steps li:not(:last-child)::after{content:'';position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:linear-gradient(var(--sand),rgba(230,201,138,.12))}
-.steps .num{flex:0 0 32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f3dba0 0%,#e6c98a 50%,#b8892e 100%);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:.9rem;position:relative;z-index:1;border:3px solid var(--surface)}
-.steps b{font-size:.98rem}
-.bf{position:absolute;width:50px;height:50px;color:var(--sand);pointer-events:none}
-.bf1{right:16px;top:90px;animation:melayang 1.6s ease-in-out infinite alternate,hempas 2.8s ease-in-out infinite}
-.bf2{right:84px;top:126px;animation:melayang 2.1s ease-in-out -.9s infinite alternate,hempas 3.4s ease-in-out -1.2s infinite}
-.bf3{right:34px;top:166px;animation:melayang 1.3s ease-in-out -.4s infinite alternate,hempas 2.3s ease-in-out -.5s infinite}
-.angin{position:absolute;right:0;top:96px;width:130px;height:130px;pointer-events:none;overflow:visible}
-.gust{fill:none;stroke:var(--sand);stroke-width:1.1;stroke-linecap:round;stroke-dasharray:12 220;opacity:0;animation:alir 4.2s ease-in-out infinite}
-.gust.g2{stroke-width:.9;animation-delay:-1.4s}
-.gust.g3{stroke-width:.8;animation-delay:-2.8s}
-@keyframes alir{0%{opacity:0;stroke-dashoffset:30}25%{opacity:.6}75%{opacity:.4}100%{opacity:0;stroke-dashoffset:-190}}
-@keyframes hempas{0%,100%{translate:0 0}50%{translate:-8px 0}}
-.bf .sayap{transform-box:view-box;transform-origin:20px 20px;animation:kepak .5s ease-in-out infinite alternate}
-.bf1 .sayap{animation-duration:.5s}
-.bf2 .sayap{animation-duration:.38s;animation-delay:-.15s}
-.bf3 .sayap{animation-duration:.62s;animation-delay:-.3s}
-@keyframes melayang{to{transform:translateY(-3px)}}
-@keyframes kepak{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
-.steps li:not(:last-child)::after{background:linear-gradient(var(--sand),rgba(230,201,138,.35))}
-.steps b{display:block;font-weight:700;color:var(--text);margin-top:4px}
-.steps small{display:block;color:var(--muted);font-size:.84rem;line-height:1.45;margin-top:2px}
-.help{display:flex;align-items:center;gap:14px;padding:14px 16px;color:var(--text);text-decoration:none}
+
+/* Cara membayar */
+.guide-card{margin-top:8px;padding:0;background:none;border:0}
+.sec-title{font-family:Fraunces,serif;font-weight:800;font-size:1.3rem;line-height:1.2;margin-bottom:14px}
+.steps{list-style:none;display:grid;gap:10px}
+.steps li{position:relative;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.num{width:40px;height:40px;border-radius:50%;border:1px solid var(--sand);color:var(--sand);display:grid;place-items:center;font-family:Fraunces,serif;font-weight:800;font-size:1rem;background:var(--surface);position:relative;z-index:1}
+.step-text{padding-top:2px}
+.step-text b{display:block;font-weight:700;color:var(--text);font-size:.98rem}
+.step-text small{display:block;color:var(--muted);font-size:.86rem;line-height:1.45;margin-top:2px}
+
+.help{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-top:0;color:var(--text);text-decoration:none}
 .help i{flex:0 0 44px;height:44px;border-radius:50%;background:#1faf57;display:grid;place-items:center}
 .help svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .help span{flex:1;font-weight:700;line-height:1.35}
@@ -102,61 +86,14 @@ h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:0 0 10px}
 
   <div class="notice"><strong>Penting:</strong> setelah membayar, buka menu <strong>Bayar</strong> dan unggah bukti transfer. Transaksi tanpa bukti tidak akan diproses.</div>
 
-  <h2>Cara membayar</h2>
-  <section class="guide">
+  <section class="card guide-card">
+    <h2 class="sec-title">Cara Membayar</h2>
     <ol class="steps">
-      <li><span class="num">1</span><div><b>Scan QRIS</b><small>Scan kode QRIS dan transfer sesuai nominal.</small></div></li>
-      <li><span class="num">2</span><div><b>Simpan bukti</b><small>Simpan tangkapan layar bukti transfer.</small></div></li>
-      <li><span class="num">3</span><div><b>Kirim bukti</b><small>Unggah bukti lewat menu Bayar.</small></div></li>
-      <li><span class="num">4</span><div><b>Pantau status</b><small>Cek perkembangan transaksi di Riwayat.</small></div></li>
+      <li><span class="num">1</span><div class="step-text"><b>Scan QRIS</b><small>Scan kode QRIS dan transfer sesuai nominal.</small></div></li>
+      <li><span class="num">2</span><div class="step-text"><b>Simpan bukti</b><small>Simpan tangkapan layar bukti transfer.</small></div></li>
+      <li><span class="num">3</span><div class="step-text"><b>Kirim bukti</b><small>Unggah bukti lewat menu Bayar.</small></div></li>
+      <li><span class="num">4</span><div class="step-text"><b>Pantau status</b><small>Cek perkembangan transaksi di Riwayat.</small></div></li>
     </ol>
-    <svg class="bf bf1" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M19 12 Q15 4 10 5 M21 12 Q25 4 30 5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      <g class="sayap">
-        <path d="M19 19 C13 5 2 6 4 16 C5 21 12 22 19 20 Z" fill="currentColor"/>
-        <path d="M19 21 C12 21 6 26 9 32 C12 36 18 30 19 24 Z" fill="currentColor"/>
-        <path d="M21 19 C27 5 38 6 36 16 C35 21 28 22 21 20 Z" fill="currentColor"/>
-        <path d="M21 21 C28 21 34 26 31 32 C28 36 22 30 21 24 Z" fill="currentColor"/>
-        <circle cx="10" cy="14" r="2.2" fill="var(--surface)"/>
-        <circle cx="30" cy="14" r="2.2" fill="var(--surface)"/>
-        <circle cx="11" cy="27" r="1.6" fill="var(--surface)"/>
-        <circle cx="29" cy="27" r="1.6" fill="var(--surface)"/>
-      </g>
-      <rect x="19" y="11" width="2" height="21" rx="1" fill="var(--ink)"/>
-    </svg>
-    <svg class="bf bf2" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M19 12 Q15 4 10 5 M21 12 Q25 4 30 5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      <g class="sayap">
-        <path d="M19 19 C13 5 2 6 4 16 C5 21 12 22 19 20 Z" fill="currentColor"/>
-        <path d="M19 21 C12 21 6 26 9 32 C12 36 18 30 19 24 Z" fill="currentColor"/>
-        <path d="M21 19 C27 5 38 6 36 16 C35 21 28 22 21 20 Z" fill="currentColor"/>
-        <path d="M21 21 C28 21 34 26 31 32 C28 36 22 30 21 24 Z" fill="currentColor"/>
-        <circle cx="10" cy="14" r="2.2" fill="var(--surface)"/>
-        <circle cx="30" cy="14" r="2.2" fill="var(--surface)"/>
-        <circle cx="11" cy="27" r="1.6" fill="var(--surface)"/>
-        <circle cx="29" cy="27" r="1.6" fill="var(--surface)"/>
-      </g>
-      <rect x="19" y="11" width="2" height="21" rx="1" fill="var(--ink)"/>
-    </svg>
-    <svg class="angin" viewBox="0 0 130 130" aria-hidden="true">
-      <path class="gust" d="M130 26 C104 14 78 34 56 22 S22 24 8 36"/>
-      <path class="gust g2" d="M130 62 C108 52 84 70 62 60 S30 64 14 76"/>
-      <path class="gust g3" d="M130 100 C110 92 88 106 66 98 S36 102 20 112"/>
-    </svg>
-    <svg class="bf bf3" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M19 12 Q15 4 10 5 M21 12 Q25 4 30 5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      <g class="sayap">
-        <path d="M19 19 C13 5 2 6 4 16 C5 21 12 22 19 20 Z" fill="currentColor"/>
-        <path d="M19 21 C12 21 6 26 9 32 C12 36 18 30 19 24 Z" fill="currentColor"/>
-        <path d="M21 19 C27 5 38 6 36 16 C35 21 28 22 21 20 Z" fill="currentColor"/>
-        <path d="M21 21 C28 21 34 26 31 32 C28 36 22 30 21 24 Z" fill="currentColor"/>
-        <circle cx="10" cy="14" r="2.2" fill="var(--surface)"/>
-        <circle cx="30" cy="14" r="2.2" fill="var(--surface)"/>
-        <circle cx="11" cy="27" r="1.6" fill="var(--surface)"/>
-        <circle cx="29" cy="27" r="1.6" fill="var(--surface)"/>
-      </g>
-      <rect x="19" y="11" width="2" height="21" rx="1" fill="var(--ink)"/>
-    </svg>
   </section>
 
   <a class="card help" href="https://wa.me/628993360673" target="_blank" rel="noopener">
