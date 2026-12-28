@@ -175,6 +175,8 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
         <button class="chip" data-f="rejected">Ditolak</button>
         <button class="chip" data-f="all">Semua</button>
       </div>
+      <h2 style="margin-top:20px">Pembelian langganan</h2>
+      <div id="subList"></div>
       <div id="wdList"></div>
     </section>
 
@@ -242,8 +244,13 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
 }
 
-const state = { tx: {}, wd: {}, info: {}, admins: {}, txFilter: 'pending', wdFilter: 'pending' };
+const state = { tx: {}, wd: {}, info: {}, admins: {}, subs: {}, txFilter: 'pending', wdFilter: 'pending' };
 let stops = [];
+
+// Langganan yang masih aktif (dari users/{uid}/subscription, ditulis oleh server saat pembelian).
+const activeSub = (uid) => { const s = state.users?.[uid]?.subscription; return s && s.expiresAt > Date.now() ? s : null; };
+const TIER_RANK = { supreme: 3, vvip: 2, vip: 1 };
+const tierRank = (uid) => TIER_RANK[activeSub(uid)?.plan] || 0;
 
 function sum(obj, ok) { return Object.values(obj || {}).filter(ok).reduce((s, x) => s + (Number(x.amount) || 0), 0); }
 function sameMonth(ms) { if (!ms) return false; const d = new Date(ms), n = new Date(); return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth(); }
@@ -285,14 +292,16 @@ function renderTx() {
 function renderWd() {
   const all = Object.values(state.wd);
   let items = all.filter(w => state.wdFilter === 'all' || w.status === state.wdFilter);
-  items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  // Pelanggan SUPREME di urutan paling atas, lalu VVIP, VIP, dan reguler. Di dalam tingkat yang sama, yang terbaru dulu.
+  items.sort((a, b) => (tierRank(b.uid) - tierRank(a.uid)) || (b.createdAt || 0) - (a.createdAt || 0));
   if (!items.length) { $('wdList').innerHTML = '<div class="empty">Tidak ada penarikan di daftar ini.</div>'; return; }
   $('wdList').innerHTML = items.map(w => {
     const fee = w.fee ?? calcFee(w.amount).fee;
     const net = w.net ?? calcFee(w.amount).net;
     const earned = sum(state.tx, t => t.uid === w.uid && t.status === 'confirmed');
     const others = sum(state.wd, x => x.uid === w.uid && x.status !== 'rejected' && x !== w);
-    const have = earned - others;
+    const spentSubs = sum(state.subs, x => x.uid === w.uid && x.status !== 'rejected');
+    const have = earned - others - spentSubs;
     const short = w.status === 'pending' && w.amount > have;
     const acts = w.status === 'pending' ? `
       <div class="acts">
@@ -303,7 +312,7 @@ function renderWd() {
       <div class="card">
         <div class="top">
           <div style="min-width:0">
-            <div class="name">${esc(w.accountName)}</div>
+            <div class="name">${esc(w.accountName)}${activeSub(w.uid) ? ` <span class="pill confirmed">${esc(activeSub(w.uid).label)}</span>` : ''}</div>
             <div class="muted">Jenis: <b style="color:var(--sand)">${esc(w.method)}</b>${w.bank ? ` · Tujuan: <b style="color:var(--sand)">${esc(w.bank)}</b>` : ''}</div>
             <div class="muted">${esc(w.number)} · ${fmtDate(w.createdAt)}</div>
             <div class="muted">Biaya ${rp(fee)} · Transfer ke pelanggan <b style="color:var(--sand)">${rp(net)}</b></div>
@@ -316,6 +325,57 @@ function renderWd() {
       </div>`;
   }).join('');
 }
+
+const DAY = 86400000;
+// Pembelian langganan yang menunggu. Aktifkan = langganan mulai, Tolak = saldo pelanggan dikembalikan.
+function renderSubs() {
+  const items = Object.values(state.subs || {}).filter(s => s.status === 'pending').sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  $('subList').innerHTML = items.length ? items.map(s => `
+    <div class="card">
+      <div class="top">
+        <div style="min-width:0">
+          <div class="name">Langganan ${esc(s.label)}</div>
+          <div class="muted" style="font-family:monospace">${esc(s.uid)}</div>
+          <div class="muted">${fmtDate(s.createdAt)}</div>
+          <span class="pill pending">Menunggu</span>
+        </div>
+        <div class="amt">${rp(s.amount)}</div>
+      </div>
+      <div class="acts">
+        <button class="ok" data-sub="approve" data-id="${esc(s.id)}">Aktifkan</button>
+        <button class="no" data-sub="reject" data-id="${esc(s.id)}">Tolak</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Tidak ada pembelian langganan yang menunggu.</div>';
+}
+
+$('subList').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-sub]'); if (!b) return;
+  const s = state.subs?.[b.dataset.id];
+  if (!s || s.status !== 'pending') return toast('Pembelian sudah diproses');
+
+  if (b.dataset.sub === 'reject') {
+    if (!confirm('Tolak pembelian ini? Saldo pelanggan akan dikembalikan.')) return;
+    try {
+      await update(ref(db, 'merchant/subscriptions/' + s.id), { status: 'rejected', reviewedAt: Date.now() });
+      toast('Pembelian ditolak');
+    } catch (err) { toast('Gagal: ' + (err.code || err.message)); }
+    return;
+  }
+
+  if (!confirm(`Aktifkan ${s.label} untuk pelanggan ini?`)) return;
+  // Kalau langganan masih aktif, masa berlaku ditambah dari tanggal berakhir.
+  const cur = state.users?.[s.uid]?.subscription;
+  const base = cur && cur.expiresAt > Date.now() ? cur.expiresAt : Date.now();
+  const expiresAt = base + s.days * DAY;
+  try {
+    await update(ref(db), {
+      [`merchant/subscriptions/${s.id}/status`]: 'done',
+      [`merchant/subscriptions/${s.id}/reviewedAt`]: Date.now(),
+      [`users/${s.uid}/subscription`]: { plan: s.plan, label: s.label, expiresAt, updatedAt: Date.now() },
+    });
+    toast(`${s.label} diaktifkan`);
+  } catch (err) { toast('Gagal: ' + (err.code || err.message)); }
+});
 
 function renderAdmins() {
   const uids = Object.keys(state.admins);
@@ -358,7 +418,9 @@ function buildUsers() {
     const first = p.firstSeen || (times.length ? Math.min(...times) : 0);
     const name = p.name || u.name || '';
     const email = p.email || '';
-    return { ...u, name, email, earned, withdrawn, balance: earned - withdrawn, last: Math.max(0, ...times), first, lastLogin: p.lastLogin || 0 };
+    const spent = u.wd.filter(w => w.status !== 'rejected').reduce((s, w) => s + (Number(w.amount) || 0), 0)
+      + sum(state.subs, s => s.uid === u.uid && s.status !== 'rejected');
+    return { ...u, name, email, earned, withdrawn, balance: earned - spent, last: Math.max(0, ...times), first, lastLogin: p.lastLogin || 0, sub: activeSub(u.uid) };
   }).sort((a, b) => b.last - a.last);
 }
 
@@ -385,6 +447,9 @@ function renderUsers() {
             <div style="min-width:0">
               <div class="name">${esc(u.name || 'Tanpa nama')}</div>
               ${u.email ? `<div class="muted">${esc(u.email)}</div>` : ''}
+              <div class="muted">${u.sub
+                ? `Langganan <b style="color:var(--sand)">${esc(u.sub.label)}</b> sampai ${fmtDate(u.sub.expiresAt)} · Bebas biaya admin${u.sub.plan === 'supreme' ? ' · Prioritas' : ''}`
+                : 'Pelanggan reguler'}</div>
               <div class="muted" style="font-size:.74rem">${esc(u.uid)}</div>
               <div class="muted">Bergabung: ${u.first ? fmtDate(u.first) : '-'} · Login terakhir: ${u.lastLogin ? fmtDate(u.lastLogin) : '-'}</div>
             </div>
@@ -461,7 +526,7 @@ $('userList').addEventListener('click', async (e) => {
   }
 });
 
-function renderAll() { renderSummary(); renderTx(); renderWd(); renderUsers(); renderAdmins(); renderChart(); renderStatus(); }
+function renderAll() { renderSummary(); renderTx(); renderWd(); renderSubs(); renderUsers(); renderAdmins(); renderChart(); renderStatus(); }
 $('userSearch').addEventListener('input', renderUsers);
 
 document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => {
@@ -563,7 +628,8 @@ function startListeners() {
     onValue(ref(db, 'merchant/withdrawals'), s => { state.wd = s.val() || {}; renderAll(); }, e => toast('Gagal memuat penarikan: ' + e.message)),
     onValue(ref(db, 'merchant/info'), s => { state.info = s.val() || {}; fillInfo(); }),
     onValue(ref(db, 'admins'), s => { state.admins = s.val() || {}; renderAdmins(); }),
-    onValue(ref(db, 'users'), s => { state.users = s.val() || {}; renderUsers(); }, () => {})
+    onValue(ref(db, 'users'), s => { state.users = s.val() || {}; renderUsers(); renderWd(); }, () => {}),
+    onValue(ref(db, 'merchant/subscriptions'), s => { state.subs = s.val() || {}; renderSubs(); renderUsers(); renderWd(); }, () => {})
   ];
 }
 
