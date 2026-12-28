@@ -84,9 +84,15 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 #plans::-webkit-scrollbar{display:none}
 .plan{flex:0 0 76%;max-width:280px;scroll-snap-align:center;position:relative;overflow:hidden;text-align:left;border-radius:16px;padding:14px;border:1px solid var(--line);background:linear-gradient(160deg,#1d3443,#15242f 70%);--tc:#b9c7d3}
 .plan::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--tc)}
-.plan.vvip{--tc:#e6c98a;background:linear-gradient(160deg,#2b3f38,#15242f 70%);border-color:rgba(230,201,138,.35)}
-.plan.supreme{--tc:#f3dba0;background:radial-gradient(120% 80% at 100% 0%,rgba(230,201,138,.22),transparent 60%),linear-gradient(160deg,#2b2a2a,#0e1a24 80%);border-color:rgba(230,201,138,.6);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.plan.vvip,.plan.supreme{--tc:#0e1a24;background:linear-gradient(150deg,#f8e7a6,#e6c98a 50%,#b8892e);border-color:rgba(243,219,160,.8)}
+.plan.supreme{box-shadow:0 12px 30px rgba(184,137,46,.25)}
+.plan.vvip .plan-price,.plan.supreme .plan-price{color:#0e1a24}
+.plan.vvip .plan-price small,.plan.supreme .plan-price small{color:rgba(14,26,36,.7)}
+.plan.vvip li,.plan.supreme li{color:#0e1a24}
+.plan.vvip::before,.plan.supreme::before{background:#0e1a24}
+.plan.vvip button,.plan.supreme button{background:#0e1a24;color:#f3dba0;box-shadow:none}
 .plan-name{display:block;font:800 1.05rem Fraunces,serif;letter-spacing:.04em;color:var(--tc)}
+.plan.vip .plan-name{color:#b9c7d3}
 .plan-price{font:800 1.4rem Fraunces,serif;color:var(--text);margin:6px 0 0;font-variant-numeric:tabular-nums}
 .plan-price small{font:500 .74rem Inter,sans-serif;color:var(--muted);margin-left:5px}
 .plan ul{list-style:none;margin:8px 0 0;padding:0}
@@ -99,7 +105,8 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 #account{padding:0 22px 22px;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:var(--surface);border-color:rgba(230,201,138,.22)}
 #account .cover{align-self:stretch;height:92px;margin:0 -22px;background:radial-gradient(120% 140% at 50% 0%,#2c5a70 0%,#1d3443 55%,#15242f 100%);position:relative}
 #account .cover::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--sand),transparent)}
-#account .avatar{position:relative;display:block;margin-top:-46px;cursor:pointer;width:96px;height:96px}
+#account .avatar-wrap{position:relative;width:96px;height:96px;margin-top:-46px}
+#account .avatar{position:relative;display:block;cursor:pointer;width:96px;height:96px}
 #account .av{width:96px;height:96px;margin:0;font-size:2.1rem;border:3px solid var(--surface);background:linear-gradient(135deg,#f8e7a6,#b8892e);color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.35);overflow:hidden}
 #account .av img{width:100%;height:100%;object-fit:cover}
 #account .cam{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sand);border:3px solid var(--surface)}
@@ -115,7 +122,8 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 #account .acct-actions{display:flex;gap:10px;width:100%;margin-top:18px}
 #account .acct-actions button{width:auto;flex:1;margin:0;min-height:42px;border-radius:99px;font-size:.86rem}
 #account #removePhoto[hidden]{display:none}
-#account #removePhoto{flex:0 0 auto;width:auto;min-height:34px;padding:0 14px;font-size:.76rem;font-weight:600;background:none;border:1px solid var(--line);color:var(--muted)}
+#account #removePhoto{position:absolute;left:-2px;bottom:2px;width:30px;height:30px;min-height:0;margin:0;padding:0;border-radius:50%;background:#c0453a;border:3px solid var(--surface);display:grid;place-items:center;cursor:pointer;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+#account #removePhoto svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -129,11 +137,14 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
   </section>
   <section class="card center" id="account" hidden>
     <div class="cover"></div>
-    <label class="avatar" title="Ganti foto profil">
-      <div class="av" id="av"></div>
-      <span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span>
-      <input type="file" id="photoIn" accept="image/*" hidden />
-    </label>
+    <div class="avatar-wrap">
+      <label class="avatar" title="Ganti foto profil">
+        <div class="av" id="av"></div>
+        <span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span>
+        <input type="file" id="photoIn" accept="image/*" hidden />
+      </label>
+      <button type="button" id="removePhoto" title="Hapus foto profil" aria-label="Hapus foto profil" hidden><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.8h6V7M6.5 7l1 12.2h9l1-12.2"/></svg></button>
+    </div>
     <h2 id="name"></h2>
     <p class="muted" id="mail"></p>
     <div class="badges">
@@ -141,7 +152,6 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
       <span class="tier" id="tier" hidden></span>
     </div>
     <div class="acct-actions">
-      <button class="ghost" id="removePhoto" type="button" hidden>Hapus foto profil</button>
       <button class="ghost" id="logout" type="button">Keluar</button>
     </div>
   </section>
