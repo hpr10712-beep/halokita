@@ -28,7 +28,7 @@
 
         .app-header {
             display: grid; grid-template-columns: auto 1px minmax(0, 1fr) 1px minmax(0, 1fr) 1px minmax(0, 1.3fr); align-items: stretch;
-            padding: 0 6px; margin: calc(8px + env(safe-area-inset-top, 0px)) 10px 0;
+            padding: 0 6px; margin: calc(2px + env(safe-area-inset-top, 0px)) 10px 0;
             width: calc(100% - 20px); border-radius: 26px; flex-shrink: 0;
             border: 1px solid rgba(230, 201, 138, .2);
             background: rgba(21, 36, 47, .82);
@@ -113,8 +113,8 @@
         /* Saldo di header */
         .bal { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; height: 34px; margin: 16px 6px; padding: 2px 8px; border-radius: 12px; white-space: nowrap; color: #0e1a24; background: linear-gradient(135deg, #f8e7a6 0%, #e6c98a 45%, #b8892e 100%); border: 1px solid rgba(255, 240, 190, .7); box-shadow: 0 6px 16px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; }
         .bal::after { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, .16) 50%, transparent 70%); pointer-events: none; }
-        .bal small { font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(14, 26, 36, .7); font-weight: 700; }
-        .bal b { font: 800 .98rem Inter, sans-serif; color: #0e1a24; }
+        .bal small { line-height: 1; font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(14, 26, 36, .7); font-weight: 700; }
+        .bal b { font: 800 .85rem/1.1 Inter, sans-serif; color: #0e1a24; }
         .bal-row { display: flex; align-items: center; gap: 7px; }
         #eye { width: 22px; height: 22px; padding: 0; border: 0; background: none; color: #0e1a24; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
         #eye svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
