@@ -42,6 +42,22 @@ button.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(
 .fees th{color:var(--muted);font-weight:500;font-size:.78rem}
 .fees td+td{text-align:right;color:var(--sand);font-weight:700}
 .fees th+th{text-align:right}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button,.tiles button,.pick,#banks button,#close{margin:0;background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+.seg button{padding:8px}.seg small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}
+.seg button.on,.tiles button.on{border-color:var(--sand);background:#2a3330}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;font-size:.8rem}
+.pick,#banks button{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 12px}
+.pick::after{content:'›';margin-left:auto;color:var(--sand);font-size:1.4rem}
+.logo{position:relative;flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;overflow:hidden;color:#fff;font:700 .72rem Inter,sans-serif}
+.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}
+dialog{width:min(520px,100%);max-width:100%;height:88%;max-height:88%;margin:auto auto 0;padding:0 16px 24px;border:1px solid var(--line);border-radius:20px 20px 0 0;background:var(--surface);color:var(--text);overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.head{position:sticky;top:0;z-index:2;background:var(--surface);display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+#close{width:40px;min-height:40px;border-radius:50%}
+#search{margin:12px 0}
+#banks button{border-width:0 0 1px;border-radius:0;background:none;font-weight:500;min-height:56px}
 </style>
 </head>
 <body>
@@ -65,19 +81,19 @@ button.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(
 
     <section class="card">
       <label for="amt">Jumlah penarikan (Rp)</label>
-      <input id="amt" type="number" min="1000" max="5000000" inputmode="numeric" placeholder="1.000 sampai 5.000.000" />
+      <input id="amt" type="number" min="1000" max="5000000" inputmode="numeric" placeholder="Maksimal 5.000.000" />
       <div class="calc">
         <div><span id="feeLabel">Biaya admin</span><span id="fee">-</span></div>
         <div class="net"><span>Kamu menerima</span><span id="net">-</span></div>
       </div>
-      <label for="method">Tujuan</label>
-      <select id="method"><option>Bank</option><option>E-wallet</option></select>
-      <label for="owner">Nama pemilik rekening</label>
-      <input id="owner" maxlength="60" />
-      <label for="bank">Nama bank / e-wallet</label>
-      <input id="bank" maxlength="30" placeholder="Contoh: BCA atau DANA" />
-      <label for="no">Nomor rekening / e-wallet</label>
-      <input id="no" maxlength="30" inputmode="numeric" />
+      <label>Tujuan</label>
+      <div class="seg" id="seg"><button type="button" data-m="Bank">Bank<small>min. Rp 100.000</small></button><button type="button" data-m="E-wallet">E-Wallet<small>min. Rp 1.000</small></button></div>
+      <div id="acct" hidden>
+        <div id="bankBox"><label>Bank</label><button type="button" class="pick" id="pick"></button></div>
+        <div id="walletBox"><label>E-Wallet</label><div class="tiles" id="wallets"></div></div>
+        <label for="owner">Nama pemilik</label><input id="owner" maxlength="60" />
+        <label for="no" id="noLabel">Nomor rekening</label><input id="no" maxlength="30" inputmode="numeric" />
+      </div>
       <button id="send" type="button" disabled>Ajukan penarikan</button>
     </section>
 
@@ -92,13 +108,19 @@ button.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(
         <tr><td>Rp 1.000.000 – 5.000.000</td><td>Rp 10.000</td></tr>
       </table>
       <p class="muted">Biaya admin dipotong dari jumlah penarikan, bukan ditambahkan. Contoh: tarik Rp 50.000, biaya Rp 1.000, kamu menerima Rp 49.000. Saldo berkurang Rp 50.000.</p>
-      <p class="muted" style="margin-top:8px">Minimal Rp 1.000 dan maksimal Rp 5.000.000 per penarikan. Admin mentransfer uangnya secara manual, lalu status berubah jadi Sudah ditransfer.</p>
+      <p class="muted" style="margin-top:8px">Minimal Rp 100.000 ke bank dan Rp 1.000 ke e-wallet. Maksimal Rp 5.000.000 per penarikan. Admin mentransfer uangnya secara manual, lalu status berubah jadi Sudah ditransfer.</p>
     </section>
   </div>
 
   <p id="msg" role="status"></p>
   <h2 id="title" hidden></h2>
   <div id="list"></div>
+<dialog id="sheet" aria-label="Daftar bank">
+    <div class="head"><b>Daftar Bank</b><button type="button" id="close" aria-label="Tutup">✕</button></div>
+    <div class="tiles" id="popular"></div>
+    <input id="search" type="search" placeholder="Cari nama bankmu di sini" />
+    <div id="banks"></div>
+  </dialog>
 </main>
 
 <script type="module">
@@ -137,17 +159,76 @@ const earned = (uid) => sum(tx, t => t.uid === uid && t.status === 'confirmed');
 // Penarikan yang masih dihitung sebagai pengurang saldo: semua yang belum ditolak.
 const balance = () => earned(user.uid) - sum(wd, w => w.uid === user.uid && w.status !== 'rejected');
 
+const WALLETS = ['DANA', 'GoPay', 'ShopeePay'];
+const POPULAR = ['BCA', 'BRI', 'Bank Mandiri', 'BNI', 'SMBC Indonesia', 'CIMB Niaga'];
+const BANKS = `Allo Bank|Amar Bank|BANK ACEH|BANK ACEH SYARIAH|BANK ANTARDAERAH|BANK ANZ INDONESIA|BANK BNP PARIBAS INDONESIA|BANK BRI SYARIAH|BANK BUKOPIN SYARIAH|BANK BUMI ARTA|BANK DINAR INDONESIA|BANK EKONOMI RAHARJA|BANK HANA|BANK IBK INDONESIA|BANK ICBC INDONESIA|BANK JABAR BANTEN SYARIAH|BANK JAGO|BANK JAGO SYARIAH|BANK KALIMANTAN TENGAH|BANK KB BUKOPIN|BANK MAYBANK SYARIAH|BANK MAYORA|BANK MNC INTERNASIONAL|BANK NAGARI|BANK NAGARI SYARIAH|BANK NANO SYARIAH|BANK NATIONAL NOBU|BANK NUSANTARA PARAHYANGAN|BANK OCBC NISP SYARIAH|BANK OF AMERICA|BANK OF CHINA LIMITED|BANK OF INDIA INDONESIA|BANK OKE INDONESIA|BANK PERMATA SYARIAH|BANK QNB INDONESIA|BANK RABOBANK INTERNATIONAL INDONESIA|BANK RAYA INDONESIA|BANK SEABANK INDONESIA|BANK SYARIAH NASIONAL|BCA|BCA Syariah|BJB BPD JAWA BARAT DAN BANTEN|BNI|BNI SYARIAH|BPD BALI|BPD BANTEN|BPD BENGKULU|BPD DIY|BPD DIY UUS|BPD JAMBI|BPD JAMBI SYARIAH|BPD JAWA TENGAH|BPD JAWA TENGAH SYARIAH|BPD JAWA TIMUR|BPD JAWA TIMUR SYARIAH|BPD KALIMANTAN BARAT|BPD KALIMANTAN BARAT SYARIAH|BPD KALIMANTAN SELATAN|BPD KALIMANTAN SELATAN SYARIAH|BPD KALIMANTAN TIMUR|BPD KALIMANTAN TIMUR DAN KALIMANTAN UTARA SYARIAH|BPD LAMPUNG|BPD MALUKU|BPD NUSA TENGGARA BARAT|BPD NUSA TENGGARA TIMUR|BPD PAPUA|BPD RIAU KEPRI|BPD SULAWESI SELATAN DAN SULAWESI BARAT|BPD SULAWESI SELATAN DAN SULAWESI BARAT SYARIAH|BPD SULAWESI TENGAH|BPD SULAWESI TENGGARA|BPD SULAWESI UTARA SULUTGO|BPD SUMATERA SELATAN DAN BANGKA BELITUNG|BPD SUMATERA SELATAN DAN BANGKA BELITUNG SYARIAH|BPD SUMATERA UTARA|BPD SUMATERA UTARA SYARIAH|BRI|BSI|BTN|BTPN Syariah|Bank Aladin Syariah|Bank Artha Graha Internasional|Bank Capital|Bank Ganesha|Bank INA|Bank Index|Bank Jakarta|Bank Jakarta Syariah|Bank Jasa Jakarta|Bank MAS|Bank Mandiri|Bank Mandiri Taspen|Bank Maspion|Bank Mayapada|Bank Mega|Bank Mega Syariah|Bank Mestika|Bank Mizuho|Bank Muamalat|Bank Neo Commerce|Bank Resona Perdania|Bank Sampoerna|Bank Sinarmas|Bank Victoria|Bank Woori Saudara|CCB Indonesia|CENTRATAMA NASIONAL BANK|CIMB Niaga|CIMB Niaga Syariah|CITIBANK N.A.|CTBC Indonesia|DBS INDONESIA BANK|DEUTSCHE BANK AG|Danamon|Danamon Syariah|HSBC THE HONGKONG & SHANGHAI BANKING CORP|J Trust Bank|JPMorgan Chase Bank|Krom|MAYBANK|MUFJ THE BANK OF TOKYO MITSUBISHI UFJ LTD|Midtrans|OCBC NISP BANK|PANIN BANK|PANIN SYARIAH BANK|PERMATA BANK|PRIMA MASTER BANK|SBI Indonesia|SMBC Indonesia|STANDARD CHARTERED BANK|SUPERBANK|Shinhan Bank|UOB INDONESIA BANK|blu by BCA Digital`.split('|');
+
+let method = '', bank = '';
+const minFor = () => method === 'Bank' ? 100000 : MIN;
+
+// Ikon: pakai logo/<nama>.png kalau ada, kalau tidak tampil inisial.
+function item(name) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.name = name;
+  const logo = document.createElement('span'); logo.className = 'logo';
+  const words = name.replace(/^(bank|bpd) /i, '').split(' ');
+  logo.textContent = (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 3)).toUpperCase();
+  logo.style.background = `hsl(${[...name].reduce((n, c) => n * 31 + c.charCodeAt(0) >>> 0, 7) % 360} 55% 38%)`;
+  const img = new Image(); img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove();
+  img.src = 'logo/' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+  logo.append(img);
+  b.append(logo, Object.assign(document.createElement('span'), { textContent: name }));
+  return b;
+}
+
+function choose(name) {
+  bank = name;
+  if (method === 'Bank') $('pick').replaceChildren(...(name ? item(name).childNodes : [document.createTextNode('Pilih bank')]));
+  [...$('wallets').children].forEach(b => b.classList.toggle('on', b.dataset.name === name));
+  updatePreview();
+}
+
+function setMethod(m) {
+  method = m;
+  [...$('seg').children].forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('acct').hidden = !m;
+  $('bankBox').hidden = m !== 'Bank';
+  $('walletBox').hidden = m !== 'E-wallet';
+  $('noLabel').textContent = m === 'E-wallet' ? 'Nomor HP e-wallet' : 'Nomor rekening';
+  $('no').value = '';
+  $('pick').textContent = 'Pilih bank';
+  choose('');
+}
+
 function updatePreview() {
   const amount = Math.floor(Number($('amt').value));
-  const valid = amount >= MIN && amount <= MAX;
+  const min = minFor();
+  const valid = amount >= min && amount <= MAX;
   const { fee, net } = calcFee(valid ? amount : 0);
   $('feeLabel').textContent = valid && amount <= 10000 ? 'Biaya admin (10%)' : 'Biaya admin';
   $('fee').textContent = valid ? rp(fee) : '-';
   $('net').textContent = valid ? rp(net) : '-';
-  $('send').disabled = !valid;
-  say(amount > MAX ? 'Maksimal penarikan Rp 5.000.000.' : '');
+  $('send').disabled = !(valid && method && bank);
+  say(amount > MAX ? 'Maksimal penarikan Rp 5.000.000.' : amount && amount < min ? `Minimal penarikan ${rp(min)}.` : '');
 }
 $('amt').addEventListener('input', updatePreview);
+$('seg').onclick = (e) => { const b = e.target.closest('button'); if (b) setMethod(b.dataset.m); };
+$('wallets').replaceChildren(...WALLETS.map(item));
+$('popular').replaceChildren(...POPULAR.map(item));
+$('banks').replaceChildren(...BANKS.map(item));
+$('wallets').onclick = (e) => { const b = e.target.closest('button'); if (b) choose(b.dataset.name); };
+$('pick').onclick = () => { $('search').value = ''; filterBanks(); $('sheet').showModal(); };
+$('close').onclick = () => $('sheet').close();
+function filterBanks() {
+  const q = $('search').value.trim().toLowerCase();
+  $('popular').hidden = !!q;
+  [...$('banks').children].forEach(b => b.hidden = !b.dataset.name.toLowerCase().includes(q));
+}
+$('search').addEventListener('input', filterBanks);
+$('sheet').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-name]');
+  if (b) { choose(b.dataset.name); $('sheet').close(); }
+});
+setMethod('');
 
 function render() {
   if (!user || !tx || !wd) return;
@@ -234,8 +315,9 @@ onAuthStateChanged(auth, async (u) => {
 $('send').onclick = async () => {
   if (!user || !tx || !wd) return;
   const amount = Math.floor(Number($('amt').value));
-  const accountName = $('owner').value.trim(), number = $('no').value.trim(), bank = $('bank').value.trim();
-  if (amount < MIN) return say('Minimal penarikan Rp 1.000.');
+  const accountName = $('owner').value.trim(), number = $('no').value.trim();
+  if (!method || !bank) return say('Pilih tujuan penarikan.');
+  if (amount < minFor()) return say(`Minimal penarikan ${rp(minFor())}.`);
   if (amount > MAX) return say('Maksimal penarikan Rp 5.000.000.');
   if (amount > balance()) return say('Jumlah melebihi saldo yang bisa ditarik.');
   if (!accountName || !bank || !number) return say('Lengkapi tujuan penarikan.');
@@ -246,11 +328,11 @@ $('send').onclick = async () => {
   try {
     await set(ref(db, 'merchant/withdrawals/' + id), {
       id, uid: user.uid, amount, fee, net,
-      method: $('method').value, accountName, bank, number,
+      method, accountName, bank, number,
       status: 'pending', createdAt: Date.now()
     });
-    $('amt').value = ''; $('owner').value = ''; $('no').value = ''; $('bank').value = '';
-    updatePreview();
+    $('amt').value = ''; $('owner').value = ''; $('no').value = '';
+    setMethod('');
     say('Penarikan diajukan.');
   } catch (e) {
     say('Gagal: ' + e.message);
