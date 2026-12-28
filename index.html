@@ -281,7 +281,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, get, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-import { getAuth, GoogleAuthProvider, signInWithRedirect, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCHr0eemIkfHNFDUkSaFDklp_c1OgmSnl8",
@@ -293,6 +293,11 @@ const db = getDatabase(app), auth = getAuth(app);
 const $ = (id) => document.getElementById(id);
 const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(n) || 0);
 const frameBeranda = $('frame-beranda');
+
+// Tampilkan error dari proses login redirect (kalau ada), supaya penyebabnya terlihat.
+getRedirectResult(auth).catch((e) => {
+  $('gateErr').textContent = 'Gagal masuk: ' + (e.code || e.message);
+});
 let started = false, user = null, admin = false, tx = null, wd = null, stops = [];
 
 $('gateLogin').onclick = async () => {
