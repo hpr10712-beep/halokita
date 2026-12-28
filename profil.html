@@ -95,6 +95,26 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 .plan button{margin-top:12px;min-height:40px;border-radius:12px;border:0;background:linear-gradient(135deg,#f8e7a6 0%,#e6c98a 45%,#b8892e 100%);color:var(--ink);font:800 .82rem Inter,sans-serif;letter-spacing:.02em;box-shadow:0 8px 18px rgba(184,137,46,.3);cursor:pointer}
 .plan button:active{transform:scale(.98)}
 .plan button:disabled{opacity:.5}
+/* Kartu profil */
+#account{padding:0 22px 22px;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:var(--surface);border-color:rgba(230,201,138,.22)}
+#account .cover{align-self:stretch;height:92px;margin:0 -22px;background:radial-gradient(120% 140% at 50% 0%,#2c5a70 0%,#1d3443 55%,#15242f 100%);position:relative}
+#account .cover::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--sand),transparent)}
+#account .avatar{position:relative;display:block;margin-top:-46px;cursor:pointer;width:96px;height:96px}
+#account .av{width:96px;height:96px;margin:0;font-size:2.1rem;border:3px solid var(--surface);background:linear-gradient(135deg,#f8e7a6,#b8892e);color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.35);overflow:hidden}
+#account .av img{width:100%;height:100%;object-fit:cover}
+#account .cam{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sand);border:3px solid var(--surface)}
+#account .cam svg{width:14px;height:14px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+#account h2{font-size:1.35rem;margin-top:12px}
+#account #mail{display:block;margin-top:2px;font-size:.84rem;background:none;border:0;padding:0}
+#account .badges{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+#account .role{margin:0;padding:4px 14px;border:1px solid rgba(230,201,138,.45);background:none;color:var(--sand);font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+#account .tier{margin:0;padding:4px 14px;border:0;font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink);background:#98a6b3}
+#account .tier.vip{background:#b9c7d3}
+#account .tier.vvip{background:linear-gradient(135deg,#f3dba0,#e6c98a 50%,#c9a05a)}
+#account .tier.supreme{background:linear-gradient(135deg,#fff3cf,#e6c98a 45%,#b8892e);box-shadow:0 0 14px rgba(230,201,138,.22)}
+#account .acct-actions{display:flex;gap:10px;width:100%;margin-top:18px}
+#account .acct-actions button{width:auto;flex:1;margin:0;min-height:42px;border-radius:99px;font-size:.86rem}
+#account #removePhoto[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -107,12 +127,22 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
     <button id="login" type="button">Masuk dengan Google</button>
   </section>
   <section class="card center" id="account" hidden>
-    <div class="av" id="av"></div>
+    <div class="cover"></div>
+    <label class="avatar" title="Ganti foto profil">
+      <div class="av" id="av"></div>
+      <span class="cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span>
+      <input type="file" id="photoIn" accept="image/*" hidden />
+    </label>
     <h2 id="name"></h2>
     <p class="muted" id="mail"></p>
-    <span class="role" id="role"></span>
-    <span class="tier" id="tier" hidden></span>
-    <button class="ghost" id="logout" type="button">Keluar</button>
+    <div class="badges">
+      <span class="role" id="role"></span>
+      <span class="tier" id="tier" hidden></span>
+    </div>
+    <div class="acct-actions">
+      <button class="ghost" id="removePhoto" type="button" hidden>Hapus foto</button>
+      <button class="ghost" id="logout" type="button">Keluar</button>
+    </div>
   </section>
   <section class="card" id="subs" hidden>
     <h2>Langganan</h2>
@@ -192,7 +222,7 @@ function remainingText(exp) {
 function renderSub() {
   const active = !!subInfo && subInfo.expiresAt > Date.now();
   $('tier').hidden = !active;
-  if (active) $('tier').textContent = subInfo.label;
+  if (active) { $('tier').textContent = subInfo.label; $('tier').className = 'tier ' + subInfo.plan; }
   $('subStatus').textContent = active
     ? `Aktif: ${subInfo.label}. Sisa ${remainingText(subInfo.expiresAt)}, berakhir ${fmtDate(subInfo.expiresAt)}.`
     : 'Belum ada langganan aktif.';
@@ -228,6 +258,58 @@ $('plans').addEventListener('click', async (e) => {
     });
     subMsg(`Pembelian ${plan.label} dikirim. Langganan aktif setelah admin menyetujui.`);
   } catch (err) { subMsg('Gagal: ' + err.message); }
+});
+
+// Foto profil: disimpan di localStorage per akun (hanya di perangkat ini).
+const photoKey = (uid) => 'merchant_profile_photo_' + uid;
+function renderAvatar(u) {
+  const av = $('av');
+  const saved = localStorage.getItem(photoKey(u.uid));
+  av.textContent = (u.displayName || u.email || '?')[0].toUpperCase();
+  $('removePhoto').hidden = !saved;
+  const src = saved || u.photoURL;
+  if (!src) return;
+  const img = new Image();
+  img.referrerPolicy = 'no-referrer'; img.alt = '';
+  img.onload = () => av.replaceChildren(img);
+  img.src = src;
+}
+// Perkecil foto ke kotak 256px agar tidak memenuhi penyimpanan.
+function resizePhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const size = 256, c = document.createElement('canvas');
+        c.width = c.height = size;
+        const s = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+        resolve(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+$('photoIn').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file || !auth.currentUser) return;
+  try {
+    const dataUrl = await resizePhoto(file);
+    localStorage.setItem(photoKey(auth.currentUser.uid), dataUrl);
+    renderAvatar(auth.currentUser);
+    say('Foto profil diperbarui.');
+  } catch (err) { say('Foto tidak bisa diproses. Coba foto lain.'); }
+});
+$('removePhoto').addEventListener('click', () => {
+  if (!auth.currentUser) return;
+  localStorage.removeItem(photoKey(auth.currentUser.uid));
+  renderAvatar(auth.currentUser);
+  say('Foto profil dihapus.');
 });
 
 let stops = [], txData = null, wdData = null;
@@ -292,14 +374,7 @@ onAuthStateChanged(auth, async (u) => {
   $('name').textContent = u.displayName || 'Pengguna';
   $('mail').textContent = u.email || '';
   $('role').textContent = 'Pelanggan';
-  const av = $('av');
-  av.textContent = (u.displayName || u.email || '?')[0].toUpperCase();
-  if (u.photoURL) {
-    const img = new Image();
-    img.referrerPolicy = 'no-referrer'; img.alt = '';
-    img.onload = () => av.replaceChildren(img);
-    img.src = u.photoURL;
-  }
+  renderAvatar(u);
   // Admin = akun yang diizinkan rules membaca data withdraw.
   let admin = true;
   try { await get(ref(db, 'merchant/withdrawals')); } catch { admin = false; }
