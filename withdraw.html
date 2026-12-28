@@ -120,6 +120,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         <tr><td>Rp 1.000.000 – 5.000.000</td><td>Rp 10.000</td></tr>
       </table>
       <p class="muted">Biaya admin dipotong dari jumlah penarikan, bukan ditambahkan. Contoh: tarik Rp 50.000, biaya Rp 1.000, kamu menerima Rp 49.000. Saldo berkurang Rp 50.000.</p>
+      <p class="muted" style="margin-top:8px"><b style="color:var(--sand)">Langganan VIP, VVIP, dan SUPREME</b> membebaskan biaya admin selama masa aktif.</p>
       <p class="muted" style="margin-top:8px">Minimal Rp 100.000 ke bank dan Rp 1.000 ke e-wallet. Maksimal Rp 5.000.000 per penarikan. Admin mentransfer uangnya secara manual, lalu status berubah jadi Sudah ditransfer.</p>
     </section>
   </div>
@@ -163,13 +164,18 @@ const calcFee = (amount) => {
     : 10000;
   return { fee, net: amount - fee };
 };
+// Langganan yang masih aktif membebaskan biaya admin. Server tetap mencatat masa berlakunya.
+let subInfo = null, subs = null;
+const subActive = () => !!subInfo && subInfo.expiresAt > Date.now();
+const feeFor = (amount) => subActive() ? { fee: 0, net: amount } : calcFee(amount);
 
 let user = null, admin = false, tx = null, wd = null, stops = [];
 
 const sum = (obj, ok) => Object.values(obj || {}).filter(ok).reduce((s, x) => s + (Number(x.amount) || 0), 0);
 const earned = (uid) => sum(tx, t => t.uid === uid && t.status === 'confirmed');
 // Penarikan yang masih dihitung sebagai pengurang saldo: semua yang belum ditolak.
-const balance = () => earned(user.uid) - sum(wd, w => w.uid === user.uid && w.status !== 'rejected');
+// Pembelian langganan juga mengurangi saldo.
+const balance = () => earned(user.uid) - sum(wd, w => w.uid === user.uid && w.status !== 'rejected') - sum(subs, s => s.uid === user.uid && s.status !== 'rejected');
 
 const WALLETS = ['DANA', 'GoPay', 'ShopeePay'];
 const POPULAR = ['BCA', 'BRI', 'Bank Mandiri', 'BNI', 'SMBC Indonesia', 'CIMB Niaga'];
@@ -229,8 +235,8 @@ function updatePreview() {
   const amount = Math.floor(Number($('amt').value));
   const min = minFor();
   const valid = amount >= min && amount <= MAX;
-  const { fee, net } = calcFee(valid ? amount : 0);
-  $('feeLabel').textContent = valid && amount <= 10000 ? 'Biaya admin (10%)' : 'Biaya admin';
+  const { fee, net } = feeFor(valid ? amount : 0);
+  $('feeLabel').textContent = subActive() ? 'Biaya admin (gratis, langganan)' : valid && amount <= 10000 ? 'Biaya admin (10%)' : 'Biaya admin';
   $('fee').textContent = valid ? rp(fee) : '-';
   $('net').textContent = valid ? rp(net) : '-';
   $('send').disabled = !(valid && method && bank);
@@ -318,7 +324,7 @@ $('list').addEventListener('click', (e) => {
 
 onAuthStateChanged(auth, async (u) => {
   stops.forEach(f => f()); stops = [];
-  tx = wd = null;
+  tx = wd = subs = subInfo = null;
   user = u;
   admin = false;
   $('guest').hidden = !!u;
@@ -334,7 +340,11 @@ onAuthStateChanged(auth, async (u) => {
     onValue(admin ? all : query(all, orderByChild('uid'), equalTo(u.uid)),
       s => { wd = s.val() || {}; render(); }, fail),
     onValue(ref(db, 'merchant/transactions'),
-      s => { tx = s.val() || {}; render(); }, fail)
+      s => { tx = s.val() || {}; render(); }, fail),
+    onValue(query(ref(db, 'merchant/subscriptions'), orderByChild('uid'), equalTo(u.uid)),
+      s => { subs = s.val() || {}; render(); }, fail),
+    onValue(ref(db, 'users/' + u.uid + '/subscription'),
+      s => { subInfo = s.val(); updatePreview(); }, () => {})
   ];
 });
 
@@ -348,7 +358,7 @@ $('send').onclick = async () => {
   if (amount > balance()) return say('Jumlah melebihi saldo yang bisa ditarik.');
   if (!accountName || !bank || !number) return say('Lengkapi tujuan penarikan.');
 
-  const { fee, net } = calcFee(amount);
+  const { fee, net } = feeFor(amount);
   const id = 'WD' + Date.now().toString(36).toUpperCase();
   $('send').disabled = true;
   try {
