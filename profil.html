@@ -79,17 +79,9 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 .tier{display:inline-block;margin-top:8px;padding:3px 14px;border-radius:99px;background:linear-gradient(135deg,#f3dba0 0%,#e6c98a 50%,#b8892e 100%);color:var(--ink);font-weight:800;font-size:.75rem;letter-spacing:.06em}
 #subs h2{font-size:1.1rem;margin-bottom:6px}
 #subs .muted{font-size:.88rem}
-#security h2{font-size:1.1rem;margin-bottom:6px}
-#security .muted{font-size:.88rem}
-#security [hidden]{display:none!important}
 .sec-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .sec-actions button{flex:1;width:auto;min-height:40px;padding:0 14px}
-#pinForm{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-#pinForm[hidden]{display:none}
 .sec-h3{font-size:.95rem;margin:16px 0 6px}
-.logins{list-style:none;padding:0;margin:0 0 6px}
-.logins li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:.86rem}
-.logins .muted{font-size:.8rem}
 /* Paket digeser ke kiri/kanan */
 #plans{display:flex;gap:12px;margin:12px -22px 0;padding:4px 22px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #plans::-webkit-scrollbar{display:none}
@@ -178,31 +170,6 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
     <div id="plans"></div>
     <p id="subMsg" class="muted" style="margin-top:8px;text-align:center"></p>
   </section>
-  <section class="card" id="security" hidden>
-    <h2>Keamanan</h2>
-    <p class="muted" id="pinStatus">Memuat...</p>
-    <div class="sec-actions">
-      <button type="button" id="pinSet">Atur PIN</button>
-      <button type="button" class="ghost" id="pinChange" hidden>Ubah PIN</button>
-      <button type="button" class="ghost" id="pinOff" hidden>Matikan PIN</button>
-    </div>
-    <form id="pinForm" hidden>
-      <label id="lblOld" for="pinOld">PIN sekarang</label>
-      <input id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
-      <label id="lblNew" for="pinNew">PIN baru (6 angka)</label>
-      <input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
-      <label id="lblNew2" for="pinNew2">Ulangi PIN baru</label>
-      <input id="pinNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" />
-      <div class="sec-actions">
-        <button type="submit" id="pinSave">Simpan</button>
-        <button type="button" class="ghost" id="pinCancel">Batal</button>
-      </div>
-      <p class="muted" id="pinMsg"></p>
-    </form>
-    <h3 class="sec-h3">Riwayat masuk</h3>
-    <ul class="logins" id="logins"><li class="muted">Memuat...</li></ul>
-    <p class="muted" style="font-size:.76rem">PIN hanya berlaku di perangkat ini. Riwayat masuk menampilkan waktu dan jenis perangkat.</p>
-  </section>
   <section class="card" id="income" hidden>
     <h2 id="chartTitle">Dana bulan ini</h2>
     <div class="legend"><div><span>Berhasil masuk</span><b id="total">Rp 0</b></div><div><span>Dana ditarik</span><b id="totalOut">Rp 0</b></div></div>
@@ -258,8 +225,8 @@ const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
 
 // Langganan: pembelian memotong saldo lalu menunggu persetujuan admin.
 const PLANS_UI = [
-  { key: 'vip', label: 'VIP', orig: 5000, price: 1499, pct: 70, days: 7, perks: ['Bebas biaya admin penarikan selama 1 minggu', 'Badge VIP di profil'] },
-  { key: 'vvip', label: 'VVIP', orig: 16000, price: 4499, pct: 71, days: 30, perks: ['Bebas biaya admin penarikan selama 1 bulan', 'Badge VVIP di profil'] },
+  { key: 'vip', label: 'VIP', orig: 5000, price: 1499, pct: 70, days: 7, perks: ['Bebas biaya admin penarikan selama 1 minggu', 'Badge VIP di profil', 'Proses penarikan lebih cepat dari user biasa'] },
+  { key: 'vvip', label: 'VVIP', orig: 16000, price: 4499, pct: 71, days: 30, perks: ['Bebas biaya admin penarikan selama 1 bulan', 'Badge VVIP di profil', 'Proses penarikan lebih cepat dari user biasa'] },
   { key: 'supreme', label: 'SUPREME', orig: 70000, price: 25499, pct: 63, days: 365, perks: ['Bebas biaya admin penarikan selama 1 tahun', 'Proses bayar dan tarik lebih diprioritaskan', 'Badge SUPREME di profil'] },
 ];
 let subStop = null, subInfo = null, subTimer = null;
@@ -364,73 +331,6 @@ $('removePhoto').addEventListener('click', () => {
   say('Foto profil dihapus.');
 });
 
-// ----- Keamanan: PIN per perangkat dan riwayat masuk -----
-const pinKey = (uid) => 'merchant_pin_' + uid;
-const pinMsg = (t) => { $('pinMsg').textContent = t; };
-async function hashPin(uid, pin) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(uid + ':' + pin));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-function renderSecurity(uid) {
-  const has = !!localStorage.getItem(pinKey(uid));
-  $('pinStatus').textContent = has
-    ? 'PIN aktif. Aplikasi meminta PIN saat dibuka di perangkat ini.'
-    : 'PIN belum aktif. Aktifkan agar aplikasi meminta PIN saat dibuka.';
-  $('pinSet').hidden = has;
-  $('pinChange').hidden = !has;
-  $('pinOff').hidden = !has;
-  closePinForm();
-  loadLogins(uid);
-}
-function openPinForm(mode) {
-  // mode: 'set' (belum ada PIN), 'change' (ubah), 'off' (matikan)
-  $('pinForm').dataset.mode = mode;
-  $('pinForm').hidden = false;
-  const needOld = mode !== 'set', needNew = mode !== 'off';
-  $('lblOld').hidden = $('pinOld').hidden = !needOld;
-  $('lblNew').hidden = $('pinNew').hidden = !needNew;
-  $('lblNew2').hidden = $('pinNew2').hidden = !needNew;
-  $('pinSave').textContent = mode === 'off' ? 'Matikan PIN' : 'Simpan';
-  ['pinOld', 'pinNew', 'pinNew2'].forEach(id => { $(id).value = ''; });
-  pinMsg('');
-}
-function closePinForm() { $('pinForm').hidden = true; pinMsg(''); }
-$('pinSet').onclick = () => openPinForm('set');
-$('pinChange').onclick = () => openPinForm('change');
-$('pinOff').onclick = () => openPinForm('off');
-$('pinCancel').onclick = closePinForm;
-$('pinForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const u = auth.currentUser; if (!u) return;
-  const mode = $('pinForm').dataset.mode;
-  const stored = localStorage.getItem(pinKey(u.uid));
-  const old = $('pinOld').value, nw = $('pinNew').value, nw2 = $('pinNew2').value;
-  try {
-    if (mode !== 'set') {
-      if (!/^\d{6}$/.test(old)) throw new Error('Masukkan PIN sekarang (6 angka).');
-      if ((await hashPin(u.uid, old)) !== stored) throw new Error('PIN sekarang salah.');
-    }
-    if (mode === 'off') {
-      localStorage.removeItem(pinKey(u.uid));
-    } else {
-      if (!/^\d{6}$/.test(nw)) throw new Error('PIN baru harus 6 angka.');
-      if (nw !== nw2) throw new Error('Ulangi PIN baru belum sama.');
-      localStorage.setItem(pinKey(u.uid), await hashPin(u.uid, nw));
-    }
-  } catch (err) { pinMsg(err.message); return; }
-  renderSecurity(u.uid);
-  say(mode === 'off' ? 'PIN dimatikan.' : 'PIN disimpan.');
-});
-async function loadLogins(uid) {
-  const list = $('logins');
-  try {
-    const items = Object.values((await get(ref(db, 'users/' + uid + '/logins'))).val() || {})
-      .sort((a, b) => b.at - a.at).slice(0, 10);
-    list.innerHTML = items.length
-      ? items.map(it => `<li><span>${it.device || 'Perangkat'}</span><span class="muted">${fmtDate(it.at)}</span></li>`).join('')
-      : '<li class="muted">Belum ada riwayat.</li>';
-  } catch { list.innerHTML = '<li class="muted">Riwayat tidak bisa dimuat.</li>'; }
-}
 
 let stops = [], txData = null, wdData = null;
 function drawChart(uid) {
@@ -490,8 +390,6 @@ onAuthStateChanged(auth, async (u) => {
   subStop?.(); subStop = null; subInfo = null;
   $('subs').hidden = !u;  if (u) subStop = onValue(ref(db, 'users/' + u.uid + '/subscription'), s => { subInfo = s.val(); renderSub(); }, () => { $('subStatus').textContent = 'Langganan gagal dimuat.'; });
   clearInterval(subTimer); subTimer = setInterval(renderSub, 60000);
-  $('security').hidden = !u;
-  if (u) renderSecurity(u.uid);
   if (!u) return;
   $('name').textContent = u.displayName || 'Pengguna';
   $('mail').textContent = u.email || '';
