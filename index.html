@@ -103,10 +103,10 @@
         @media (prefers-reduced-motion: reduce) { .nav-item svg { transition: none; } }
         /* Muat ulang */
         .head-right { display: flex; align-items: center; gap: 12px; }
-        #refresh { width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: 12px; color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
-        #refresh:active { background: rgba(230,201,138,.12); color: var(--sand); }
+        #refresh { height: 28px; padding: 0 9px; display: inline-flex; align-items: center; gap: 4px; background: rgba(230,201,138,.1); border: 1px solid rgba(230,201,138,.35); border-radius: 99px; color: var(--sand); font: 700 .66rem Inter, sans-serif; cursor: pointer; transition: background .2s, color .2s; }
+        #refresh:active { background: rgba(230,201,138,.22); }
         #refresh:focus-visible { outline: 2px solid var(--sand); }
-        #refresh svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        #refresh svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         #refresh.spin svg { animation: putar .6s cubic-bezier(.4,0,.2,1); }
         @keyframes putar { to { transform: rotate(360deg); } }
         /* Saldo di header */
@@ -207,7 +207,7 @@
 <div class="app">
     <header class="app-header">
         <div class="brand"><img class="brand-logo" src="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" alt="" />NEV Merchant</div>
-        <div class="head-right"><span class="page-name" id="pageName">Beranda</span><span class="bal" id="bal" hidden><small>Saldo</small><b id="balAmt">Rp 0</b></span><button type="button" id="refresh" aria-label="Muat ulang halaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></button></div>
+        <div class="head-right"><span class="page-name" id="pageName">Beranda</span><span class="bal" id="bal" hidden><small>Saldo</small><b id="balAmt">Rp 0</b></span><button type="button" id="refresh" aria-label="Refresh halaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>Refresh</button></div>
     </header>
 
     <main class="content">
