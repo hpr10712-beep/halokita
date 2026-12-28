@@ -39,10 +39,10 @@ h1{font-family:Fraunces,serif;font-weight:800;font-size:2rem;line-height:1.15;ma
   <h1>Riwayat transaksi</h1>
   <p class="sub" id="sub">Transaksi yang kamu kirim dari perangkat ini.</p>
   <div class="chips" id="chips">
-    <button class="chip on" data-f="confirmed">Berhasil</button>
+    <button class="chip on" data-f="all">Semua</button>
+    <button class="chip" data-f="confirmed">Berhasil</button>
     <button class="chip" data-f="pending">Menunggu</button>
     <button class="chip" data-f="rejected">Ditolak</button>
-    <button class="chip" data-f="all">Semua</button>
   </div>
   <div id="list"><div class="empty">Memuat...</div></div>
 </main>
@@ -50,7 +50,7 @@ h1{font-family:Fraunces,serif;font-weight:800;font-size:2rem;line-height:1.15;ma
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getDatabase, ref, get, update, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getDatabase, ref, get, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const app = initializeApp({
@@ -80,7 +80,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
 }
 
-let all = {}, filter = 'confirmed', owner = false, loaded = false, error = null;
+let all = {}, subs = {}, filter = 'confirmed', owner = false, loaded = false, error = null;
 
 function render() {
   $('sub').textContent = owner
@@ -91,7 +91,12 @@ function render() {
   if (!loaded) { $('list').innerHTML = '<div class="empty">Memuat...</div>'; return; }
 
   const ids = new Set(myIds());
-  let items = owner ? Object.values(all) : Object.values(all).filter(t => ids.has(t.id));
+  // Pembelian langganan ikut tampil sebagai pengeluaran (status Berhasil).
+  const subItems = Object.values(subs).map(s => ({
+    id: s.id, uid: s.uid, sub: true, name: 'Langganan ' + (s.label || ''),
+    amount: s.amount, status: 'confirmed', createdAt: s.createdAt,
+  }));
+  let items = [...(owner ? Object.values(all) : Object.values(all).filter(t => ids.has(t.id))), ...subItems];
   if (filter !== 'all') items = items.filter(t => (t.status || 'pending') === filter);
   items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -102,7 +107,7 @@ function render() {
 
   $('list').innerHTML = items.map(t => {
     const st = t.status || 'pending';
-    const admin = owner ? `
+    const admin = owner && !t.sub ? `
       <div class="acts">
         <button data-act="proof" data-id="${esc(t.id)}">Lihat bukti</button>
         ${st !== 'confirmed' ? `<button class="ok" data-act="confirmed" data-id="${esc(t.id)}">Terima</button>` : ''}
@@ -117,7 +122,7 @@ function render() {
             ${t.note ? `<div class="meta">${esc(t.note)}</div>` : ''}
             <span class="pill ${esc(st)}">${STATUS[st] || esc(st)}</span>
           </div>
-          <div class="amt">Rp ${fmt(t.amount)}</div>
+          <div class="amt">${t.sub ? '− ' : ''}Rp ${fmt(t.amount)}</div>
         </div>
         ${admin}
       </div>`;
@@ -173,6 +178,17 @@ onValue(ref(db, 'merchant/transactions'),
   (snap) => { all = snap.val() || {}; loaded = true; error = null; render(); },
   (e) => { error = e.message; render(); });
 
+// Langganan: admin melihat semua, pelanggan hanya miliknya sendiri (perlu login).
+let subsStop = null;
+function watchSubs(u, isOwner) {
+  subsStop?.();
+  if (!u) { subs = {}; render(); return; }
+  const r = ref(db, 'merchant/subscriptions');
+  subsStop = onValue(isOwner ? r : query(r, orderByChild('uid'), equalTo(u.uid)),
+    (snap) => { subs = snap.val() || {}; render(); },
+    () => { subs = {}; render(); });
+}
+
 // Admin = UID yang terdaftar di admins.
 onAuthStateChanged(auth, async (u) => {
   owner = false;
@@ -180,6 +196,7 @@ onAuthStateChanged(auth, async (u) => {
     try { owner = (await get(ref(db, 'admins/' + u.uid))).exists(); }
     catch { owner = false; }
   }
+  watchSubs(u, owner);
   render();
 });
 </script>
