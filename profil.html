@@ -175,8 +175,7 @@ $('logout').onclick = () => signOut(auth);
 const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
 
 
-// Langganan. Harga dan masa berlaku juga dicek di server (buySubscription).
-const SUB_URL = '';
+// Langganan: pembelian memotong saldo lalu menunggu persetujuan admin.
 const PLANS_UI = [
   { key: 'vip', label: 'VIP', price: 1500, days: 7, perks: ['Bebas biaya admin penarikan selama 1 minggu', 'Badge VIP di profil'] },
   { key: 'vvip', label: 'VVIP', price: 3500, days: 30, perks: ['Bebas biaya admin penarikan selama 1 bulan', 'Badge VVIP di profil'] },
@@ -208,15 +207,26 @@ $('plans').innerHTML = PLANS_UI.map(p => `
 $('plans').addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-plan]'); if (!b || !auth.currentUser) return;
   const plan = PLANS_UI.find(p => p.key === b.dataset.plan);
-  if (!SUB_URL) return subMsg('Pembelian langganan belum diaktifkan.');
   if (!confirm(`Beli ${plan.label} seharga ${rp(plan.price)}? Saldo NEV Merchant akan dipotong.`)) return;
   subMsg('Memproses...');
   try {
-    const token = await auth.currentUser.getIdToken();
-    const res = await fetch(SUB_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ plan: plan.key }) });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'gagal membeli langganan');
-    subMsg(`${plan.label} aktif.`);
+    const uid = auth.currentUser.uid;
+    // Saldo dihitung ulang dari data terbaru sebelum memotong.
+    const [txS, wdS, subS] = await Promise.all([
+      get(ref(db, 'merchant/transactions')),
+      get(query(ref(db, 'merchant/withdrawals'), orderByChild('uid'), equalTo(uid))),
+      get(query(ref(db, 'merchant/subscriptions'), orderByChild('uid'), equalTo(uid))),
+    ]);
+    const sum = (snap, ok) => Object.values(snap.val() || {}).filter(ok).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const earned = sum(txS, t => t.uid === uid && t.status === 'confirmed');
+    const spent = sum(wdS, w => w.status !== 'rejected') + sum(subS, s => s.status !== 'rejected');
+    if (earned - spent < plan.price) throw new Error('saldo tidak cukup untuk paket ini');
+    const id = 'SUB' + Date.now().toString(36).toUpperCase();
+    await set(ref(db, 'merchant/subscriptions/' + id), {
+      id, uid, plan: plan.key, label: plan.label, days: plan.days, amount: plan.price,
+      status: 'pending', createdAt: Date.now(),
+    });
+    subMsg(`Pembelian ${plan.label} dikirim. Langganan aktif setelah admin menyetujui.`);
   } catch (err) { subMsg('Gagal: ' + err.message); }
 });
 
