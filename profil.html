@@ -61,6 +61,21 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 .legend div+div span::before{background:var(--copper)}
 .legend b{font:800 1.25rem Fraunces,serif;overflow-wrap:anywhere}
 #chart .in{fill:#6fcf97}#chart .out{fill:var(--copper)}#chart .hit{fill:transparent}
+/* Perapian */
+#account{display:flex;flex-direction:column;align-items:center;padding:28px 20px 22px;background-size:100% 78px;background:linear-gradient(180deg,#2c5a70 0,#1d3443 78px,var(--surface) 78px)}
+#account .av{width:96px;height:96px;margin:0}
+#account h2{margin-top:12px}
+#account .muted{background:none;border:0;padding:0;margin:2px 0 0}
+#account .role{margin-top:10px}
+#account #logout{align-self:stretch;margin-top:18px;min-height:44px}
+#chartTitle{font-size:1.2rem;margin-bottom:8px}
+#chart{height:130px;margin-top:18px}
+.axis{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;text-align:center;margin-top:6px}
+#day{font-size:.82rem;text-align:center;margin-top:8px}
+nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;background:none;border:0}
+.menu.grid a{flex-direction:column;justify-content:center;gap:8px;margin:0;padding:16px 8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:.9rem}
+.menu.grid a::after{content:none}
+.menu.grid svg{width:26px;height:26px;fill:none;stroke:var(--sand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -82,13 +97,13 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
   <section class="card" id="income" hidden>
     <h2 id="chartTitle">Dana bulan ini</h2>
     <div class="legend"><div><span>Berhasil masuk</span><b id="total">Rp 0</b></div><div><span>Dana ditarik</span><b id="totalOut">Rp 0</b></div></div>
-    <svg id="chart" viewBox="0 0 310 100" preserveAspectRatio="none" role="img" aria-label="Grafik harian dana masuk dan ditarik"></svg>
-    <div class="axis"><span>1</span><span>15</span><span id="last"></span></div>
-    <p class="muted" id="day">Ketuk grafik untuk melihat nominal harian.</p>
+    <svg id="chart" viewBox="0 0 310 100" preserveAspectRatio="none" role="img" aria-label="Grafik mingguan dana masuk dan ditarik"></svg>
+    <div class="axis" id="axis"></div>
+    <p class="muted" id="day">Per tanggal. Ketuk batang untuk melihat angkanya.</p>
   </section>
   <h3>Menu</h3>
-  <nav class="card menu">
-    <a href="beranda.html"><span>Beranda</span></a><a href="bayar.html"><span>Bayar</span></a><a href="riwayat.html"><span>Riwayat</span></a><a href="withdraw.html"><span>Withdraw</span></a>
+  <nav class="card menu grid">
+    <a href="beranda.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Beranda</span></a><a href="bayar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Bayar</span></a><a href="riwayat.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Riwayat</span></a><a href="withdraw.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l12-4v4M15 13h3"/></svg><span>Withdraw</span></a>
   </nav>
   <h3>Bantuan</h3>
   <nav class="card menu">
@@ -147,20 +162,24 @@ function drawChart(uid) {
   const masuk = perDay(txData, 'confirmed', t => t.createdAt);
   const keluar = perDay(wdData, 'done', w => w.doneAt || w.createdAt);
   const add = (a) => a.reduce((x, z) => x + z, 0);
-  const max = Math.max(...masuk, ...keluar, 1), w = 310 / len;
+  const week = (days) => Array.from({ length: Math.ceil(len / 7) }, (_, i) => add(days.slice(i * 7, i * 7 + 7)));
+  const inW = week(masuk), outW = week(keluar);
+  const names = inW.map((_, i) => `${i * 7 + 1}–${Math.min(i * 7 + 7, len)}`);
+  const max = Math.max(...inW, ...outW, 1), w = 310 / inW.length;
   $('total').textContent = rp(add(masuk));
   $('totalOut').textContent = rp(add(keluar));
-  $('last').textContent = len;
+  $('axis').replaceChildren(...names.map(n => Object.assign(document.createElement('span'), { textContent: n })));
   const rect = (cls, x, width, h) => {
     const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
     for (const [k, v] of Object.entries({ class: cls, x, y: 100 - h, width, height: h })) r.setAttribute(k, v);
     return r;
   };
-  const bar = (v) => v ? Math.max(3, v / max * 96) : 1;
-  $('chart').replaceChildren(...masuk.flatMap((v, i) => {
+  const bar = (v) => v ? Math.max(4, v / max * 96) : 0;
+  $('chart').replaceChildren(...inW.flatMap((v, i) => {
     const hit = rect('hit', i * w, w, 100);
-    hit.onclick = () => { $('day').textContent = `Tanggal ${i + 1}: masuk ${rp(v)}, ditarik ${rp(keluar[i])}`; };
-    return [rect('in', i * w + 1, w / 2 - 1, bar(v)), rect('out', i * w + w / 2, w / 2 - 1, bar(keluar[i])), hit];
+    hit.onclick = () => { $('day').textContent = `Tanggal ${names[i]}: masuk ${rp(v)}, ditarik ${rp(outW[i])}`; };
+    const x = i * w + w / 2;
+    return [rect('in', x - 17, 16, bar(v)), rect('out', x + 1, 16, bar(outW[i])), hit];
   }));
 }
 
