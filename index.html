@@ -116,20 +116,21 @@
         /* Gerbang login */
         .gate { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(ellipse at 50% 0%, #1d3443 0%, var(--ink) 65%); }
         .gate[hidden] { display: none; }
-        .gate-card { width: 100%; max-width: 380px; padding: 40px 30px 28px; border-radius: 26px; background: linear-gradient(180deg, var(--surface), #0f1c26); border: 1px solid rgba(230, 201, 138, .25); border-top: 3px solid var(--sand); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; animation: naik .6s ease-out both; }
+        .gate-card { width: 100%; max-width: 440px; padding: 32px 26px 22px; border-radius: 26px; background: linear-gradient(180deg, var(--surface), #0f1c26); border: 1px solid rgba(230, 201, 138, .25); border-top: 3px solid var(--sand); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: naik .6s ease-out both; }
         @keyframes naik { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-        .logo { width: 88px; height: 88px; border-radius: 24px; object-fit: cover; }
-        .gate h2 { font-family: 'Fraunces', serif; font-weight: 800; font-size: 2.1rem; margin-top: 8px; }
+        .logo { width: 68px; height: 68px; border-radius: 24px; object-fit: cover; }
+        .gate h2 { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.8rem; margin-top: 2px; }
         .gate h2 span { color: var(--sand); }
-        .gate p { color: var(--muted); font-size: 1rem; line-height: 1.55; }
-        .gate .note { font-size: .8rem; width: 100%; padding-top: 16px; margin-top: 6px; border-top: 1px solid var(--line); }
-        .gate button { width: 100%; min-height: 56px; margin-top: 10px; font-size: 1.02rem; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; background: var(--sand); color: var(--ink); font: 700 .95rem Inter, sans-serif; cursor: pointer; position: relative; overflow: hidden; transition: transform .15s; }
+        .gate p { color: var(--muted); font-size: .92rem; line-height: 1.5; }
+        .gate .note { font-size: .76rem; width: 100%; padding-top: 12px; margin-top: 0; border-top: 1px solid var(--line); }
+        .gate button { width: 100%; min-height: 50px; margin-top: 6px; font-size: 1.02rem; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; background: var(--sand); color: var(--ink); font: 700 .95rem Inter, sans-serif; cursor: pointer; position: relative; overflow: hidden; transition: transform .15s; }
         .gate button::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 50%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); animation: kilau 3.2s ease-in-out infinite; }
         .gate button:active { transform: scale(.98); }
         @keyframes kilau { 0%, 60% { left: -60%; } 100% { left: 130%; } }
         .gg { width: 20px; height: 20px; flex: 0 0 20px; display: block; }
         @media (prefers-reduced-motion: reduce) { .gate-card, .gate button::after { animation: none; } }
         .gate .err { color: var(--rust, #f08a7a); font-size: .82rem; min-height: 1em; }
+        .gate .err:empty { display: none; }
         /* Form login email & password */
         .gate .auth-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-top: 4px; border-radius: 14px; background: rgba(230, 201, 138, .08); border: 1px solid var(--line); }
         .gate .auth-tabs button { width: auto; min-height: 42px; margin: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 600 .9rem Inter, sans-serif; cursor: pointer; }
@@ -137,17 +138,26 @@
         .gate .auth-tabs button.on { background: var(--sand); color: var(--ink); }
         .auth-form { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
         .auth-form[hidden] { display: none; }
-        .auth-form label { font-size: .8rem; color: var(--muted); margin-top: 4px; }
-        .auth-form input { width: 100%; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--ink); color: var(--text); font: 500 .95rem Inter, sans-serif; }
+        .auth-form label { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+        .auth-form input { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--ink); color: var(--text); font: 500 .95rem Inter, sans-serif; }
         .auth-form input::placeholder { color: #5d6c79; }
         .auth-form input:focus { outline: 2px solid var(--sand); outline-offset: -1px; }
         .auth-form .field[hidden] { display: none; }
-        .gate .auth-form button { margin-top: 10px; }
+        .gate .auth-form button { margin-top: 2px; }
         .gate .auth-form button:disabled { opacity: .6; cursor: default; }
         .divider { width: 100%; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .78rem; }
         .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-        .gate .notice { width: 100%; text-align: left; font-size: .82rem; line-height: 1.55; color: var(--text); padding: 12px 14px; border-radius: 14px; background: rgba(230, 201, 138, .1); border: 1px solid rgba(230, 201, 138, .35); border-left: 3px solid var(--copper); }
-        .gate .notice b { color: var(--sand); }
+        .gate-card { position: relative; }
+        .auth-loading { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 26px; background: linear-gradient(180deg, var(--surface), #0f1c26); }
+        .auth-loading.show { display: flex; }
+        .auth-anim { width: 160px; height: 160px; }
+        .auth-loading p { color: var(--sand); font-size: .92rem; font-weight: 600; letter-spacing: .2px; }
+        .gate .notice { width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(217, 130, 75, .18), rgba(230, 201, 138, .06)); border: 1px solid rgba(217, 130, 75, .4); }
+        .gate .notice-icon { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 1px; }
+        .gate .notice-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--copper); stroke-width: 2; stroke-linecap: round; }
+        .gate .notice-text { display: flex; flex-direction: column; gap: 2px; }
+        .gate .notice-text b { color: var(--sand); font-size: .92rem; font-weight: 700; }
+        .gate .notice-text span { color: var(--text); font-size: .85rem; line-height: 1.5; opacity: .85; }
     </style>
 </head>
 <body>
@@ -158,7 +168,11 @@
         <h2>NEV<span>.</span> Merchant</h2>
         <p>Masuk atau buat akun untuk melihat saldo dan melanjutkan.</p>
         <div class="notice" role="note">
-            <b>Perhatian:</b> jika masuk lewat aplikasi kami, sebaiknya gunakan <b>email dan password</b>, bukan login Google. Gunakan email yang ada di HP kamu. Password boleh dibuat sederhana asalkan kamu ingat (minimal 6 karakter).
+            <span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 7.5v.5"/></svg></span>
+            <div class="notice-text">
+                <b>Disarankan masuk dengan email &amp; password</b>
+                <span>Jangan pakai Google. Gunakan email yang aktif di HP kamu. Password boleh sederhana, asal kamu ingat.</span>
+            </div>
         </div>
         <div class="auth-tabs" role="tablist">
             <button type="button" id="tabLogin" class="on" role="tab">Masuk</button>
@@ -178,6 +192,10 @@
         <div class="divider">atau</div>
         <button type="button" id="gateLogin"><svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6C12.3 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.1 5.3-4.5 6.9l7.2 5.6c4.2-3.9 6.6-9.6 6.6-16.5z"/><path fill="#FBBC05" d="M10.4 28.8c-.5-1.4-.8-2.9-.8-4.8s.3-3.4.8-4.8l-7.8-6C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.2-5.6c-2 1.4-4.7 2.2-8.7 2.2-6.3 0-11.7-4.2-13.6-9.9l-7.8 6C6.5 42.6 14.6 48 24 48z"/></svg>Masuk dengan Google</button>
         <p class="err" id="gateErr"></p>
+        <div class="auth-loading" id="authLoading" aria-live="polite">
+            <div class="auth-anim" id="authAnim" aria-hidden="true"></div>
+            <p id="authLoadingText">Memverifikasi akun...</p>
+        </div>
         <p class="note">Akunmu hanya dipakai untuk masuk dan mencatat riwayat transaksimu.</p>
     </div>
 </div>
@@ -315,6 +333,7 @@
         this.classList.remove('spin'); void this.offsetWidth; this.classList.add('spin');
     });
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, get, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
@@ -332,10 +351,23 @@ const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(n) || 0);
 const frameBeranda = $('frame-beranda');
 let started = false, user = null, admin = false, tx = null, wd = null, stops = [];
 
+// Animasi loading (format Lottie JSON, sama dengan loading.json)
+const LOADING_ANIM = {"v":"5.7.4","fr":30,"ip":0,"op":60,"w":200,"h":200,"nm":"NEV Loading","ddd":0,"assets":[],"layers":[{"ddd":0,"ind":1,"ty":4,"nm":"Cincin","sr":1,"ks":{"o":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":30,"s":[100],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":60,"s":[0]}]},"r":{"a":0,"k":0},"p":{"a":0,"k":[100,100]},"a":{"a":0,"k":[0,0]},"s":{"a":1,"k":[{"t":0,"s":[40,40],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":30,"s":[100,100],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":60,"s":[40,40]}]}},"ao":0,"shapes":[{"ty":"gr","nm":"Grup","it":[{"d":1,"ty":"el","nm":"Elips","s":{"a":0,"k":[160,160]},"p":{"a":0,"k":[0,0]}},{"ty":"st","nm":"Garis","c":{"a":0,"k":[0.851,0.51,0.294,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":4},"lc":2,"lj":2},{"ty":"tr","nm":"Transformasi","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0}}]}],"ip":0,"op":60,"st":0,"bm":0},{"ddd":0,"ind":2,"ty":4,"nm":"Titik 1","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":1,"k":[{"t":0,"s":[70,100],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":14,"s":[70,70],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":28,"s":[70,100],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":60,"s":[70,100]}]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Grup","it":[{"d":1,"ty":"el","nm":"Elips","s":{"a":0,"k":[22,22]},"p":{"a":0,"k":[0,0]}},{"ty":"fl","nm":"Isi","c":{"a":0,"k":[0.902,0.788,0.541,1]},"o":{"a":0,"k":100},"r":1},{"ty":"tr","nm":"Transformasi","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0}}]}],"ip":0,"op":60,"st":0,"bm":0},{"ddd":0,"ind":3,"ty":4,"nm":"Titik 2","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":1,"k":[{"t":6,"s":[100,100],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":20,"s":[100,70],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":34,"s":[100,100],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":60,"s":[100,100]}]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Grup","it":[{"d":1,"ty":"el","nm":"Elips","s":{"a":0,"k":[22,22]},"p":{"a":0,"k":[0,0]}},{"ty":"fl","nm":"Isi","c":{"a":0,"k":[0.851,0.51,0.294,1]},"o":{"a":0,"k":100},"r":1},{"ty":"tr","nm":"Transformasi","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0}}]}],"ip":0,"op":60,"st":0,"bm":0},{"ddd":0,"ind":4,"ty":4,"nm":"Titik 3","sr":1,"ks":{"o":{"a":0,"k":100},"r":{"a":0,"k":0},"p":{"a":1,"k":[{"t":12,"s":[130,100],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":26,"s":[130,70],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":40,"s":[130,100],"i":{"x":[0.42,0.42],"y":[1,1]},"o":{"x":[0.58,0.58],"y":[0,0]}},{"t":60,"s":[130,100]}]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]}},"ao":0,"shapes":[{"ty":"gr","nm":"Grup","it":[{"d":1,"ty":"el","nm":"Elips","s":{"a":0,"k":[22,22]},"p":{"a":0,"k":[0,0]}},{"ty":"fl","nm":"Isi","c":{"a":0,"k":[0.902,0.788,0.541,1]},"o":{"a":0,"k":100},"r":1},{"ty":"tr","nm":"Transformasi","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100},"sk":{"a":0,"k":0},"sa":{"a":0,"k":0}}]}],"ip":0,"op":60,"st":0,"bm":0}]};
+let lottieAnim = null;
+function showAuthLoading(on, text) {
+  $('authLoading').classList.toggle('show', on);
+  if (text) $('authLoadingText').textContent = text;
+  if (!on) { if (lottieAnim) lottieAnim.stop(); return; }
+  if (!lottieAnim && window.lottie) {
+    lottieAnim = lottie.loadAnimation({ container: $('authAnim'), renderer: 'svg', loop: true, autoplay: true, animationData: LOADING_ANIM });
+  } else if (lottieAnim) { lottieAnim.play(); }
+}
+
 $('gateLogin').onclick = async () => {
   $('gateErr').textContent = '';
+  showAuthLoading(true, 'Membuka Google...');
   try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (e) { $('gateErr').textContent = 'Gagal masuk: ' + (e.code || e.message); }
+  catch (e) { showAuthLoading(false); $('gateErr').textContent = 'Gagal masuk: ' + (e.code || e.message); }
 };
 
 // Login & daftar dengan email + password
@@ -377,6 +409,7 @@ $('authForm').onsubmit = async (e) => {
 
   const btn = $('authSubmit');
   btn.disabled = true;
+  showAuthLoading(true, authMode === 'register' ? 'Membuat akun...' : 'Memverifikasi akun...');
   try {
     if (authMode === 'register') {
       pendingName = name; // dipakai saat mencatat akun di database
@@ -386,6 +419,7 @@ $('authForm').onsubmit = async (e) => {
       await signInWithEmailAndPassword(auth, email, pass);
     }
   } catch (err) {
+    showAuthLoading(false);
     $('gateErr').textContent = AUTH_ERR[err.code] || ('Gagal: ' + (err.code || err.message));
   } finally {
     btn.disabled = false;
@@ -413,6 +447,7 @@ onAuthStateChanged(auth, async (u) => {
     return;
   }
 
+  showAuthLoading(false);
   $('gate').hidden = true;
   if (!started) {
     started = true;
