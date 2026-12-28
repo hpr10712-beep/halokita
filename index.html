@@ -100,6 +100,7 @@
         @media (prefers-reduced-motion: reduce) { .nav-item svg { transition: none; } }
         /* Muat ulang */
         .head-right { display: flex; align-items: center; gap: 12px; }
+        html.in-app .app-header { padding-top: 14px; }
         #refresh { width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; border-radius: 12px; color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
         #refresh:active { background: rgba(230,201,138,.12); color: var(--sand); }
         #refresh:focus-visible { outline: 2px solid var(--sand); }
@@ -153,6 +154,8 @@
         .auth-anim { width: 160px; height: 160px; }
         .auth-loading p { color: var(--sand); font-size: .92rem; font-weight: 600; letter-spacing: .2px; }
         .gate .notice { width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(217, 130, 75, .18), rgba(230, 201, 138, .06)); border: 1px solid rgba(217, 130, 75, .4); }
+        .gate .notice { display: none; }
+        html.in-app .gate .notice { display: flex; }
         .gate .notice-icon { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 1px; }
         .gate .notice-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--copper); stroke-width: 2; stroke-linecap: round; }
         .gate .notice-text { display: flex; flex-direction: column; gap: 2px; }
@@ -240,6 +243,10 @@
 </div>
 
 <script>
+    // Median menambahkan 'median' (atau 'gonative' untuk aplikasi lama) ke user agent
+    const isMedianApp = /median|gonative/i.test(navigator.userAgent) || typeof window.median !== 'undefined' || typeof window.gonative !== 'undefined';
+    document.documentElement.classList.toggle('in-app', isMedianApp);
+
     const tabs = {
         beranda: { frame: 'frame-beranda', name: 'Beranda' },
         bayar: { frame: 'frame-bayar', name: 'Bayar' },
