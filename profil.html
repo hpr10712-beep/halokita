@@ -76,6 +76,17 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 .menu.grid a{flex-direction:column;justify-content:center;gap:8px;margin:0;padding:16px 8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:.9rem}
 .menu.grid a::after{content:none}
 .menu.grid svg{width:26px;height:26px;fill:none;stroke:var(--sand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Kode login APK */
+#apk{text-align:center}
+.tier{display:inline-block;margin-top:8px;padding:3px 14px;border-radius:99px;background:linear-gradient(135deg,#f3dba0 0%,#e6c98a 50%,#b8892e 100%);color:var(--ink);font-weight:800;font-size:.75rem;letter-spacing:.06em}
+#subs h2{font-size:1.1rem;margin-bottom:6px}
+#subs .muted{font-size:.88rem}
+.plan{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.plan b{color:var(--sand)}
+.plan small{display:block;color:var(--muted);margin-top:2px;font-size:.82rem}
+.plan button{margin-top:10px;min-height:42px;font-size:.88rem}
+#apk .muted{font-size:.85rem}
+.apk-code{font:800 2rem Fraunces,serif;color:var(--sand);letter-spacing:.15em;margin-top:6px;font-variant-numeric:tabular-nums;user-select:all}
 </style>
 </head>
 <body>
@@ -92,7 +103,18 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
     <h2 id="name"></h2>
     <p class="muted" id="mail"></p>
     <span class="role" id="role"></span>
+    <span class="tier" id="tier" hidden></span>
     <button class="ghost" id="logout" type="button">Keluar</button>
+  </section>
+  <section class="card center" id="apk" hidden>
+    <p class="muted">Kode login APK kamu</p>
+    <div class="apk-code" id="apkCode">...</div>
+  </section>
+  <section class="card" id="subs" hidden>
+    <h2>Langganan</h2>
+    <p class="muted" id="subStatus">Memuat...</p>
+    <div id="plans"></div>
+    <p id="subMsg" class="muted" style="margin-top:8px;text-align:center"></p>
   </section>
   <section class="card" id="income" hidden>
     <h2 id="chartTitle">Dana bulan ini</h2>
@@ -104,6 +126,10 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
   <h3>Menu</h3>
   <nav class="card menu grid">
     <a href="beranda.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Beranda</span></a><a href="bayar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Bayar</span></a><a href="riwayat.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Riwayat</span></a><a href="withdraw.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l12-4v4M15 13h3"/></svg><span>Withdraw</span></a>
+  </nav>
+  <h3>Menu Aplikasi</h3>
+  <nav class="card menu">
+    <a id="apkLink" target="_blank" rel="noopener"><span>Download APK<small>Unduh aplikasi NEV Merchant</small></span></a>
   </nav>
   <h3>Bantuan</h3>
   <nav class="card menu">
@@ -122,7 +148,7 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 </main>
 <script type="module">
 import { initializeApp } from "firebase-app";
-import { getDatabase, ref, get, set, onValue, query, orderByChild, equalTo } from "firebase-database";
+import { getDatabase, ref, get, set, update, onValue, query, orderByChild, equalTo } from "firebase-database";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "firebase-auth";
 
 const app = initializeApp({
@@ -145,6 +171,71 @@ $('login').onclick = async () => {
 $('logout').onclick = () => signOut(auth);
 
 const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
+
+// Isi link download APK di sini. Selama kosong, menu menampilkan keterangan belum tersedia.
+const APK_URL = '';
+if (APK_URL) $('apkLink').href = APK_URL;
+else { $('apkLink').removeAttribute('href'); $('apkLink').querySelector('small').textContent = 'Link download belum tersedia'; }
+
+// Kode login APK: format MY + 4 karakter acak, misalnya MY6XX7. Dibuat sekali per akun.
+const APK_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const makeApkCode = () => 'MY' + Array.from({ length: 4 }, () => APK_CHARS[Math.floor(Math.random() * APK_CHARS.length)]).join('');
+async function ensureApkCode(uid) {
+  const existing = await get(ref(db, `users/${uid}/apkCode`));
+  if (existing.exists()) return existing.val();
+  // Tidak membaca apkCodes (dikunci aturan). Kode yang sudah dipakai akan ditolak
+  // oleh aturan tulis (!data.exists()), jadi coba kode lain.
+  for (let i = 0; i < 5; i++) {
+    const code = makeApkCode();
+    try {
+      await update(ref(db), { [`apkCodes/${code}`]: uid, [`users/${uid}/apkCode`]: code });
+      return code;
+    } catch (e) {
+      if (e.code !== 'PERMISSION_DENIED') throw e;
+    }
+  }
+  throw new Error('gagal membuat kode, coba muat ulang');
+}
+// Langganan. Harga dan masa berlaku juga dicek di server (buySubscription).
+const SUB_URL = '';
+const PLANS_UI = [
+  { key: 'vip', label: 'VIP', price: 1500, days: 7, perks: 'Bebas biaya admin penarikan' },
+  { key: 'vvip', label: 'VVIP', price: 3500, days: 30, perks: 'Bebas biaya admin penarikan' },
+  { key: 'supreme', label: 'SUPREME', price: 15000, days: 365, perks: 'Bebas biaya admin, prioritas bayar dan tarik' },
+];
+let subStop = null, subInfo = null, subTimer = null;
+const subMsg = (t) => { $('subMsg').textContent = t; };
+const fmtDate = (ms) => new Date(ms).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+function remainingText(exp) {
+  const ms = exp - Date.now();
+  const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
+  return d ? `${d} hari ${h} jam` : h ? `${h} jam ${m} menit` : `${m} menit`;
+}
+function renderSub() {
+  const active = !!subInfo && subInfo.expiresAt > Date.now();
+  $('tier').hidden = !active;
+  if (active) $('tier').textContent = subInfo.label;
+  $('subStatus').textContent = active
+    ? `Aktif: ${subInfo.label}. Sisa ${remainingText(subInfo.expiresAt)}, berakhir ${fmtDate(subInfo.expiresAt)}.`
+    : 'Belum ada langganan aktif.';
+}
+$('plans').innerHTML = PLANS_UI.map(p =>
+  `<div class="plan"><div><b>${p.label}</b> · ${rp(p.price)} · ${p.days} hari</div><small>${p.perks}</small><button type="button" data-plan="${p.key}">Beli ${p.label}</button></div>`).join('');
+$('plans').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-plan]'); if (!b || !auth.currentUser) return;
+  const plan = PLANS_UI.find(p => p.key === b.dataset.plan);
+  if (!SUB_URL) return subMsg('Pembelian langganan belum diaktifkan.');
+  if (!confirm(`Beli ${plan.label} seharga ${rp(plan.price)}? Saldo NEV Merchant akan dipotong.`)) return;
+  subMsg('Memproses...');
+  try {
+    const token = await auth.currentUser.getIdToken();
+    const res = await fetch(SUB_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ plan: plan.key }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'gagal membeli langganan');
+    subMsg(`${plan.label} aktif.`);
+  } catch (err) { subMsg('Gagal: ' + err.message); }
+});
+
 let stops = [], txData = null, wdData = null;
 function drawChart(uid) {
   if (!txData || !wdData) return;
@@ -200,7 +291,15 @@ onAuthStateChanged(auth, async (u) => {
   $('guest').hidden = !!u;
   $('account').hidden = !u;
   $('admin').hidden = true;
+  $('apk').hidden = !u;
+  subStop?.(); subStop = null; subInfo = null;
+  $('subs').hidden = !u;
+  if (u) subStop = onValue(ref(db, 'users/' + u.uid + '/subscription'), s => { subInfo = s.val(); renderSub(); }, () => { $('subStatus').textContent = 'Langganan gagal dimuat.'; });
+  clearInterval(subTimer); subTimer = setInterval(renderSub, 60000);
   if (!u) return;
+  ensureApkCode(u.uid)
+    .then(code => { if (auth.currentUser?.uid === u.uid) $('apkCode').textContent = code; })
+    .catch(e => { $('apkCode').textContent = '-'; say('Kode APK gagal dimuat: ' + (e.code || e.message)); });
   $('name').textContent = u.displayName || 'Pengguna';
   $('mail').textContent = u.email || '';
   $('role').textContent = 'Pelanggan';
