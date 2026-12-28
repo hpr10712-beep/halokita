@@ -19,28 +19,31 @@
             --text: #f2ece0;
             --muted: #98a6b3;
             --sand: #e6c98a;
+            /* Satuan header: ukuran dirancang untuk lebar 560px, lalu mengecil proporsional di layar lebih sempit */
+            --u: 1px;
             --copper: #d9824b;
             --nav-h: 68px;
         }
         html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--text); font-family: 'Inter', sans-serif; }
+        #stage { position: absolute; left: 0; top: 0; width: 560px; transform-origin: 0 0; overflow: hidden; }
 
         .app { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--ink); }
 
         .app-header {
             display: grid; grid-template-columns: auto 1px minmax(0, 1fr) 1px minmax(0, 1fr) 1px minmax(0, 1.3fr); align-items: stretch;
-            padding: 0 6px; margin: calc(2px + env(safe-area-inset-top, 0px)) 10px 0;
-            width: calc(100% - 20px); border-radius: 26px; flex-shrink: 0;
+            padding: 0 calc(6 * var(--u)); margin: calc(2px + env(safe-area-inset-top, 0px)) calc(10 * var(--u)) 0;
+            width: calc(100% - 2 * calc(10 * var(--u))); border-radius: calc(26 * var(--u)); flex-shrink: 0;
             border: 1px solid rgba(230, 201, 138, .2);
             background: rgba(21, 36, 47, .82);
             -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
         }
         /* Di APK, ruang status bar sudah ditangani aplikasi: jangan tambahkan jarak lagi */
         html.in-app .app-header { margin-top: 2px; }
-        .brand { display: flex; align-items: center; gap: 7px; padding: 0 10px; min-height: 66px; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.2px; color: var(--text); white-space: nowrap; }
-        .sep { width: 1px; margin: 14px 0; background: rgba(230, 201, 138, .22); }
+        .brand { display: flex; align-items: center; gap: calc(7 * var(--u)); padding: 0 calc(10 * var(--u)); min-height: calc(66 * var(--u)); font-family: 'Fraunces', serif; font-weight: 800; font-size: calc(17 * var(--u)); letter-spacing: -0.2px; color: var(--text); white-space: nowrap; }
+        .sep { width: 1px; margin: calc(14 * var(--u)) 0; background: rgba(230, 201, 138, .22); }
         .brand span { color: var(--sand); }
-        .brand-logo { width: 30px; height: 30px; border-radius: 9px; object-fit: cover; }
-        .page-name { font-size: 0.74rem; color: var(--muted); font-weight: 500; display: flex; align-items: center; justify-content: center; height: 34px; margin: 16px 6px; padding: 0 4px; border-radius: 12px; background: rgba(230, 201, 138, .06); border: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .brand-logo { width: calc(30 * var(--u)); height: calc(30 * var(--u)); border-radius: calc(9 * var(--u)); object-fit: cover; }
+        .page-name { font-size: calc(12 * var(--u)); color: var(--muted); font-weight: 500; display: flex; align-items: center; justify-content: center; height: calc(34 * var(--u)); margin: calc(16 * var(--u)) calc(6 * var(--u)); padding: 0 calc(4 * var(--u)); border-radius: calc(12 * var(--u)); background: rgba(230, 201, 138, .06); border: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .content { flex: 1; position: relative; overflow: hidden; }
         .frame { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: none; background: var(--ink); }
@@ -106,20 +109,20 @@
         @media (prefers-reduced-motion: reduce) { .nav-item svg { transition: none; } }
         /* Muat ulang */
         .head-right { display: contents; }
-        #refresh { height: 34px; margin: 16px 6px; padding: 0 4px; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; background: rgba(230,201,138,.1); border: 1px solid rgba(230,201,138,.35); border-radius: 14px; color: var(--sand); font: 700 .72rem Inter, sans-serif; cursor: pointer; transition: background .2s, color .2s; }
+        #refresh { height: calc(34 * var(--u)); margin: calc(16 * var(--u)) calc(6 * var(--u)); padding: 0 calc(4 * var(--u)); min-width: 0; display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--u)); background: rgba(230,201,138,.1); border: 1px solid rgba(230,201,138,.35); border-radius: calc(12 * var(--u)); color: var(--sand); font: 700 calc(12 * var(--u)) Inter, sans-serif; cursor: pointer; transition: background .2s, color .2s; }
         #refresh:active { background: rgba(230,201,138,.22); }
         #refresh:focus-visible { outline: 2px solid var(--sand); }
-        #refresh svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        #refresh svg { width: calc(13 * var(--u)); height: calc(13 * var(--u)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         #refresh.spin svg { animation: putar .6s cubic-bezier(.4,0,.2,1); }
         @keyframes putar { to { transform: rotate(360deg); } }
         /* Saldo di header */
-        .bal { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; height: 34px; margin: 16px 6px; padding: 2px 8px; border-radius: 12px; white-space: nowrap; color: #0e1a24; background: linear-gradient(135deg, #f8e7a6 0%, #e6c98a 45%, #b8892e 100%); border: 1px solid rgba(255, 240, 190, .7); box-shadow: 0 6px 16px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; }
+        .bal { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; height: calc(34 * var(--u)); margin: calc(16 * var(--u)) calc(6 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); border-radius: calc(12 * var(--u)); white-space: nowrap; color: #0e1a24; background: linear-gradient(135deg, #f8e7a6 0%, #e6c98a 45%, #b8892e 100%); border: 1px solid rgba(255, 240, 190, .7); box-shadow: 0 6px 16px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; }
         .bal::after { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, .16) 50%, transparent 70%); pointer-events: none; }
         .bal small { line-height: 1; font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(14, 26, 36, .7); font-weight: 700; }
-        .bal b { font: 800 .85rem/1.1 Inter, sans-serif; color: #0e1a24; }
-        .bal-row { display: flex; align-items: center; gap: 7px; }
-        #eye { width: 22px; height: 22px; padding: 0; border: 0; background: none; color: #0e1a24; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
-        #eye svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .bal b { font: 800 calc(13.6 * var(--u))/1.1 Inter, sans-serif; color: #0e1a24; }
+        .bal-row { display: flex; align-items: center; gap: calc(7 * var(--u)); }
+        #eye { width: calc(22 * var(--u)); height: calc(22 * var(--u)); padding: 0; border: 0; background: none; color: #0e1a24; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+        #eye svg { width: calc(17 * var(--u)); height: calc(17 * var(--u)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .bal[hidden] { display: none !important; }
         /* Gerbang login */
         .gate { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(ellipse at 50% 0%, #1d3443 0%, var(--ink) 65%); }
@@ -171,6 +174,7 @@
     </style>
 </head>
 <body>
+<div id="stage">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i3" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#e3e9ef"/><stop offset="1" stop-color="#7f909f"/></linearGradient><linearGradient id="i3on" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#d9824b"/></linearGradient></defs></svg>
 <div class="gate" id="gate" hidden>
     <div class="gate-card">
@@ -249,11 +253,22 @@
         </button>
     </nav>
 </div>
+</div>
 
 <script>
     // Median menambahkan 'median' (atau 'gonative' untuk aplikasi lama) ke user agent
     const isMedianApp = /median|gonative/i.test(navigator.userAgent) || typeof window.median !== 'undefined' || typeof window.gonative !== 'undefined';
     document.documentElement.classList.toggle('in-app', isMedianApp);
+
+    // Seluruh tampilan dirancang untuk lebar 560px, lalu diskalakan ke lebar layar agar susunannya selalu sama.
+    function fitStage() {
+        const s = window.innerWidth / 560;
+        const st = document.getElementById('stage');
+        st.style.transform = 'scale(' + s + ')';
+        st.style.height = (window.innerHeight / s) + 'px';
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
 
     const tabs = {
         beranda: { frame: 'frame-beranda', name: 'Beranda' },
