@@ -69,6 +69,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .seg button.on small{color:var(--ink)}
 .seg button.on i{background:var(--ink)}
 .seg button.on::after{content:'✓';border-color:var(--ink);background:var(--ink);color:var(--sand);font:700 .75rem/16px Inter,sans-serif;text-align:center}
+#popular button{justify-content:center;min-height:56px}
 </style>
 </head>
 <body>
@@ -174,24 +175,34 @@ const WALLETS = ['DANA', 'GoPay', 'ShopeePay'];
 const POPULAR = ['BCA', 'BRI', 'Bank Mandiri', 'BNI', 'SMBC Indonesia', 'CIMB Niaga'];
 const BANKS = `Allo Bank|Amar Bank|BANK ACEH|BANK ACEH SYARIAH|BANK ANTARDAERAH|BANK ANZ INDONESIA|BANK BNP PARIBAS INDONESIA|BANK BRI SYARIAH|BANK BUKOPIN SYARIAH|BANK BUMI ARTA|BANK DINAR INDONESIA|BANK EKONOMI RAHARJA|BANK HANA|BANK IBK INDONESIA|BANK ICBC INDONESIA|BANK JABAR BANTEN SYARIAH|BANK JAGO|BANK JAGO SYARIAH|BANK KALIMANTAN TENGAH|BANK KB BUKOPIN|BANK MAYBANK SYARIAH|BANK MAYORA|BANK MNC INTERNASIONAL|BANK NAGARI|BANK NAGARI SYARIAH|BANK NANO SYARIAH|BANK NATIONAL NOBU|BANK NUSANTARA PARAHYANGAN|BANK OCBC NISP SYARIAH|BANK OF AMERICA|BANK OF CHINA LIMITED|BANK OF INDIA INDONESIA|BANK OKE INDONESIA|BANK PERMATA SYARIAH|BANK QNB INDONESIA|BANK RABOBANK INTERNATIONAL INDONESIA|BANK RAYA INDONESIA|BANK SEABANK INDONESIA|BANK SYARIAH NASIONAL|BCA|BCA Syariah|BJB BPD JAWA BARAT DAN BANTEN|BNI|BNI SYARIAH|BPD BALI|BPD BANTEN|BPD BENGKULU|BPD DIY|BPD DIY UUS|BPD JAMBI|BPD JAMBI SYARIAH|BPD JAWA TENGAH|BPD JAWA TENGAH SYARIAH|BPD JAWA TIMUR|BPD JAWA TIMUR SYARIAH|BPD KALIMANTAN BARAT|BPD KALIMANTAN BARAT SYARIAH|BPD KALIMANTAN SELATAN|BPD KALIMANTAN SELATAN SYARIAH|BPD KALIMANTAN TIMUR|BPD KALIMANTAN TIMUR DAN KALIMANTAN UTARA SYARIAH|BPD LAMPUNG|BPD MALUKU|BPD NUSA TENGGARA BARAT|BPD NUSA TENGGARA TIMUR|BPD PAPUA|BPD RIAU KEPRI|BPD SULAWESI SELATAN DAN SULAWESI BARAT|BPD SULAWESI SELATAN DAN SULAWESI BARAT SYARIAH|BPD SULAWESI TENGAH|BPD SULAWESI TENGGARA|BPD SULAWESI UTARA SULUTGO|BPD SUMATERA SELATAN DAN BANGKA BELITUNG|BPD SUMATERA SELATAN DAN BANGKA BELITUNG SYARIAH|BPD SUMATERA UTARA|BPD SUMATERA UTARA SYARIAH|BRI|BSI|BTN|BTPN Syariah|Bank Aladin Syariah|Bank Artha Graha Internasional|Bank Capital|Bank Ganesha|Bank INA|Bank Index|Bank Jakarta|Bank Jakarta Syariah|Bank Jasa Jakarta|Bank MAS|Bank Mandiri|Bank Mandiri Taspen|Bank Maspion|Bank Mayapada|Bank Mega|Bank Mega Syariah|Bank Mestika|Bank Mizuho|Bank Muamalat|Bank Neo Commerce|Bank Resona Perdania|Bank Sampoerna|Bank Sinarmas|Bank Victoria|Bank Woori Saudara|CCB Indonesia|CENTRATAMA NASIONAL BANK|CIMB Niaga|CIMB Niaga Syariah|CITIBANK N.A.|CTBC Indonesia|DBS INDONESIA BANK|DEUTSCHE BANK AG|Danamon|Danamon Syariah|HSBC THE HONGKONG & SHANGHAI BANKING CORP|J Trust Bank|JPMorgan Chase Bank|Krom|MAYBANK|MUFJ THE BANK OF TOKYO MITSUBISHI UFJ LTD|Midtrans|OCBC NISP BANK|PANIN BANK|PANIN SYARIAH BANK|PERMATA BANK|PRIMA MASTER BANK|SBI Indonesia|SMBC Indonesia|STANDARD CHARTERED BANK|SUPERBANK|Shinhan Bank|UOB INDONESIA BANK|blu by BCA Digital`.split('|');
 
+// Tambahkan satu baris di sini setiap kali mengunggah logo baru.
+const LOGOS = {
+  'dana': 'dana.png',
+  'gopay': 'gopay.png',
+  'shopeepay': 'shopeepay.png',
+};
+
 let method = '', bank = '';
 const minFor = () => method === 'Bank' ? 100000 : MIN;
 
 // Ikon: pakai logo/<nama>.png kalau ada, kalau tidak tampil inisial.
 function item(name) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.name = name;
+  const text = Object.assign(document.createElement('span'), { textContent: name });
+  if (!WALLETS.includes(name)) { b.append(text); return b; } // bank: nama saja
   const logo = document.createElement('span'); logo.className = 'logo';
   const words = name.replace(/^(bank|bpd) /i, '').split(' ');
   logo.textContent = (words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 3)).toUpperCase();
   logo.style.background = `hsl(${[...name].reduce((n, c) => n * 31 + c.charCodeAt(0) >>> 0, 7) % 360} 55% 38%)`;
-  const img = new Image(); img.alt = ''; img.loading = 'lazy';
-  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  // Cari di folder utama dulu, lalu folder logo/.
-  const paths = ['', 'logo/'].flatMap(dir => ['png', 'jpg', 'jpeg', 'webp', 'svg'].map(t => `${dir}${slug}.${t}`));
-  img.onerror = () => paths.length ? img.src = paths.shift() : img.remove();
-  img.src = paths.shift();
-  logo.append(img);
-  b.append(logo, Object.assign(document.createElement('span'), { textContent: name }));
+  // Hanya minta file yang terdaftar, supaya server tidak dibanjiri permintaan.
+  const file = LOGOS[name.toLowerCase().replace(/[^a-z0-9]+/g, '-')];
+  if (file) {
+    const img = new Image(); img.alt = ''; img.loading = 'lazy';
+    img.onerror = () => img.remove();
+    img.src = file;
+    logo.append(img);
+  }
+  b.append(logo, text);
   return b;
 }
 
