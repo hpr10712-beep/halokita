@@ -138,6 +138,14 @@
         .gate .tab { width: auto; min-height: 40px; margin: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 600 .92rem Inter, sans-serif; cursor: pointer; box-shadow: none; }
         .gate .tab.on { background: var(--sand); color: var(--ink); }
         .gate .tab::after { display: none; }
+        .gate .linkbtn { width: auto; min-height: 0; margin: 0; padding: 0; align-self: flex-end; background: none; border: 0; box-shadow: none; color: var(--sand); font: 600 .85rem Inter, sans-serif; cursor: pointer; }
+        .gate .linkbtn::after { display: none; }
+        .help-box { width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px; background: var(--ink); border: 1px solid var(--line); font-size: .84rem; color: var(--muted); }
+        .help-box > b { color: var(--text); display: block; margin-bottom: 4px; }
+        .help-box ol { padding-left: 18px; display: grid; gap: 4px; margin: 6px 0 8px; }
+        .help-box ol b { color: var(--text); }
+        .help-box p { font-size: .84rem; }
+        .help-box a { color: var(--sand); }
     </style>
 </head>
 <body>
@@ -156,8 +164,20 @@
             <input type="password" id="gPass" placeholder="Kata sandi (min. 6 karakter)" autocomplete="current-password" required />
             <input type="password" id="gPass2" class="signup-only" placeholder="Ulangi kata sandi" autocomplete="new-password" hidden />
             <button type="submit" id="gateSubmit">Masuk</button>
+            <button type="button" class="linkbtn" id="gateForgot">Lupa kata sandi?</button>
         </form>
         <p class="err" id="gateErr"></p>
+        <div class="help-box" id="gateHelp" hidden>
+            <b>Cara reset kata sandi</b>
+            <ol>
+                <li>Cek kotak masuk email kamu.</li>
+                <li>Jika tidak ada, cek folder <b>Spam</b>, <b>Promosi</b>, atau <b>Sosial</b>.</li>
+                <li>Email biasanya dikirim dari <b>noreply@mybro-9ba5f.firebaseapp.com</b>.</li>
+                <li>Buka link di email, buat kata sandi baru, lalu kembali ke halaman ini dan masuk.</li>
+                <li>Link hanya berlaku sebentar. Kalau sudah lewat, tekan Lupa kata sandi lagi.</li>
+            </ol>
+            <p>Masih belum bisa? <a href="https://wa.me/628993360673" target="_blank" rel="noopener">Chat admin lewat WhatsApp</a></p>
+        </div>
         <p class="note">Akun hanya dipakai untuk masuk dan mencatat riwayat transaksimu.</p>
     </div>
 </div>
@@ -298,7 +318,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, get, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCHr0eemIkfHNFDUkSaFDklp_c1OgmSnl8",
@@ -337,9 +357,26 @@ document.querySelectorAll('.gate .tab').forEach((tab) => {
     document.querySelectorAll('.signup-only').forEach((el) => { el.hidden = !signup; });
     $('gPass').autocomplete = signup ? 'new-password' : 'current-password';
     $('gateSubmit').textContent = signup ? 'Daftar' : 'Masuk';
+    $('gateForgot').hidden = signup;
+    $('gateHelp').hidden = true;
+    $('gateErr').style.color = '';
     $('gateErr').textContent = '';
   };
 });
+
+$('gateForgot').onclick = async () => {
+  const email = $('gEmail').value.trim();
+  $('gateErr').style.color = '';
+  if (!email) { $('gateErr').textContent = 'Isi email dulu, lalu tekan Lupa kata sandi.'; return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    $('gateErr').style.color = 'var(--ok)';
+    $('gateErr').textContent = 'Link reset kata sandi sudah dikirim ke email kamu.';
+    $('gateHelp').hidden = false;
+  } catch (e) {
+    $('gateErr').textContent = authMsg(e);
+  }
+};
 
 $('gateForm').onsubmit = async (ev) => {
   ev.preventDefault();
