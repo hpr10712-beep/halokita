@@ -227,7 +227,7 @@ const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
 const PLANS_UI = [
   { key: 'vip', label: 'VIP', orig: 5000, price: 1499, pct: 70, days: 7, perks: ['Bebas biaya admin penarikan selama 1 minggu', 'Badge VIP di profil', 'Proses penarikan lebih cepat dari user biasa'] },
   { key: 'vvip', label: 'VVIP', orig: 16000, price: 4499, pct: 71, days: 30, perks: ['Bebas biaya admin penarikan selama 1 bulan', 'Badge VVIP di profil', 'Proses penarikan lebih cepat dari user biasa'] },
-  { key: 'supreme', label: 'SUPREME', orig: 70000, price: 25499, pct: 63, days: 365, perks: ['Bebas biaya admin penarikan selama 1 tahun', 'Proses bayar dan tarik lebih diprioritaskan', 'Badge SUPREME di profil'] },
+  { key: 'supreme', label: 'SUPREME', orig: 70000, price: 25499, pct: 63, days: 365, perks: ['Bebas biaya admin penarikan selama 1 tahun', 'Badge SUPREME di profil ','Proses bayar dan tarik lebih diprioritaskan'] },
 ];
 let subStop = null, subInfo = null, subTimer = null;
 const subMsg = (t) => { $('subMsg').textContent = t; };
