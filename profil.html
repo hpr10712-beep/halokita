@@ -76,10 +76,6 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 .menu.grid a{flex-direction:column;justify-content:center;gap:8px;margin:0;padding:16px 8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:.9rem}
 .menu.grid a::after{content:none}
 .menu.grid svg{width:26px;height:26px;fill:none;stroke:var(--sand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* Kode login APK */
-#apk{text-align:center}
-#apk .muted{font-size:.85rem}
-.apk-code{font:800 2rem Fraunces,serif;color:var(--sand);letter-spacing:.15em;margin-top:6px;font-variant-numeric:tabular-nums;user-select:all}
 </style>
 </head>
 <body>
@@ -98,10 +94,6 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
     <span class="role" id="role"></span>
     <button class="ghost" id="logout" type="button">Keluar</button>
   </section>
-  <section class="card center" id="apk" hidden>
-    <p class="muted">Kode login APK kamu</p>
-    <div class="apk-code" id="apkCode">...</div>
-  </section>
   <section class="card" id="income" hidden>
     <h2 id="chartTitle">Dana bulan ini</h2>
     <div class="legend"><div><span>Berhasil masuk</span><b id="total">Rp 0</b></div><div><span>Dana ditarik</span><b id="totalOut">Rp 0</b></div></div>
@@ -112,10 +104,6 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
   <h3>Menu</h3>
   <nav class="card menu grid">
     <a href="beranda.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Beranda</span></a><a href="bayar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Bayar</span></a><a href="riwayat.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Riwayat</span></a><a href="withdraw.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l12-4v4M15 13h3"/></svg><span>Withdraw</span></a>
-  </nav>
-  <h3>Menu Aplikasi</h3>
-  <nav class="card menu">
-    <a id="apkLink" target="_blank" rel="noopener"><span>Download APK<small>Unduh aplikasi NEV Merchant</small></span></a>
   </nav>
   <h3>Bantuan</h3>
   <nav class="card menu">
@@ -134,7 +122,7 @@ nav.menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;back
 </main>
 <script type="module">
 import { initializeApp } from "firebase-app";
-import { getDatabase, ref, get, set, update, onValue, query, orderByChild, equalTo } from "firebase-database";
+import { getDatabase, ref, get, set, onValue, query, orderByChild, equalTo } from "firebase-database";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "firebase-auth";
 
 const app = initializeApp({
@@ -157,26 +145,6 @@ $('login').onclick = async () => {
 $('logout').onclick = () => signOut(auth);
 
 const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n || 0);
-
-// Isi link download APK di sini. Selama kosong, menu menampilkan keterangan belum tersedia.
-const APK_URL = '';
-if (APK_URL) $('apkLink').href = APK_URL;
-else { $('apkLink').removeAttribute('href'); $('apkLink').querySelector('small').textContent = 'Link download belum tersedia'; }
-
-// Kode login APK: format MY + 4 karakter acak, misalnya MY6XX7. Dibuat sekali per akun.
-const APK_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const makeApkCode = () => 'MY' + Array.from({ length: 4 }, () => APK_CHARS[Math.floor(Math.random() * APK_CHARS.length)]).join('');
-async function ensureApkCode(uid) {
-  const existing = await get(ref(db, `users/${uid}/apkCode`));
-  if (existing.exists()) return existing.val();
-  for (let i = 0; i < 5; i++) {
-    const code = makeApkCode();
-    if ((await get(ref(db, 'apkCodes/' + code))).exists()) continue;
-    await update(ref(db), { [`apkCodes/${code}`]: uid, [`users/${uid}/apkCode`]: code });
-    return code;
-  }
-  throw new Error('gagal membuat kode, coba muat ulang');
-}
 let stops = [], txData = null, wdData = null;
 function drawChart(uid) {
   if (!txData || !wdData) return;
@@ -232,11 +200,7 @@ onAuthStateChanged(auth, async (u) => {
   $('guest').hidden = !!u;
   $('account').hidden = !u;
   $('admin').hidden = true;
-  $('apk').hidden = !u;
   if (!u) return;
-  ensureApkCode(u.uid)
-    .then(code => { if (auth.currentUser?.uid === u.uid) $('apkCode').textContent = code; })
-    .catch(e => { $('apkCode').textContent = '-'; say('Kode APK gagal dimuat: ' + (e.code || e.message)); });
   $('name').textContent = u.displayName || 'Pengguna';
   $('mail').textContent = u.email || '';
   $('role').textContent = 'Pelanggan';
