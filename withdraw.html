@@ -25,10 +25,14 @@ input,select{width:100%;height:48px;font:inherit;font-size:16px;color:var(--text
 .calc{margin-top:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.88rem}
 .calc div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .calc .net{color:var(--sand);font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.fees{width:100%;border-collapse:collapse;font-size:.88rem;margin:10px 0 12px}
+.fees th,.fees td{padding:9px 0;text-align:left;border-bottom:1px solid var(--line)}
+.fees th{color:var(--muted);font-weight:500;font-size:.78rem}
+.fees td+td,.fees th+th{text-align:right;color:var(--sand);font-weight:700}
+.fees th+th{color:var(--muted);font-weight:500}
 button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:var(--sand);color:var(--ink);font:700 .95rem Inter,sans-serif;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
-button.no{background:#a8433a;color:#fff}
 #msg{color:var(--sand);text-align:center;margin-top:12px;font-size:.88rem;min-height:1.2em}
 .row{display:flex;gap:8px;margin-top:10px}
 .row button{margin-top:0;min-height:40px;font-size:.84rem;flex:1}
@@ -61,10 +65,10 @@ button.no{background:#a8433a;color:#fff}
 
     <section class="card">
       <label for="amt">Jumlah penarikan (Rp)</label>
-      <input id="amt" type="number" min="1000" inputmode="numeric" placeholder="Minimal 1.000" />
-      <div class="calc" id="calc">
-        <div><span>Biaya admin (10%)</span><span id="fee">Rp 0</span></div>
-        <div class="net"><span>Kamu menerima</span><span id="net">Rp 0</span></div>
+      <input id="amt" type="number" min="1000" max="5000000" inputmode="numeric" placeholder="1.000 sampai 5.000.000" />
+      <div class="calc">
+        <div><span id="feeLabel">Biaya admin</span><span id="fee">-</span></div>
+        <div class="net"><span>Kamu menerima</span><span id="net">-</span></div>
       </div>
       <label for="method">Tujuan</label>
       <select id="method"><option>Bank</option><option>E-wallet</option></select>
@@ -73,7 +77,20 @@ button.no{background:#a8433a;color:#fff}
       <label for="no">Nama bank / e-wallet dan nomornya</label>
       <input id="no" maxlength="40" />
       <button id="send" type="button" disabled>Ajukan penarikan</button>
-      <p class="muted" style="margin-top:12px">Minimal penarikan Rp 1.000. Biaya admin 10% dipotong dari jumlah penarikan. Admin mentransfer uangnya, lalu status berubah jadi Sudah ditransfer.</p>
+    </section>
+
+    <section class="card">
+      <p class="name">Biaya admin</p>
+      <table class="fees">
+        <tr><th>Jumlah penarikan</th><th>Biaya</th></tr>
+        <tr><td>Rp 1.000 – 10.000</td><td>10%</td></tr>
+        <tr><td>Rp 10.001 – 99.999</td><td>Rp 1.000</td></tr>
+        <tr><td>Rp 100.000 – 499.999</td><td>Rp 2.500</td></tr>
+        <tr><td>Rp 500.000 – 999.999</td><td>Rp 5.000</td></tr>
+        <tr><td>Rp 1.000.000 – 5.000.000</td><td>Rp 10.000</td></tr>
+      </table>
+      <p class="muted">Biaya admin dipotong dari jumlah penarikan, bukan ditambahkan. Contoh: tarik Rp 50.000, biaya Rp 1.000, kamu menerima Rp 49.000. Saldo berkurang Rp 50.000.</p>
+      <p class="muted" style="margin-top:8px">Minimal Rp 1.000 dan maksimal Rp 5.000.000 per penarikan. Admin mentransfer uangnya secara manual, lalu status berubah jadi Sudah ditransfer.</p>
     </section>
   </div>
 
@@ -96,13 +113,20 @@ const app = initializeApp({
 const db = getDatabase(app), auth = getAuth(app);
 
 const $ = (id) => document.getElementById(id);
-const MIN = 1000, FEE_RATE = 0.1;
+const MIN = 1000, MAX = 5000000;
 const rp = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Number(n) || 0);
 const fmtDate = (ms) => ms ? new Date(ms).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LABEL = { pending: 'Menunggu', done: 'Sudah ditransfer', rejected: 'Ditolak' };
 const say = (t) => { $('msg').textContent = t; };
-const calcFee = (amount) => { const fee = Math.round(amount * FEE_RATE); return { fee, net: amount - fee }; };
+const calcFee = (amount) => {
+  const fee = amount <= 10000 ? Math.round(amount * 0.1)
+    : amount < 100000 ? 1000
+    : amount < 500000 ? 2500
+    : amount < 1000000 ? 5000
+    : 10000;
+  return { fee, net: amount - fee };
+};
 
 let user = null, admin = false, tx = null, wd = null, stops = [];
 
@@ -113,11 +137,13 @@ const balance = () => earned(user.uid) - sum(wd, w => w.uid === user.uid && w.st
 
 function updatePreview() {
   const amount = Math.floor(Number($('amt').value));
-  const valid = amount >= MIN;
+  const valid = amount >= MIN && amount <= MAX;
   const { fee, net } = calcFee(valid ? amount : 0);
+  $('feeLabel').textContent = valid && amount <= 10000 ? 'Biaya admin (10%)' : 'Biaya admin';
   $('fee').textContent = valid ? rp(fee) : '-';
   $('net').textContent = valid ? rp(net) : '-';
   $('send').disabled = !valid;
+  say(amount > MAX ? 'Maksimal penarikan Rp 5.000.000.' : '');
 }
 $('amt').addEventListener('input', updatePreview);
 
@@ -129,8 +155,7 @@ function render() {
   $('in').textContent = rp(earned(user.uid));
   $('out').textContent = rp(sum(wd, w => w.uid === user.uid && w.status !== 'rejected'));
   // Admin hanya melihat daftar permintaan, tidak menarik saldo.
-  $('user').querySelector('.hero').hidden = admin;
-  $('user').querySelectorAll('section.card:not(.hero)').forEach(s => s.hidden = admin);
+  $('user').querySelectorAll('section.card').forEach(s => s.hidden = admin);
 
   $('title').hidden = false;
   $('title').textContent = admin ? 'Permintaan pelanggan' : 'Riwayat penarikan';
@@ -146,7 +171,7 @@ function render() {
       ? `<div class="muted">Saldo pelanggan: ${rp(have)}${w.amount > have ? ' (TIDAK CUKUP)' : ''}</div>` : '';
     const actions = admin && w.status === 'pending'
       ? `<div class="row">
-           <button data-act="done" data-id="${esc(id)}" ${w.amount > have ? 'disabled' : ''}>Sudah saya transfer</button>
+           <button data-act="done" data-id="${esc(id)}" ${w.amount > have || w.amount > MAX ? 'disabled' : ''}>Sudah saya transfer</button>
            <button class="ghost" data-act="rejected" data-id="${esc(id)}">Tolak</button>
          </div>` : '';
     return `
@@ -207,6 +232,7 @@ $('send').onclick = async () => {
   const amount = Math.floor(Number($('amt').value));
   const accountName = $('owner').value.trim(), number = $('no').value.trim();
   if (amount < MIN) return say('Minimal penarikan Rp 1.000.');
+  if (amount > MAX) return say('Maksimal penarikan Rp 5.000.000.');
   if (amount > balance()) return say('Jumlah melebihi saldo yang bisa ditarik.');
   if (!accountName || !number) return say('Lengkapi tujuan penarikan.');
 
@@ -227,7 +253,6 @@ $('send').onclick = async () => {
     $('send').disabled = false;
   }
 };
-
 </script>
 </body>
 </html>
