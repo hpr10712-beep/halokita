@@ -146,6 +146,8 @@
         .gate .auth-form button:disabled { opacity: .6; cursor: default; }
         .divider { width: 100%; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .78rem; }
         .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+        .gate .notice { width: 100%; text-align: left; font-size: .82rem; line-height: 1.55; color: var(--text); padding: 12px 14px; border-radius: 14px; background: rgba(230, 201, 138, .1); border: 1px solid rgba(230, 201, 138, .35); border-left: 3px solid var(--copper); }
+        .gate .notice b { color: var(--sand); }
     </style>
 </head>
 <body>
@@ -155,6 +157,9 @@
         <img class="logo" src="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" alt="NEV Merchant" />
         <h2>NEV<span>.</span> Merchant</h2>
         <p>Masuk atau buat akun untuk melihat saldo dan melanjutkan.</p>
+        <div class="notice" role="note">
+            <b>Perhatian:</b> jika masuk lewat aplikasi kami, sebaiknya gunakan <b>email dan password</b>, bukan login Google. Gunakan email yang ada di HP kamu. Password boleh dibuat sederhana asalkan kamu ingat (minimal 6 karakter).
+        </div>
         <div class="auth-tabs" role="tablist">
             <button type="button" id="tabLogin" class="on" role="tab">Masuk</button>
             <button type="button" id="tabRegister" role="tab">Daftar</button>
