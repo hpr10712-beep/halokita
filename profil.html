@@ -153,9 +153,924 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 .modal-acts{display:flex;gap:10px;margin-top:16px}
 .modal-acts button{flex:1}
 #waMsg{margin-top:8px}
+#boot{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--ink);transition:opacity .35s ease,visibility .35s}
+#boot.done{opacity:0;visibility:hidden;pointer-events:none}
+#bootAnim{width:150px;height:150px}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script>window.NEV_LOADING = {
+  "v": "5.7.4",
+  "fr": 30,
+  "ip": 0,
+  "op": 60,
+  "w": 200,
+  "h": 200,
+  "nm": "NEV Loading",
+  "ddd": 0,
+  "assets": [],
+  "layers": [
+    {
+      "ddd": 0,
+      "ind": 1,
+      "ty": 4,
+      "nm": "Cincin",
+      "sr": 1,
+      "ks": {
+        "o": {
+          "a": 1,
+          "k": [
+            {
+              "t": 0,
+              "s": [
+                0
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 30,
+              "s": [
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                0
+              ]
+            }
+          ]
+        },
+        "r": {
+          "a": 0,
+          "k": 0
+        },
+        "p": {
+          "a": 0,
+          "k": [
+            100,
+            100
+          ]
+        },
+        "a": {
+          "a": 0,
+          "k": [
+            0,
+            0
+          ]
+        },
+        "s": {
+          "a": 1,
+          "k": [
+            {
+              "t": 0,
+              "s": [
+                40,
+                40
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 30,
+              "s": [
+                100,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                40,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "ao": 0,
+      "shapes": [
+        {
+          "ty": "gr",
+          "nm": "Grup",
+          "it": [
+            {
+              "d": 1,
+              "ty": "el",
+              "nm": "Elips",
+              "s": {
+                "a": 0,
+                "k": [
+                  160,
+                  160
+                ]
+              },
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "ty": "st",
+              "nm": "Garis",
+              "c": {
+                "a": 0,
+                "k": [
+                  0.851,
+                  0.51,
+                  0.294,
+                  1
+                ]
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "w": {
+                "a": 0,
+                "k": 4
+              },
+              "lc": 2,
+              "lj": 2
+            },
+            {
+              "ty": "tr",
+              "nm": "Transformasi",
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "s": {
+                "a": 0,
+                "k": [
+                  100,
+                  100
+                ]
+              },
+              "r": {
+                "a": 0,
+                "k": 0
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "sk": {
+                "a": 0,
+                "k": 0
+              },
+              "sa": {
+                "a": 0,
+                "k": 0
+              }
+            }
+          ]
+        }
+      ],
+      "ip": 0,
+      "op": 60,
+      "st": 0,
+      "bm": 0
+    },
+    {
+      "ddd": 0,
+      "ind": 2,
+      "ty": 4,
+      "nm": "Titik 1",
+      "sr": 1,
+      "ks": {
+        "o": {
+          "a": 0,
+          "k": 100
+        },
+        "r": {
+          "a": 0,
+          "k": 0
+        },
+        "p": {
+          "a": 1,
+          "k": [
+            {
+              "t": 0,
+              "s": [
+                70,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 14,
+              "s": [
+                70,
+                70
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 28,
+              "s": [
+                70,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                70,
+                100
+              ]
+            }
+          ]
+        },
+        "a": {
+          "a": 0,
+          "k": [
+            0,
+            0
+          ]
+        },
+        "s": {
+          "a": 0,
+          "k": [
+            100,
+            100
+          ]
+        }
+      },
+      "ao": 0,
+      "shapes": [
+        {
+          "ty": "gr",
+          "nm": "Grup",
+          "it": [
+            {
+              "d": 1,
+              "ty": "el",
+              "nm": "Elips",
+              "s": {
+                "a": 0,
+                "k": [
+                  22,
+                  22
+                ]
+              },
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "ty": "fl",
+              "nm": "Isi",
+              "c": {
+                "a": 0,
+                "k": [
+                  0.902,
+                  0.788,
+                  0.541,
+                  1
+                ]
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "r": 1
+            },
+            {
+              "ty": "tr",
+              "nm": "Transformasi",
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "s": {
+                "a": 0,
+                "k": [
+                  100,
+                  100
+                ]
+              },
+              "r": {
+                "a": 0,
+                "k": 0
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "sk": {
+                "a": 0,
+                "k": 0
+              },
+              "sa": {
+                "a": 0,
+                "k": 0
+              }
+            }
+          ]
+        }
+      ],
+      "ip": 0,
+      "op": 60,
+      "st": 0,
+      "bm": 0
+    },
+    {
+      "ddd": 0,
+      "ind": 3,
+      "ty": 4,
+      "nm": "Titik 2",
+      "sr": 1,
+      "ks": {
+        "o": {
+          "a": 0,
+          "k": 100
+        },
+        "r": {
+          "a": 0,
+          "k": 0
+        },
+        "p": {
+          "a": 1,
+          "k": [
+            {
+              "t": 6,
+              "s": [
+                100,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 20,
+              "s": [
+                100,
+                70
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 34,
+              "s": [
+                100,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                100,
+                100
+              ]
+            }
+          ]
+        },
+        "a": {
+          "a": 0,
+          "k": [
+            0,
+            0
+          ]
+        },
+        "s": {
+          "a": 0,
+          "k": [
+            100,
+            100
+          ]
+        }
+      },
+      "ao": 0,
+      "shapes": [
+        {
+          "ty": "gr",
+          "nm": "Grup",
+          "it": [
+            {
+              "d": 1,
+              "ty": "el",
+              "nm": "Elips",
+              "s": {
+                "a": 0,
+                "k": [
+                  22,
+                  22
+                ]
+              },
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "ty": "fl",
+              "nm": "Isi",
+              "c": {
+                "a": 0,
+                "k": [
+                  0.851,
+                  0.51,
+                  0.294,
+                  1
+                ]
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "r": 1
+            },
+            {
+              "ty": "tr",
+              "nm": "Transformasi",
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "s": {
+                "a": 0,
+                "k": [
+                  100,
+                  100
+                ]
+              },
+              "r": {
+                "a": 0,
+                "k": 0
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "sk": {
+                "a": 0,
+                "k": 0
+              },
+              "sa": {
+                "a": 0,
+                "k": 0
+              }
+            }
+          ]
+        }
+      ],
+      "ip": 0,
+      "op": 60,
+      "st": 0,
+      "bm": 0
+    },
+    {
+      "ddd": 0,
+      "ind": 4,
+      "ty": 4,
+      "nm": "Titik 3",
+      "sr": 1,
+      "ks": {
+        "o": {
+          "a": 0,
+          "k": 100
+        },
+        "r": {
+          "a": 0,
+          "k": 0
+        },
+        "p": {
+          "a": 1,
+          "k": [
+            {
+              "t": 12,
+              "s": [
+                130,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 26,
+              "s": [
+                130,
+                70
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 40,
+              "s": [
+                130,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                130,
+                100
+              ]
+            }
+          ]
+        },
+        "a": {
+          "a": 0,
+          "k": [
+            0,
+            0
+          ]
+        },
+        "s": {
+          "a": 0,
+          "k": [
+            100,
+            100
+          ]
+        }
+      },
+      "ao": 0,
+      "shapes": [
+        {
+          "ty": "gr",
+          "nm": "Grup",
+          "it": [
+            {
+              "d": 1,
+              "ty": "el",
+              "nm": "Elips",
+              "s": {
+                "a": 0,
+                "k": [
+                  22,
+                  22
+                ]
+              },
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "ty": "fl",
+              "nm": "Isi",
+              "c": {
+                "a": 0,
+                "k": [
+                  0.902,
+                  0.788,
+                  0.541,
+                  1
+                ]
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "r": 1
+            },
+            {
+              "ty": "tr",
+              "nm": "Transformasi",
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "s": {
+                "a": 0,
+                "k": [
+                  100,
+                  100
+                ]
+              },
+              "r": {
+                "a": 0,
+                "k": 0
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "sk": {
+                "a": 0,
+                "k": 0
+              },
+              "sa": {
+                "a": 0,
+                "k": 0
+              }
+            }
+          ]
+        }
+      ],
+      "ip": 0,
+      "op": 60,
+      "st": 0,
+      "bm": 0
+    }
+  ]
+};</script>
 </head>
 <body>
+<div id="boot" aria-label="Memuat"><div id="bootAnim"></div></div>
 <main>
   <p id="back" hidden><a href="index.html">Kembali ke aplikasi</a></p>
   <section class="card center" id="guest">
@@ -199,15 +1114,6 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
     <div class="axis" id="axis"></div>
     <p class="muted" id="day">Per tanggal. Ketuk batang untuk melihat angkanya.</p>
   </section>
-  <h3>Menu</h3>
-  <nav class="menu-row">
-    <a href="beranda.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Beranda</span></a><a href="bayar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Bayar</span></a><a href="riwayat.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Riwayat</span></a><a href="withdraw.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l12-4v4M15 13h3"/></svg><span>Withdraw</span></a>
-  </nav>
-  <h3>Bantuan</h3>
-  <nav class="help-row">
-    <a href="mailto:hpr10712@gmail.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Gmail<em class="cta">Klik untuk menghubungi</em></span></a>
-    <a href="https://wa.me/628993360673" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8.1 19.2z"/><path d="M9 9.5c0 2.5 2.5 5 5 5l1-1-1.5-1-.8.8c-1-.5-1.8-1.3-2.3-2.3l.8-.8-1-1.5z"/></svg><span>WhatsApp<em class="cta">Klik untuk menghubungi</em></span></a>
-  </nav>
   <section class="card" id="waBox" hidden>
     <h2>Nomor WhatsApp kamu</h2>
     <p class="muted" id="waHint">Admin akan menghubungi nomor ini jika ada masalah.</p>
@@ -218,6 +1124,15 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
     <button id="saveWa" type="button">Simpan nomor</button>
     <p id="waMsg" class="muted"></p>
   </section>
+  <h3>Menu</h3>
+  <nav class="menu-row">
+    <a href="beranda.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Beranda</span></a><a href="bayar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Bayar</span></a><a href="riwayat.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Riwayat</span></a><a href="withdraw.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l12-4v4M15 13h3"/></svg><span>Withdraw</span></a>
+  </nav>
+  <h3>Bantuan</h3>
+  <nav class="help-row">
+    <a href="mailto:hpr10712@gmail.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Gmail<em class="cta">Klik untuk menghubungi</em></span></a>
+    <a href="https://wa.me/628993360673" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8.1 19.2z"/><path d="M9 9.5c0 2.5 2.5 5 5 5l1-1-1.5-1-.8.8c-1-.5-1.8-1.3-2.3-2.3l.8-.8-1-1.5z"/></svg><span>WhatsApp<em class="cta">Klik untuk menghubungi</em></span></a>
+  </nav>
   <div id="waModal" class="modal" hidden>
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="waQ">
       <h3 id="waQ">Apakah nomor sudah benar?</h3>
@@ -384,6 +1299,7 @@ $('removePhoto').addEventListener('click', () => {
 
 let stops = [], txData = null, wdData = null;
 function drawChart(uid) {
+  if (txData && wdData) bootDone('funds');
   if (!txData || !wdData) return;
   const now = new Date(), y = now.getFullYear(), m = now.getMonth();
   const len = new Date(y, m + 1, 0).getDate();
@@ -421,7 +1337,7 @@ function drawChart(uid) {
 }
 
 function watchFunds(uid) {
-  const fail = (e) => say('Grafik gagal dimuat: ' + e.message);
+  const fail = (e) => { bootDone('funds'); say('Grafik gagal dimuat: ' + e.message); };
   const wdRef = ref(db, 'merchant/withdrawals');
   stops = [
     onValue(ref(db, 'merchant/transactions'), s => { txData = s.val() || {}; drawChart(uid); }, fail),
@@ -458,6 +1374,7 @@ async function loadWa(uid) {
     if (snap.exists() && snap.val()) { showWaLocked(String(snap.val())); }
     else { $('myWa').value = ''; showWaOpen(); }
   } catch (e) { $('waMsg').textContent = 'Nomor gagal dimuat.'; }
+  finally { bootDone('wa'); }
 }
 let pendingWa = null;
 $('saveWa').addEventListener('click', () => {
@@ -483,7 +1400,36 @@ $('waYes').addEventListener('click', async () => {
   } finally { $('waYes').disabled = false; pendingWa = null; }
 });
 
+// Loading: tampil sampai halaman siap sepenuhnya (auth + data utama), lalu hilang.
+let bootPending = null, bootStarted = 0, bootAnim = null, bootFinished = false;
+function bootStart(keys) {
+  bootStarted = Date.now(); bootFinished = false; bootPending = new Set(keys);
+  if (!bootPending.size) finishBoot();
+}
+function bootDone(k) {
+  if (!bootPending || bootFinished) return;
+  bootPending.delete(k);
+  if (!bootPending.size) finishBoot();
+}
+function finishBoot() {
+  if (bootFinished) return;
+  bootFinished = true; bootPending = null;
+  const wait = Math.max(0, 700 - (Date.now() - bootStarted));
+  setTimeout(() => {
+    $('boot').classList.add('done');
+    setTimeout(() => { bootAnim?.destroy(); bootAnim = null; }, 400);
+  }, wait);
+}
+try {
+  if (window.lottie && window.NEV_LOADING) {
+    bootAnim = lottie.loadAnimation({ container: $('bootAnim'), renderer: 'svg', loop: true, autoplay: true, animationData: window.NEV_LOADING });
+  }
+} catch (e) { /* tanpa animasi, halaman tetap siap */ }
+bootStart(['auth']);
+setTimeout(() => { if (!bootFinished) finishBoot(); }, 8000);
+
 onAuthStateChanged(auth, async (u) => {
+  bootStart(u ? ['sub', 'wa', 'funds'] : []);
   stops.forEach(f => f()); stops = []; txData = wdData = null;
   say('');
   $('income').hidden = true;
@@ -491,9 +1437,10 @@ onAuthStateChanged(auth, async (u) => {
   $('account').hidden = !u;
   $('waBox').hidden = !u;
   if (u) loadWa(u.uid);
+  bootDone('auth');
   $('admin').hidden = true;
   subStop?.(); subStop = null; subInfo = null;
-  $('subs').hidden = !u;  if (u) subStop = onValue(ref(db, 'users/' + u.uid + '/subscription'), s => { subInfo = s.val(); renderSub(); }, () => { $('subStatus').textContent = 'Langganan gagal dimuat.'; });
+  $('subs').hidden = !u;  if (u) subStop = onValue(ref(db, 'users/' + u.uid + '/subscription'), s => { subInfo = s.val(); renderSub(); bootDone('sub'); }, () => { bootDone('sub'); $('subStatus').textContent = 'Langganan gagal dimuat.'; });
   clearInterval(subTimer); subTimer = setInterval(renderSub, 60000);
   if (!u) return;
   $('name').textContent = u.displayName || 'Pengguna';
@@ -548,5 +1495,6 @@ $('save').onclick = async () => {
   catch (e) { say('Gagal menyimpan: ' + e.message); }
 };
 </script>
+<script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.add('done');},10000);</script>
 </body>
 </html>
