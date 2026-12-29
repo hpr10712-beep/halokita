@@ -418,15 +418,16 @@ function buildUsers() {
     const first = p.firstSeen || (times.length ? Math.min(...times) : 0);
     const name = p.name || u.name || '';
     const email = p.email || '';
+    const wa = p.whatsapp || '';
     const spent = u.wd.filter(w => w.status !== 'rejected').reduce((s, w) => s + (Number(w.amount) || 0), 0)
       + sum(state.subs, s => s.uid === u.uid && s.status !== 'rejected');
-    return { ...u, name, email, earned, withdrawn, balance: earned - spent, last: Math.max(0, ...times), first, lastLogin: p.lastLogin || 0, sub: activeSub(u.uid) };
+    return { ...u, name, email, wa, earned, withdrawn, balance: earned - spent, last: Math.max(0, ...times), first, lastLogin: p.lastLogin || 0, sub: activeSub(u.uid) };
   }).sort((a, b) => b.last - a.last);
 }
 
 function renderUsers() {
   const q = $('userSearch').value.trim().toLowerCase();
-  const users = buildUsers().filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || u.uid.toLowerCase().includes(q));
+  const users = buildUsers().filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (u.wa || '').includes(q) || u.uid.toLowerCase().includes(q));
 
   const guest = Object.values(state.tx).filter(t => !t.uid);
   const guestOk = guest.filter(t => t.status === 'confirmed').reduce((s, t) => s + (Number(t.amount) || 0), 0);
@@ -447,6 +448,7 @@ function renderUsers() {
             <div style="min-width:0">
               <div class="name">${esc(u.name || 'Tanpa nama')}</div>
               ${u.email ? `<div class="muted">${esc(u.email)}</div>` : ''}
+              ${u.wa ? `<div class="muted">WhatsApp: <b style="color:var(--text)">${esc(u.wa)}</b></div>` : ''}
               <div class="muted">${u.sub
                 ? `Langganan <b style="color:var(--sand)">${esc(u.sub.label)}</b> sampai ${fmtDate(u.sub.expiresAt)} · Bebas biaya admin${u.sub.plan === 'supreme' ? ' · Prioritas' : ''}`
                 : 'Pelanggan reguler'}</div>
@@ -456,7 +458,7 @@ function renderUsers() {
             <div class="amt">${rp(u.balance)}</div>
           </div>
         </summary>
-        <div class="acts" style="margin:0 16px 12px"><button class="no" data-del="${esc(u.uid)}" ${u.uid === auth.currentUser?.uid ? 'disabled' : ''}>Hapus user</button></div>
+        <div class="acts" style="margin:0 16px 12px">${u.wa ? `<a class="btn" href="https://wa.me/62${esc(u.wa.replace(/^0/, ''))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Chat WhatsApp</a>` : ''}<button class="no" data-del="${esc(u.uid)}" ${u.uid === auth.currentUser?.uid ? 'disabled' : ''}>Hapus user</button></div>
         <div class="ustats">
           <div><span>Total pemasukan</span><b>${rp(u.earned)}</b></div>
           <div><span>Total ditarik</span><b>${rp(u.withdrawn)}</b></div>
