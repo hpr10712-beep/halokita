@@ -138,6 +138,21 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 .help-row a::after{content:none}
 .help-row a span{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;flex:1}
 .help-row .cta{display:inline-block;white-space:nowrap;padding:7px 12px;border-radius:10px;background:linear-gradient(135deg,#f8e7a6 0%,#e6c98a 45%,#b8892e 100%);color:#0e1a24;font:800 .76rem Inter,sans-serif;font-style:normal}
+#waList{list-style:none;padding:0;margin:8px 0 0}
+#waList li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+#waList a{color:var(--sand);font-weight:700;text-decoration:none}
+.wa-field{display:flex;align-items:center;gap:0;margin:8px 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden}
+.wa-field .wa-pre{padding:0 12px;height:46px;display:flex;align-items:center;font-weight:800;color:var(--sand);border-right:1px solid var(--line);background:rgba(230,201,138,.08)}
+.wa-field input{flex:1;min-width:0;border:0;background:transparent;height:46px;padding:0 12px;font:inherit;color:var(--text);outline:none}
+.wa-field.locked{opacity:.75}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal[hidden]{display:none}
+.modal-box{width:100%;max-width:340px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.modal-box h3{margin:0 0 10px;font:800 1.1rem Fraunces,serif}
+.wa-num{font:800 1.25rem Inter,sans-serif;color:var(--sand);margin:6px 0 10px}
+.modal-acts{display:flex;gap:10px;margin-top:16px}
+.modal-acts button{flex:1}
+#waMsg{margin-top:8px}
 </style>
 </head>
 <body>
@@ -195,12 +210,25 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
   </nav>
   <section class="card" id="waBox" hidden>
     <h2>Nomor WhatsApp kamu</h2>
-    <p class="muted">Admin akan menghubungi nomor ini jika ada masalah.</p>
-    <label for="myWa">Nomor WhatsApp</label>
-    <input id="myWa" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" />
+    <p class="muted" id="waHint">Admin akan menghubungi nomor ini jika ada masalah.</p>
+    <div class="wa-field" id="waField">
+      <span class="wa-pre">+62</span>
+      <input id="myWa" inputmode="numeric" maxlength="13" placeholder="8xxxxxxxxxx" autocomplete="tel-national" />
+    </div>
     <button id="saveWa" type="button">Simpan nomor</button>
     <p id="waMsg" class="muted"></p>
   </section>
+  <div id="waModal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="waQ">
+      <h3 id="waQ">Apakah nomor sudah benar?</h3>
+      <p class="wa-num" id="waConfirmNum"></p>
+      <p class="muted">Setelah dikonfirmasi, nomor tidak bisa diubah. Untuk mengubahnya, hubungi admin.</p>
+      <div class="modal-acts">
+        <button type="button" class="ghost" id="waNo">Periksa lagi</button>
+        <button type="button" id="waYes">Ya, sudah benar</button>
+      </div>
+    </div>
+  </div>
   <section class="card" id="admin" hidden>
     <h2>Pengaturan merchant</h2>
     <label for="sName">Nama merchant</label><input id="sName" maxlength="60" />
@@ -208,6 +236,13 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
     <label for="sWa">WhatsApp</label><input id="sWa" inputmode="tel" />
     <label for="sQris">Link gambar QRIS</label><input id="sQris" placeholder="qris.jpg" />
     <button id="save" type="button">Simpan pengaturan</button>
+  </section>
+  <section class="card" id="adminWa" hidden>
+    <h2>Nomor WhatsApp user</h2>
+    <p class="muted">Dipakai admin untuk menghubungi user jika ada masalah.</p>
+    <button id="reloadWa" type="button">Muat ulang</button>
+    <ul id="waList" class="logins"></ul>
+    <p id="waListMsg" class="muted"></p>
   </section>
   <p id="msg" role="status"></p>
 </main>
@@ -395,29 +430,57 @@ function watchFunds(uid) {
   $('income').hidden = false;
 }
 
-// Nomor WhatsApp pengguna: disimpan di database per akun, dibaca admin saat ada masalah.
-function normWa(raw) {
-  let n = (raw || '').replace(/[\s\-()]/g, '');
-  if (n.startsWith('+62')) n = '0' + n.slice(3);
-  else if (n.startsWith('62')) n = '0' + n.slice(2);
-  return /^08\d{8,13}$/.test(n) ? n : null;
+// Nomor WhatsApp pengguna: diisi, dikonfirmasi lewat pop up, lalu dikunci.
+// Nomor disimpan tanpa angka 0 di depan (tampilan +62), lalu ditulis sebagai 08xxxxxxxxxx.
+function parseWa(raw) {
+  let n = (raw || '').replace(/\D/g, '');
+  if (n.startsWith('62')) n = n.slice(2);
+  if (n.startsWith('0')) n = n.slice(1);
+  return /^8\d{7,12}$/.test(n) ? '0' + n : null;
+}
+function showWaLocked(num) {
+  $('myWa').value = num.slice(1);
+  $('myWa').disabled = true;
+  $('waField').classList.add('locked');
+  $('saveWa').hidden = true;
+  $('waHint').textContent = 'Nomor sudah dikonfirmasi. Untuk mengubah, hubungi admin.';
+  $('waMsg').textContent = '';
+}
+function showWaOpen() {
+  $('myWa').disabled = false;
+  $('waField').classList.remove('locked');
+  $('saveWa').hidden = false;
+  $('waHint').textContent = 'Admin akan menghubungi nomor ini jika ada masalah.';
 }
 async function loadWa(uid) {
   try {
     const snap = await get(ref(db, 'users/' + uid + '/whatsapp'));
-    $('myWa').value = snap.exists() ? snap.val() : '';
+    if (snap.exists() && snap.val()) { showWaLocked(String(snap.val())); }
+    else { $('myWa').value = ''; showWaOpen(); }
   } catch (e) { $('waMsg').textContent = 'Nomor gagal dimuat.'; }
 }
-$('saveWa').addEventListener('click', async () => {
+let pendingWa = null;
+$('saveWa').addEventListener('click', () => {
+  const n = parseWa($('myWa').value);
+  if (!n) { $('waMsg').textContent = 'Nomor tidak valid. Contoh: 8993360673 (tanpa 0 di depan).'; return; }
+  pendingWa = n;
+  $('waConfirmNum').textContent = '+62 ' + n.slice(1);
+  $('waModal').hidden = false;
+});
+$('waNo').addEventListener('click', () => { $('waModal').hidden = true; pendingWa = null; });
+$('waYes').addEventListener('click', async () => {
   const u = auth.currentUser;
-  if (!u) return;
-  const n = normWa($('myWa').value);
-  if (!n) { $('waMsg').textContent = 'Nomor tidak valid. Contoh: 08xxxxxxxxxx'; return; }
+  if (!u || !pendingWa) return;
+  $('waYes').disabled = true;
   try {
-    await set(ref(db, 'users/' + u.uid + '/whatsapp'), n);
-    $('myWa').value = n;
+    await set(ref(db, 'users/' + u.uid + '/whatsapp'), pendingWa);
+    $('waModal').hidden = true;
+    showWaLocked(pendingWa);
     $('waMsg').textContent = 'Nomor tersimpan.';
-  } catch (e) { $('waMsg').textContent = 'Gagal menyimpan nomor. Coba lagi.'; }
+  } catch (e) {
+    $('waModal').hidden = true;
+    $('waMsg').textContent = 'Gagal menyimpan nomor. Coba lagi.';
+  } finally { $('waYes').disabled = false; pendingWa = null; }
 });
 
 onAuthStateChanged(auth, async (u) => {
@@ -449,8 +512,33 @@ onAuthStateChanged(auth, async (u) => {
     const info = (await get(ref(db, 'merchant/info'))).val() || {};
     for (const [k, id] of Object.entries(FIELDS)) $(id).value = info[k] || '';
     $('admin').hidden = false;
+    $('adminWa').hidden = false;
+    loadAdminWa();
   } catch (e) { say('Pengaturan gagal dimuat: ' + e.message); }
 });
+
+async function loadAdminWa() {
+  const list = $('waList'), msg = $('waListMsg');
+  list.replaceChildren(); msg.textContent = 'Memuat...';
+  try {
+    const val = (await get(ref(db, 'users'))).val() || {};
+    const rows = Object.entries(val).filter(([, d]) => d && d.whatsapp);
+    if (!rows.length) { msg.textContent = 'Belum ada user yang menyimpan nomor WhatsApp.'; return; }
+    for (const [uid, d] of rows) {
+      const li = document.createElement('li');
+      const left = document.createElement('span');
+      left.textContent = String(d.whatsapp);
+      const a = document.createElement('a');
+      a.href = 'https://wa.me/62' + String(d.whatsapp).replace(/^0/, '');
+      a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Chat';
+      a.title = 'uid: ' + uid;
+      li.append(left, a);
+      list.append(li);
+    }
+    msg.textContent = rows.length + ' user.';
+  } catch (e) { msg.textContent = 'Gagal memuat nomor: ' + e.message; }
+}
+$('reloadWa').onclick = loadAdminWa;
 
 $('save').onclick = async () => {
   const data = Object.fromEntries(Object.entries(FIELDS).map(([k, id]) => [k, $(id).value.trim()]));
