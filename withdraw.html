@@ -70,9 +70,924 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .seg button.on i{background:var(--ink)}
 .seg button.on::after{content:'✓';border-color:var(--ink);background:var(--ink);color:var(--sand);font:700 .75rem/16px Inter,sans-serif;text-align:center}
 #popular button{justify-content:center;min-height:56px}
+#boot{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--ink);transition:opacity .35s ease,visibility .35s}
+#boot.done{opacity:0;visibility:hidden;pointer-events:none}
+#bootAnim{width:150px;height:150px}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script>window.NEV_LOADING = {
+  "v": "5.7.4",
+  "fr": 30,
+  "ip": 0,
+  "op": 60,
+  "w": 200,
+  "h": 200,
+  "nm": "NEV Loading",
+  "ddd": 0,
+  "assets": [],
+  "layers": [
+    {
+      "ddd": 0,
+      "ind": 1,
+      "ty": 4,
+      "nm": "Cincin",
+      "sr": 1,
+      "ks": {
+        "o": {
+          "a": 1,
+          "k": [
+            {
+              "t": 0,
+              "s": [
+                0
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 30,
+              "s": [
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                0
+              ]
+            }
+          ]
+        },
+        "r": {
+          "a": 0,
+          "k": 0
+        },
+        "p": {
+          "a": 0,
+          "k": [
+            100,
+            100
+          ]
+        },
+        "a": {
+          "a": 0,
+          "k": [
+            0,
+            0
+          ]
+        },
+        "s": {
+          "a": 1,
+          "k": [
+            {
+              "t": 0,
+              "s": [
+                40,
+                40
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 30,
+              "s": [
+                100,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                40,
+                40
+              ]
+            }
+          ]
+        }
+      },
+      "ao": 0,
+      "shapes": [
+        {
+          "ty": "gr",
+          "nm": "Grup",
+          "it": [
+            {
+              "d": 1,
+              "ty": "el",
+              "nm": "Elips",
+              "s": {
+                "a": 0,
+                "k": [
+                  160,
+                  160
+                ]
+              },
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "ty": "st",
+              "nm": "Garis",
+              "c": {
+                "a": 0,
+                "k": [
+                  0.851,
+                  0.51,
+                  0.294,
+                  1
+                ]
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "w": {
+                "a": 0,
+                "k": 4
+              },
+              "lc": 2,
+              "lj": 2
+            },
+            {
+              "ty": "tr",
+              "nm": "Transformasi",
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "s": {
+                "a": 0,
+                "k": [
+                  100,
+                  100
+                ]
+              },
+              "r": {
+                "a": 0,
+                "k": 0
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "sk": {
+                "a": 0,
+                "k": 0
+              },
+              "sa": {
+                "a": 0,
+                "k": 0
+              }
+            }
+          ]
+        }
+      ],
+      "ip": 0,
+      "op": 60,
+      "st": 0,
+      "bm": 0
+    },
+    {
+      "ddd": 0,
+      "ind": 2,
+      "ty": 4,
+      "nm": "Titik 1",
+      "sr": 1,
+      "ks": {
+        "o": {
+          "a": 0,
+          "k": 100
+        },
+        "r": {
+          "a": 0,
+          "k": 0
+        },
+        "p": {
+          "a": 1,
+          "k": [
+            {
+              "t": 0,
+              "s": [
+                70,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 14,
+              "s": [
+                70,
+                70
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 28,
+              "s": [
+                70,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                70,
+                100
+              ]
+            }
+          ]
+        },
+        "a": {
+          "a": 0,
+          "k": [
+            0,
+            0
+          ]
+        },
+        "s": {
+          "a": 0,
+          "k": [
+            100,
+            100
+          ]
+        }
+      },
+      "ao": 0,
+      "shapes": [
+        {
+          "ty": "gr",
+          "nm": "Grup",
+          "it": [
+            {
+              "d": 1,
+              "ty": "el",
+              "nm": "Elips",
+              "s": {
+                "a": 0,
+                "k": [
+                  22,
+                  22
+                ]
+              },
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "ty": "fl",
+              "nm": "Isi",
+              "c": {
+                "a": 0,
+                "k": [
+                  0.902,
+                  0.788,
+                  0.541,
+                  1
+                ]
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "r": 1
+            },
+            {
+              "ty": "tr",
+              "nm": "Transformasi",
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "s": {
+                "a": 0,
+                "k": [
+                  100,
+                  100
+                ]
+              },
+              "r": {
+                "a": 0,
+                "k": 0
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "sk": {
+                "a": 0,
+                "k": 0
+              },
+              "sa": {
+                "a": 0,
+                "k": 0
+              }
+            }
+          ]
+        }
+      ],
+      "ip": 0,
+      "op": 60,
+      "st": 0,
+      "bm": 0
+    },
+    {
+      "ddd": 0,
+      "ind": 3,
+      "ty": 4,
+      "nm": "Titik 2",
+      "sr": 1,
+      "ks": {
+        "o": {
+          "a": 0,
+          "k": 100
+        },
+        "r": {
+          "a": 0,
+          "k": 0
+        },
+        "p": {
+          "a": 1,
+          "k": [
+            {
+              "t": 6,
+              "s": [
+                100,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 20,
+              "s": [
+                100,
+                70
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 34,
+              "s": [
+                100,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                100,
+                100
+              ]
+            }
+          ]
+        },
+        "a": {
+          "a": 0,
+          "k": [
+            0,
+            0
+          ]
+        },
+        "s": {
+          "a": 0,
+          "k": [
+            100,
+            100
+          ]
+        }
+      },
+      "ao": 0,
+      "shapes": [
+        {
+          "ty": "gr",
+          "nm": "Grup",
+          "it": [
+            {
+              "d": 1,
+              "ty": "el",
+              "nm": "Elips",
+              "s": {
+                "a": 0,
+                "k": [
+                  22,
+                  22
+                ]
+              },
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "ty": "fl",
+              "nm": "Isi",
+              "c": {
+                "a": 0,
+                "k": [
+                  0.851,
+                  0.51,
+                  0.294,
+                  1
+                ]
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "r": 1
+            },
+            {
+              "ty": "tr",
+              "nm": "Transformasi",
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "s": {
+                "a": 0,
+                "k": [
+                  100,
+                  100
+                ]
+              },
+              "r": {
+                "a": 0,
+                "k": 0
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "sk": {
+                "a": 0,
+                "k": 0
+              },
+              "sa": {
+                "a": 0,
+                "k": 0
+              }
+            }
+          ]
+        }
+      ],
+      "ip": 0,
+      "op": 60,
+      "st": 0,
+      "bm": 0
+    },
+    {
+      "ddd": 0,
+      "ind": 4,
+      "ty": 4,
+      "nm": "Titik 3",
+      "sr": 1,
+      "ks": {
+        "o": {
+          "a": 0,
+          "k": 100
+        },
+        "r": {
+          "a": 0,
+          "k": 0
+        },
+        "p": {
+          "a": 1,
+          "k": [
+            {
+              "t": 12,
+              "s": [
+                130,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 26,
+              "s": [
+                130,
+                70
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 40,
+              "s": [
+                130,
+                100
+              ],
+              "i": {
+                "x": [
+                  0.42,
+                  0.42
+                ],
+                "y": [
+                  1,
+                  1
+                ]
+              },
+              "o": {
+                "x": [
+                  0.58,
+                  0.58
+                ],
+                "y": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "t": 60,
+              "s": [
+                130,
+                100
+              ]
+            }
+          ]
+        },
+        "a": {
+          "a": 0,
+          "k": [
+            0,
+            0
+          ]
+        },
+        "s": {
+          "a": 0,
+          "k": [
+            100,
+            100
+          ]
+        }
+      },
+      "ao": 0,
+      "shapes": [
+        {
+          "ty": "gr",
+          "nm": "Grup",
+          "it": [
+            {
+              "d": 1,
+              "ty": "el",
+              "nm": "Elips",
+              "s": {
+                "a": 0,
+                "k": [
+                  22,
+                  22
+                ]
+              },
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "ty": "fl",
+              "nm": "Isi",
+              "c": {
+                "a": 0,
+                "k": [
+                  0.902,
+                  0.788,
+                  0.541,
+                  1
+                ]
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "r": 1
+            },
+            {
+              "ty": "tr",
+              "nm": "Transformasi",
+              "p": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "a": {
+                "a": 0,
+                "k": [
+                  0,
+                  0
+                ]
+              },
+              "s": {
+                "a": 0,
+                "k": [
+                  100,
+                  100
+                ]
+              },
+              "r": {
+                "a": 0,
+                "k": 0
+              },
+              "o": {
+                "a": 0,
+                "k": 100
+              },
+              "sk": {
+                "a": 0,
+                "k": 0
+              },
+              "sa": {
+                "a": 0,
+                "k": 0
+              }
+            }
+          ]
+        }
+      ],
+      "ip": 0,
+      "op": 60,
+      "st": 0,
+      "bm": 0
+    }
+  ]
+};</script>
 </head>
 <body>
+<div id="boot" aria-label="Memuat"><div id="bootAnim"></div></div>
 <main>
   <h1>Tarik saldo</h1>
 
@@ -322,7 +1237,36 @@ $('list').addEventListener('click', (e) => {
     .catch(err => say('Gagal: ' + err.message));
 });
 
+// Loading: tampil sampai halaman siap (status login + data saldo & transaksi), lalu hilang.
+let bootPending = null, bootStarted = 0, bootAnim = null, bootFinished = false;
+function bootStart(keys) {
+  bootStarted = Date.now(); bootFinished = false; bootPending = new Set(keys);
+  if (!bootPending.size) finishBoot();
+}
+function bootDone(k) {
+  if (!bootPending || bootFinished) return;
+  bootPending.delete(k);
+  if (!bootPending.size) finishBoot();
+}
+function finishBoot() {
+  if (bootFinished) return;
+  bootFinished = true; bootPending = null;
+  const wait = Math.max(0, 700 - (Date.now() - bootStarted));
+  setTimeout(() => {
+    $('boot').classList.add('done');
+    setTimeout(() => { bootAnim?.destroy(); bootAnim = null; }, 400);
+  }, wait);
+}
+try {
+  if (window.lottie && window.NEV_LOADING) {
+    bootAnim = lottie.loadAnimation({ container: $('bootAnim'), renderer: 'svg', loop: true, autoplay: true, animationData: window.NEV_LOADING });
+  }
+} catch (e) { /* tanpa animasi, halaman tetap siap */ }
+bootStart(['auth']);
+setTimeout(() => { if (!bootFinished) finishBoot(); }, 8000);
+
 onAuthStateChanged(auth, async (u) => {
+  bootStart(u ? ['auth', 'wd', 'tx', 'subs', 'sub'] : []);
   stops.forEach(f => f()); stops = [];
   tx = wd = subs = subInfo = null;
   user = u;
@@ -330,21 +1274,22 @@ onAuthStateChanged(auth, async (u) => {
   $('guest').hidden = !!u;
   $('user').hidden = true; $('title').hidden = true; $('list').innerHTML = ''; say('');
   if (!u) return;
+  bootDone('auth');
 
   try { admin = (await get(ref(db, 'admins/' + u.uid))).exists(); } catch { admin = false; }
 
   const all = ref(db, 'merchant/withdrawals');
-  const fail = (e) => say('Gagal memuat: ' + e.message);
+  const fail = (e) => { say('Gagal memuat: ' + e.message); finishBoot(); };
   say('Memuat...');
   stops = [
     onValue(admin ? all : query(all, orderByChild('uid'), equalTo(u.uid)),
-      s => { wd = s.val() || {}; render(); }, fail),
+      s => { wd = s.val() || {}; render(); bootDone('wd'); }, fail),
     onValue(ref(db, 'merchant/transactions'),
-      s => { tx = s.val() || {}; render(); }, fail),
+      s => { tx = s.val() || {}; render(); bootDone('tx'); }, fail),
     onValue(query(ref(db, 'merchant/subscriptions'), orderByChild('uid'), equalTo(u.uid)),
-      s => { subs = s.val() || {}; render(); }, fail),
+      s => { subs = s.val() || {}; render(); bootDone('subs'); }, fail),
     onValue(ref(db, 'users/' + u.uid + '/subscription'),
-      s => { subInfo = s.val(); updatePreview(); }, () => {})
+      s => { subInfo = s.val(); updatePreview(); bootDone('sub'); }, () => { bootDone('sub'); })
   ];
 });
 
@@ -376,5 +1321,6 @@ $('send').onclick = async () => {
   }
 };
 </script>
+<script>setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.add('done');},10000);</script>
 </body>
 </html>
