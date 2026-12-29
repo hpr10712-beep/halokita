@@ -193,6 +193,14 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
     <a href="mailto:hpr10712@gmail.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Gmail<em class="cta">Klik untuk menghubungi</em></span></a>
     <a href="https://wa.me/628993360673" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8.1 19.2z"/><path d="M9 9.5c0 2.5 2.5 5 5 5l1-1-1.5-1-.8.8c-1-.5-1.8-1.3-2.3-2.3l.8-.8-1-1.5z"/></svg><span>WhatsApp<em class="cta">Klik untuk menghubungi</em></span></a>
   </nav>
+  <section class="card" id="waBox" hidden>
+    <h2>Nomor WhatsApp kamu</h2>
+    <p class="muted">Admin akan menghubungi nomor ini jika ada masalah.</p>
+    <label for="myWa">Nomor WhatsApp</label>
+    <input id="myWa" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" />
+    <button id="saveWa" type="button">Simpan nomor</button>
+    <p id="waMsg" class="muted"></p>
+  </section>
   <section class="card" id="admin" hidden>
     <h2>Pengaturan merchant</h2>
     <label for="sName">Nama merchant</label><input id="sName" maxlength="60" />
@@ -387,12 +395,39 @@ function watchFunds(uid) {
   $('income').hidden = false;
 }
 
+// Nomor WhatsApp pengguna: disimpan di database per akun, dibaca admin saat ada masalah.
+function normWa(raw) {
+  let n = (raw || '').replace(/[\s\-()]/g, '');
+  if (n.startsWith('+62')) n = '0' + n.slice(3);
+  else if (n.startsWith('62')) n = '0' + n.slice(2);
+  return /^08\d{8,13}$/.test(n) ? n : null;
+}
+async function loadWa(uid) {
+  try {
+    const snap = await get(ref(db, 'users/' + uid + '/whatsapp'));
+    $('myWa').value = snap.exists() ? snap.val() : '';
+  } catch (e) { $('waMsg').textContent = 'Nomor gagal dimuat.'; }
+}
+$('saveWa').addEventListener('click', async () => {
+  const u = auth.currentUser;
+  if (!u) return;
+  const n = normWa($('myWa').value);
+  if (!n) { $('waMsg').textContent = 'Nomor tidak valid. Contoh: 08xxxxxxxxxx'; return; }
+  try {
+    await set(ref(db, 'users/' + u.uid + '/whatsapp'), n);
+    $('myWa').value = n;
+    $('waMsg').textContent = 'Nomor tersimpan.';
+  } catch (e) { $('waMsg').textContent = 'Gagal menyimpan nomor. Coba lagi.'; }
+});
+
 onAuthStateChanged(auth, async (u) => {
   stops.forEach(f => f()); stops = []; txData = wdData = null;
   say('');
   $('income').hidden = true;
   $('guest').hidden = !!u;
   $('account').hidden = !u;
+  $('waBox').hidden = !u;
+  if (u) loadWa(u.uid);
   $('admin').hidden = true;
   subStop?.(); subStop = null; subInfo = null;
   $('subs').hidden = !u;  if (u) subStop = onValue(ref(db, 'users/' + u.uid + '/subscription'), s => { subInfo = s.val(); renderSub(); }, () => { $('subStatus').textContent = 'Langganan gagal dimuat.'; });
