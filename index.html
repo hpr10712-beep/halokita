@@ -214,6 +214,10 @@
                 <label for="authName">Nama</label>
                 <input id="authName" type="text" autocomplete="name" placeholder="Nama lengkap" />
             </div>
+            <div class="field" id="phoneField" hidden>
+                <label for="authPhone">Nomor WhatsApp atau Telepon (wajib)</label>
+                <input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required />
+            </div>
             <label for="authEmail">Email</label>
             <input id="authEmail" type="email" autocomplete="email" placeholder="nama@email.com" required />
             <label for="authPass">Password</label>
@@ -247,9 +251,8 @@
     <header class="app-header">
         <div class="brand"><img class="brand-logo" src="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" alt="" />NEV Merchant</div>
         <span class="sep"></span>
-        <div class="head-right"><span class="page-name" id="pageName">Beranda</span><span class="sep"></span><button type="button" id="refresh" aria-label="Refresh halaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>Refresh</button><span class="sep"></span><span class="bal" id="bal" hidden><span class="bal-row"><b id="balAmt">Rp 0</b><button type="button" id="eye" aria-label="Tampilkan atau sembunyikan saldo"></button></span></span></div>
+        <div class="head-right"><span class="page-name" id="pageName">Beranda</span><span class="sep"></span><button type="button" id="refresh" aria-label="Refresh halaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>Refresh</button><span class="sep"></span><span class="bal" id="bal"><span class="bal-row"><b id="balAmt">Rp -</b><button type="button" id="eye" aria-label="Tampilkan atau sembunyikan saldo"></button></span></span></div>
     </header>
-
     <main class="content">
         <div class="loader" id="loader"><div class="loader-dot"></div></div>
         <iframe class="frame active" id="frame-beranda" data-src="beranda.html" title="Beranda"></iframe>
@@ -443,13 +446,20 @@ const AUTH_ERR = {
   'auth/network-request-failed': 'Koneksi bermasalah. Periksa internetmu.',
   'auth/operation-not-allowed': 'Login email/password belum diaktifkan di Firebase.'
 };
-let authMode = 'login', pendingName = '';
+let authMode = 'login', pendingName = '', pendingPhone = '';
+// Nomor WA/telepon: dirapikan jadi format 08xxxxxxxxxx (62/+62 otomatis diubah).
+function normPhone(raw) {
+  let n = (raw || '').replace(/[\s\-().+]/g, '');
+  if (n.startsWith('62')) n = '0' + n.slice(2);
+  return /^0\d{9,14}$/.test(n) ? n : null;
+}
 
 function setAuthMode(mode) {
   authMode = mode;
   $('tabLogin').classList.toggle('on', mode === 'login');
   $('tabRegister').classList.toggle('on', mode === 'register');
   $('nameField').hidden = mode !== 'register';
+  $('phoneField').hidden = mode !== 'register';
   $('authPass').setAttribute('autocomplete', mode === 'register' ? 'new-password' : 'current-password');
   $('authSubmit').textContent = mode === 'register' ? 'Buat akun' : 'Masuk';
   $('gateErr').textContent = '';
@@ -465,6 +475,12 @@ $('authForm').onsubmit = async (e) => {
   $('gateErr').textContent = '';
 
   if (authMode === 'register' && !name) { $('gateErr').textContent = 'Nama wajib diisi.'; return; }
+  let phone = '';
+  if (authMode === 'register') {
+    if (!$('authPhone').value.trim()) { $('gateErr').textContent = 'Nomor WhatsApp atau telepon wajib diisi.'; return; }
+    phone = normPhone($('authPhone').value);
+    if (!phone) { $('gateErr').textContent = 'Nomor tidak valid. Contoh: 08xxxxxxxxxx'; return; }
+  }
   if (!email || !pass) { $('gateErr').textContent = 'Email dan password wajib diisi.'; return; }
 
   const btn = $('authSubmit');
@@ -473,6 +489,7 @@ $('authForm').onsubmit = async (e) => {
   try {
     if (authMode === 'register') {
       pendingName = name; // dipakai saat mencatat akun di database
+      pendingPhone = phone;
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       try { await updateProfile(cred.user, { displayName: name }); } catch { /* nama tetap tersimpan dari pendingName */ }
     } else {
@@ -519,7 +536,7 @@ $('eye').addEventListener('click', () => {
   try { localStorage.setItem('merchant_hide_bal', hideBal ? '1' : '0'); } catch { /* abaikan */ }
   renderBal();
 });
-renderBal();
+$('eye').innerHTML = hideBal ? EYE_OFF : EYE_OPEN;
 
 // ----- Kunci PIN per perangkat -----
 let unlocked = false, lockUid = null, pinBuf = '';
@@ -558,9 +575,10 @@ $('lock').addEventListener('click', async (e) => {
 });
 $('lockOut').addEventListener('click', () => signOut(auth));
 
+let authResolved = false;
 function updateBal() {
   const bal = $('bal');
-  if (!user || admin) { bal.hidden = true; return; }
+  if (authResolved && (!user || admin)) { bal.hidden = true; return; }
   if (!tx || !wd) {
     // Kartu tetap tampil saat data sedang dimuat.
     cancelAnimationFrame(balRaf);
@@ -579,11 +597,11 @@ function updateBal() {
 
 onAuthStateChanged(auth, async (u) => {
   stops.forEach(f => f()); stops = [];
-  user = u; admin = false; tx = null; wd = null; subs = null;
+  user = u; authResolved = true; admin = false; tx = null; wd = null; subs = null;
   unlocked = false;
-  $('bal').hidden = true;
 
   if (!u) {
+    $('bal').hidden = true;
     $('lock').hidden = true;
     $('gate').hidden = false;
     loader.classList.add('hide');
@@ -608,7 +626,9 @@ onAuthStateChanged(auth, async (u) => {
     const snap = await get(uref);
     const firstSeen = snap.exists() && snap.val().firstSeen ? snap.val().firstSeen : Date.now();
     const lastLogin = snap.val()?.lastLogin || 0;
-    await update(uref, { name: u.displayName || pendingName || '', email: u.email || '', firstSeen, lastLogin: Date.now() });
+    const phone = snap.val()?.phone || pendingPhone || '';
+    await update(uref, { name: u.displayName || pendingName || '', email: u.email || '', phone, firstSeen, lastLogin: Date.now() });
+    pendingPhone = '';
     // Riwayat masuk: catat jika sudah lebih dari 30 menit sejak masuk terakhir.
     if (Date.now() - lastLogin > 30 * 60 * 1000) {
       await set(ref(db, 'users/' + u.uid + '/logins/' + Date.now()), { at: Date.now(), device: deviceName() });
