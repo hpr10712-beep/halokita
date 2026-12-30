@@ -181,8 +181,6 @@
         .auth-anim { width: 160px; height: 160px; }
         .auth-loading p { color: var(--sand); font-size: .92rem; font-weight: 600; letter-spacing: .2px; }
         .gate .notice { width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(217, 130, 75, .18), rgba(230, 201, 138, .06)); border: 1px solid rgba(217, 130, 75, .4); }
-        .gate .notice { display: none; }
-        html.in-app .gate .notice { display: flex; }
         .gate .notice-icon { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 1px; }
         .gate .notice-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--copper); stroke-width: 2; stroke-linecap: round; }
         .gate .notice-text { display: flex; flex-direction: column; gap: 2px; }
@@ -215,7 +213,7 @@
                 <input id="authName" type="text" autocomplete="name" placeholder="Nama lengkap" />
             </div>
             <div class="field" id="phoneField" hidden>
-                <label for="authPhone">Nomor WhatsApp atau Telepon (wajib)</label>
+                <label for="authPhone">Nomor WhatsApp (wajib)</label>
                 <input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required />
             </div>
             <label for="authEmail">Email</label>
@@ -469,9 +467,9 @@ $('authForm').onsubmit = async (e) => {
   if (authMode === 'register' && !name) { $('gateErr').textContent = 'Nama wajib diisi.'; return; }
   let phone = '';
   if (authMode === 'register') {
-    if (!$('authPhone').value.trim()) { $('gateErr').textContent = 'Nomor WhatsApp atau telepon wajib diisi.'; return; }
+    if (!$('authPhone').value.trim()) { $('gateErr').textContent = 'Nomor WhatsApp wajib diisi.'; return; }
     phone = normPhone($('authPhone').value);
-    if (!phone) { $('gateErr').textContent = 'Nomor tidak valid. Contoh: 08xxxxxxxxxx'; return; }
+    if (!phone || !/^08\d{8,13}$/.test(phone)) { $('gateErr').textContent = 'Nomor WhatsApp tidak valid. Contoh: 08xxxxxxxxxx'; return; }
   }
   if (!email || !pass) { $('gateErr').textContent = 'Email dan password wajib diisi.'; return; }
 
@@ -618,8 +616,11 @@ onAuthStateChanged(auth, async (u) => {
     const snap = await get(uref);
     const firstSeen = snap.exists() && snap.val().firstSeen ? snap.val().firstSeen : Date.now();
     const lastLogin = snap.val()?.lastLogin || 0;
-    const phone = snap.val()?.phone || pendingPhone || '';
-    await update(uref, { name: u.displayName || pendingName || '', email: u.email || '', phone, firstSeen, lastLogin: Date.now() });
+    const data = { name: u.displayName || pendingName || '', email: u.email || '', firstSeen, lastLogin: Date.now() };
+    // Nomor WhatsApp dicatat di field yang sama dengan profil (users/{uid}/whatsapp).
+    // Hanya ditulis jika belum ada, supaya nomor yang sudah dikunci tidak berubah.
+    if (!snap.val()?.whatsapp && pendingPhone) data.whatsapp = pendingPhone;
+    await update(uref, data);
     pendingPhone = '';
     // Riwayat masuk: catat jika sudah lebih dari 30 menit sejak masuk terakhir.
     if (Date.now() - lastLogin > 30 * 60 * 1000) {
