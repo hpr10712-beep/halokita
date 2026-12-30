@@ -205,6 +205,20 @@
 .gate .switch { margin: 6px 0 0; color: var(--muted); font-size: .9rem; text-align: center; }
 .gate .switch button { display: inline; width: auto; min-height: 0; margin: 0 0 0 4px; padding: 0; border: 0; background: none; color: var(--sand); font: 700 .9rem Inter, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 .gate .switch button::after { display: none; }
+
+/* Layout mengikuti referensi: header di atas, form di panel terpisah */
+.gate-card { background: none; border: 0; box-shadow: none; padding: 0; max-width: 420px; }
+.gate .gate-top { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.gate .gate-top .sub { margin: 0 auto; max-width: 320px; }
+.gate .sheet { width: 100%; margin-top: 18px; padding: 20px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.gate .sheet .notice { margin: 0; }
+.gate .auth-row { display: flex; justify-content: flex-end; align-items: center; font-size: .85rem; color: var(--muted); }
+.gate .auth-row[hidden] { display: none; }
+.gate .keep { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.gate .keep input { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--sand); }
+.gate .link { display: inline; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--sand); font: 600 .85rem Inter, sans-serif; }
+.gate .link::after { display: none; }
+.gate .sheet .switch { margin: 0; }
 </style>
 </head>
 <body>
@@ -212,9 +226,12 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i3" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#e3e9ef"/><stop offset="1" stop-color="#7f909f"/></linearGradient><linearGradient id="i3on" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#d9824b"/></linearGradient></defs></svg>
 <div class="gate" id="gate" hidden>
     <div class="gate-card">
+        <div class="gate-top">
         <img class="logo" src="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" alt="NEV Merchant" />
         <h2 class="welcome">Selamat datang.</h2>
         <p class="sub">Masuk atau buat akun untuk melihat saldo dan melanjutkan.</p>
+        </div>
+        <div class="sheet">
         <div class="notice" role="note">
             <span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 7.5v.5"/></svg></span>
             <div class="notice-text">
@@ -244,6 +261,9 @@
                 <div class="inp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="authPass" type="password" autocomplete="current-password" placeholder="Password (minimal 6 karakter)" required />
                     <button type="button" class="eye" id="togglePass" aria-label="Tampilkan password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
             </div>
+            <div class="auth-row" id="authRow">
+                <button type="button" class="link" id="forgotPass">Lupa password?</button>
+            </div>
             <button type="submit" id="authSubmit">Masuk</button>
         </form>
         <p class="err" id="gateErr"></p>
@@ -252,6 +272,7 @@
             <p id="authLoadingText">Memverifikasi akun...</p>
         </div>
         <p class="switch" id="switchRow">Belum punya akun? <button type="button" id="switchMode">Daftar</button></p>
+        </div>
         <p class="note">Akunmu hanya dipakai untuk masuk dan mencatat riwayat transaksimu.</p>
     </div>
 </div>
@@ -421,7 +442,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getDatabase, ref, get, set, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-import { getAuth, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getAuth, signOut, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCHr0eemIkfHNFDUkSaFDklp_c1OgmSnl8",
@@ -482,6 +503,13 @@ function setAuthMode(mode) {
 $('tabLogin').onclick = () => setAuthMode('login');
 $('tabRegister').onclick = () => setAuthMode('register');
 
+$('forgotPass').onclick = async () => {
+  const email = $('authEmail').value.trim();
+  $('gateErr').textContent = '';
+  if (!email) { $('gateErr').textContent = 'Isi email kamu dulu, lalu tekan Lupa password.'; return; }
+  try { await sendPasswordResetEmail(auth, email); $('gateErr').textContent = 'Link reset password sudah dikirim ke email kamu.'; }
+  catch (err) { $('gateErr').textContent = AUTH_ERR[err.code] || ('Gagal: ' + (err.code || err.message)); }
+};
 $('authForm').onsubmit = async (e) => {
   e.preventDefault();
   const email = $('authEmail').value.trim();
@@ -673,6 +701,7 @@ onAuthStateChanged(auth, async (u) => {
   function sync() {
     var reg = tr.classList.contains('on');
     sw.textContent = reg ? 'Masuk' : 'Daftar';
+    $('authRow').hidden = reg;
     $('switchRow').firstChild.textContent = reg ? 'Sudah punya akun? ' : 'Belum punya akun? ';
   }
   sw.onclick = function () { (tr.classList.contains('on') ? tl : tr).click(); };
