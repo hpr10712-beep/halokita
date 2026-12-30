@@ -38,7 +38,7 @@
             -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
         }
         /* Di APK, status bar kini transparan (berada di atas konten), jadi header diberi jarak dari atas */
-        html.in-app .app-header { margin-top: calc(5px + env(safe-area-inset-top, 0px)); }
+        html.in-app .app-header { margin-top: 0; }
         .brand { display: flex; align-items: center; gap: calc(7 * var(--u)); padding: 0 calc(10 * var(--u)); min-height: calc(66 * var(--u)); font-family: 'Fraunces', serif; font-weight: 800; font-size: calc(17 * var(--u)); letter-spacing: -0.2px; color: var(--text); white-space: nowrap; }
         .sep { width: 1px; margin: calc(14 * var(--u)) 0; background: rgba(230, 201, 138, .22); }
         .brand span { color: var(--sand); }
