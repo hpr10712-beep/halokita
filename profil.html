@@ -128,11 +128,8 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 #account #removePhoto{position:absolute;left:-2px;bottom:2px;width:30px;height:30px;min-height:0;margin:0;padding:0;border-radius:50%;background:#c0453a;border:3px solid var(--surface);display:grid;place-items:center;cursor:pointer;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.3)}
 #account #removePhoto svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* Menu dan Bantuan: kartu geser kiri-kanan */
-.menu-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:12px 0 0;padding:4px 0 10px;background:none;border:0;box-shadow:none}
-.menu-row::-webkit-scrollbar,.help-row::-webkit-scrollbar{display:none}
-.menu-row a{flex:0 0 36%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:16px 8px;margin:0;background:linear-gradient(160deg,#1d3443,#15242f 70%);border:1px solid var(--line);border-radius:16px;color:var(--text);font:700 .8rem Inter,sans-serif;text-align:center;text-decoration:none}
-.menu-row a::after{content:none}
-.menu-row svg,.help-row svg{width:26px;height:26px;flex-shrink:0;fill:none;stroke:var(--sand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.help-row::-webkit-scrollbar{display:none}
+.help-row svg{width:26px;height:26px;flex-shrink:0;fill:none;stroke:var(--sand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .help-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:12px 0 0;padding:4px 0 10px;background:none;border:0;box-shadow:none}
 .help-row a{flex:0 0 82%;scroll-snap-align:start;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:80px;padding:14px 16px;margin:0;background:linear-gradient(160deg,#1d3443,#15242f 70%);border:1px solid var(--line);border-radius:16px;color:var(--text);font:700 .95rem Inter,sans-serif;text-align:left;text-decoration:none}
 .help-row a::after{content:none}
@@ -156,6 +153,15 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 #boot{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--ink);transition:opacity .35s ease,visibility .35s}
 #boot.done{opacity:0;visibility:hidden;pointer-events:none}
 #bootAnim{width:150px;height:150px}
+.channel-card { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: linear-gradient(160deg, #1d3443, #15242f 70%); border: 1px solid var(--line); margin-top: 8px; }
+.channel-card > svg { width: 28px; height: 28px; flex-shrink: 0; fill: none; stroke: var(--sand); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.channel-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.channel-text b { font-size: .95rem; }
+.channel-text span { font-size: .8rem; color: var(--muted); }
+.channel-btn { flex-shrink: 0; padding: 10px 18px; border-radius: 12px; background: linear-gradient(135deg, #f8e7a6 0%, #e6c98a 45%, #b8892e 100%); color: #0e1a24; font: 800 .86rem Inter, sans-serif; text-decoration: none; }
+/* Bantuan: kartu disusun ke bawah, tidak ada kartu terpotong di kanan */
+.help-row { flex-direction: column; overflow: visible; gap: 10px; margin-top: 8px; padding: 0 0 4px; }
+.help-row a { flex: none; width: 100%; box-sizing: border-box; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <script>window.NEV_LOADING = {
@@ -1124,10 +1130,12 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
     <button id="saveWa" type="button">Simpan nomor</button>
     <p id="waMsg" class="muted"></p>
   </section>
-  <h3>Menu</h3>
-  <nav class="menu-row">
-    <a href="beranda.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Beranda</span></a><a href="bayar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Bayar</span></a><a href="riwayat.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Riwayat</span></a><a href="withdraw.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l12-4v4M15 13h3"/></svg><span>Withdraw</span></a>
-  </nav>
+  <h3>Saluran WhatsApp</h3>
+  <section class="channel-card">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8.1 19.2z"/><path d="M9 9.5c0 2.5 2.5 5 5 5l1-1-1.5-1-.8.8c-1-.5-1.8-1.3-2.3-2.3l.8-.8-1-1.5z"/></svg>
+    <div class="channel-text"><b>Ikuti saluran kami</b><span>Informasi dan bocoran update ada di sini.</span></div>
+    <a class="channel-btn" href="https://whatsapp.com/channel/0029VbEZ4c3BFLgT0CgUhZ1c" target="_blank" rel="noopener">Ikuti</a>
+  </section>
   <h3>Bantuan</h3>
   <nav class="help-row">
     <a href="mailto:hpr10712@gmail.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>Gmail<em class="cta">Klik untuk menghubungi</em></span></a>
