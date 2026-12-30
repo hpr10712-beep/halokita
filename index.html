@@ -219,6 +219,21 @@
 .gate .link { display: inline; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--sand); font: 600 .85rem Inter, sans-serif; }
 .gate .link::after { display: none; }
 .gate .sheet .switch { margin: 0; }
+
+/* Login gaya referensi: gambar penuh di atas, panel kaca di bawah, warna web */
+.gate { padding: 0; align-items: flex-start; overflow-y: auto; }
+.gate .sheet { width: auto; }
+.gate .gate-card { width: 100%; max-width: none; margin: 0 !important; padding: 0; }
+.gate .hero { width: 100%; margin: 0; border-radius: 0; }
+.gate .hero { position: relative; height: 42vh; min-height: 260px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 34px; background: radial-gradient(circle at 70% 15%, rgba(230,201,138,.32), transparent 55%), linear-gradient(160deg, #1d3443, #0e1a24 75%); }
+.gate .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gate .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,26,36,.25) 0%, rgba(14,26,36,.1) 45%, rgba(14,26,36,.95) 100%); pointer-events: none; }
+.gate .hero .gate-top { position: relative; z-index: 1; }
+.gate .hero .gate-top .sub { color: #c9d2db; }
+.gate .sheet { position: relative; z-index: 2; margin: -48px 14px 0; padding: 22px 20px 20px; border-radius: 28px; background: rgba(21,36,47,.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(230,201,138,.18); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.gate .sheet .sub { text-align: center; }
+.gate .sheet > .switch, .gate .sheet > .note { margin: 0; }
+.gate .note { border-top: 0; padding-top: 0; }
 </style>
 </head>
 <body>
@@ -226,10 +241,13 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i3" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#e3e9ef"/><stop offset="1" stop-color="#7f909f"/></linearGradient><linearGradient id="i3on" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#d9824b"/></linearGradient></defs></svg>
 <div class="gate" id="gate" hidden>
     <div class="gate-card">
-        <div class="gate-top">
-        <img class="logo" src="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" alt="NEV Merchant" />
-        <h2 class="welcome">Selamat datang.</h2>
-        <p class="sub">Masuk atau buat akun untuk melihat saldo dan melanjutkan.</p>
+        <div class="hero">
+            <img class="hero-img" src="hero.jpg" alt="" onerror="this.remove()" />
+            <div class="gate-top">
+                <img class="logo" src="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" alt="NEV Merchant" />
+                <h2 class="welcome">Selamat datang.</h2>
+                <p class="sub">Masuk atau buat akun untuk melihat saldo dan melanjutkan.</p>
+            </div>
         </div>
         <div class="sheet">
         <div class="notice" role="note">
