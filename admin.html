@@ -144,6 +144,8 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
         <div class="stat"><span>Biaya admin masuk</span><b id="sFee">Rp 0</b></div>
         <div class="stat"><span>Transaksi menunggu</span><b id="sTxPending">0</b></div>
         <div class="stat"><span>Penarikan menunggu</span><b id="sWdPending">0</b></div>
+        <div class="stat"><span>Total user</span><b id="sUsers">0</b></div>
+        <div class="stat"><span>User aktif (login 30 hari terakhir)</span><b id="sActive">0</b></div>
       </div>
       <div class="card">
         <h2 style="margin:0 0 4px;font-size:1rem">Pemasukan harian bulan ini</h2>
@@ -151,11 +153,11 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
         <div class="axis2" id="chartAxis"></div>
       </div>
       <div class="card">
-        <h2 style="margin:0 0 4px;font-size:1rem">5 transaksi terakhir</h2>
+        <h2 style="margin:0 0 4px;font-size:1rem">5 transaksi menunggu konfirmasi</h2>
         <div id="recentTx"></div>
       </div>
       <div class="card">
-        <h2 style="margin:0 0 4px;font-size:1rem">5 penarikan terakhir</h2>
+        <h2 style="margin:0 0 4px;font-size:1rem">5 penarikan menunggu konfirmasi</h2>
         <div id="recentWd"></div>
       </div>
       <p class="muted">Pemasukan dan biaya admin dihitung dari transaksi berhasil dan penarikan yang sudah ditransfer di bulan ini.</p>
@@ -269,6 +271,11 @@ function renderSummary() {
   $('sFee').textContent = rp(wd.filter(w => w.status === 'done' && sameMonth(w.doneAt || w.createdAt)).reduce((s, w) => s + (Number(w.fee) || calcFee(w.amount).fee), 0));
   $('sTxPending').textContent = tx.filter(t => (t.status || 'pending') === 'pending').length;
   $('sWdPending').textContent = wd.filter(w => w.status === 'pending').length;
+  // Total user: semua akun yang pernah login. Aktif: login dalam 30 hari terakhir.
+  const users = Object.values(state.users || {});
+  const cutoff = Date.now() - 30 * 86400000;
+  $('sUsers').textContent = users.length;
+  $('sActive').textContent = users.filter(p => (p?.lastLogin || 0) >= cutoff).length;
 }
 
 function renderTx() {
@@ -536,10 +543,10 @@ $('userList').addEventListener('click', async (e) => {
   }
 });
 
-// 5 transaksi dan 5 penarikan terakhir di Ringkasan.
+// 5 transaksi dan 5 penarikan yang masih menunggu konfirmasi, terbaru dulu.
 function renderRecent() {
   const byTime = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
-  const txs = Object.values(state.tx || {}).sort(byTime).slice(0, 5);
+  const txs = Object.values(state.tx || {}).filter(t => (t.status || 'pending') === 'pending').sort(byTime).slice(0, 5);
   $('recentTx').innerHTML = txs.length ? txs.map(t => {
     const st = t.status || 'pending';
     return `
@@ -553,9 +560,9 @@ function renderRecent() {
           <span class="pill ${esc(st)}">${TXLABEL[st] || esc(st)}</span>
         </div>
       </div>`;
-  }).join('') : '<div class="empty">Belum ada transaksi.</div>';
+  }).join('') : '<div class="empty">Tidak ada transaksi yang menunggu konfirmasi.</div>';
 
-  const wds = Object.values(state.wd || {}).sort(byTime).slice(0, 5);
+  const wds = Object.values(state.wd || {}).filter(w => w.status === 'pending').sort(byTime).slice(0, 5);
   $('recentWd').innerHTML = wds.length ? wds.map(w => `
       <div class="hist">
         <div style="min-width:0">
@@ -566,7 +573,7 @@ function renderRecent() {
           <div class="amt">${rp(w.amount)}</div>
           <span class="pill ${esc(w.status)}">${WDLABEL[w.status] || esc(w.status)}</span>
         </div>
-      </div>`).join('') : '<div class="empty">Belum ada penarikan.</div>';
+      </div>`).join('') : '<div class="empty">Tidak ada penarikan yang menunggu konfirmasi.</div>';
 }
 
 // Tambah saldo: dicatat sebagai transaksi berhasil bertanda manual, sehingga saldo pelanggan ikut bertambah.
@@ -690,7 +697,7 @@ function startListeners() {
     onValue(ref(db, 'merchant/withdrawals'), s => { state.wd = s.val() || {}; renderAll(); }, e => toast('Gagal memuat penarikan: ' + e.message)),
     onValue(ref(db, 'merchant/info'), s => { state.info = s.val() || {}; fillInfo(); }),
     onValue(ref(db, 'admins'), s => { state.admins = s.val() || {}; renderAdmins(); }),
-    onValue(ref(db, 'users'), s => { state.users = s.val() || {}; renderUsers(); renderWd(); }, () => {}),
+    onValue(ref(db, 'users'), s => { state.users = s.val() || {}; renderSummary(); renderUsers(); renderWd(); }, () => {}),
     onValue(ref(db, 'merchant/subscriptions'), s => { state.subs = s.val() || {}; renderSubs(); renderUsers(); renderWd(); }, () => {})
   ];
 }
