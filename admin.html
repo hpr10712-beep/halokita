@@ -150,6 +150,14 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
         <div class="bars" id="chartBars"></div>
         <div class="axis2" id="chartAxis"></div>
       </div>
+      <div class="card">
+        <h2 style="margin:0 0 4px;font-size:1rem">5 transaksi terakhir</h2>
+        <div id="recentTx"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 4px;font-size:1rem">5 penarikan terakhir</h2>
+        <div id="recentWd"></div>
+      </div>
       <p class="muted">Pemasukan dan biaya admin dihitung dari transaksi berhasil dan penarikan yang sudah ditransfer di bulan ini.</p>
     </section>
 
@@ -458,7 +466,7 @@ function renderUsers() {
             <div class="amt">${rp(u.balance)}</div>
           </div>
         </summary>
-        <div class="acts" style="margin:0 16px 12px">${u.wa ? `<a class="btn" href="https://wa.me/62${esc(u.wa.replace(/^0/, ''))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Chat WhatsApp</a>` : ''}<button class="no" data-del="${esc(u.uid)}" ${u.uid === auth.currentUser?.uid ? 'disabled' : ''}>Hapus user</button></div>
+        <div class="acts" style="margin:0 16px 12px">${u.wa ? `<a class="btn" href="https://wa.me/62${esc(u.wa.replace(/^0/, ''))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Chat WhatsApp</a>` : ''}<button class="ok" data-topup="${esc(u.uid)}" data-name="${esc(u.name || '')}">Tambah saldo</button><button class="no" data-del="${esc(u.uid)}"${u.uid === auth.currentUser?.uid ? 'disabled' : ''}>Hapus user</button></div>
         <div class="ustats">
           <div><span>Total pemasukan</span><b>${rp(u.earned)}</b></div>
           <div><span>Total ditarik</span><b>${rp(u.withdrawn)}</b></div>
@@ -528,7 +536,59 @@ $('userList').addEventListener('click', async (e) => {
   }
 });
 
-function renderAll() { renderSummary(); renderTx(); renderWd(); renderSubs(); renderUsers(); renderAdmins(); renderChart(); renderStatus(); }
+// 5 transaksi dan 5 penarikan terakhir di Ringkasan.
+function renderRecent() {
+  const byTime = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
+  const txs = Object.values(state.tx || {}).sort(byTime).slice(0, 5);
+  $('recentTx').innerHTML = txs.length ? txs.map(t => {
+    const st = t.status || 'pending';
+    return `
+      <div class="hist">
+        <div style="min-width:0">
+          <div class="name">${esc(t.name || 'Pengirim')}</div>
+          <div class="muted">${fmtDate(t.createdAt)}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="amt">${rp(t.amount)}</div>
+          <span class="pill ${esc(st)}">${TXLABEL[st] || esc(st)}</span>
+        </div>
+      </div>`;
+  }).join('') : '<div class="empty">Belum ada transaksi.</div>';
+
+  const wds = Object.values(state.wd || {}).sort(byTime).slice(0, 5);
+  $('recentWd').innerHTML = wds.length ? wds.map(w => `
+      <div class="hist">
+        <div style="min-width:0">
+          <div class="name">${esc(w.accountName || 'Pelanggan')}</div>
+          <div class="muted">${esc(w.method || '')} · ${fmtDate(w.createdAt)}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="amt">${rp(w.amount)}</div>
+          <span class="pill ${esc(w.status)}">${WDLABEL[w.status] || esc(w.status)}</span>
+        </div>
+      </div>`).join('') : '<div class="empty">Belum ada penarikan.</div>';
+}
+
+// Tambah saldo: dicatat sebagai transaksi berhasil bertanda manual, sehingga saldo pelanggan ikut bertambah.
+$('userList').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-topup]'); if (!b) return;
+  const uid = b.dataset.topup;
+  const raw = prompt(`Jumlah saldo untuk ${b.dataset.name || 'pelanggan'} (Rp):`, '');
+  if (raw === null) return;
+  const amount = Math.round(Number(String(raw).replace(/[^\d]/g, '')));
+  if (!amount || amount <= 0) return toast('Jumlah tidak valid');
+  if (!confirm(`Tambah saldo ${rp(amount)} untuk pelanggan ini?`)) return;
+  const id = 'ADM' + Date.now();
+  try {
+    await set(ref(db, 'merchant/transactions/' + id), {
+      id, uid, name: b.dataset.name || '', amount, status: 'confirmed',
+      createdAt: Date.now(), reviewedAt: Date.now(), manual: true, note: 'Tambah saldo oleh admin'
+    });
+    toast('Saldo ditambahkan');
+  } catch (err) { toast('Gagal: ' + (err.code || err.message)); }
+});
+
+function renderAll() { renderSummary(); renderTx(); renderWd(); renderSubs(); renderUsers(); renderAdmins(); renderChart(); renderStatus(); renderRecent(); }
 $('userSearch').addEventListener('input', renderUsers);
 
 document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => {
