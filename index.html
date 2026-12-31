@@ -297,10 +297,18 @@
     75%  { transform:translateY(2px) scale(.985); }
     100% { opacity:1; filter:blur(0); transform:none; }
 }
-.who .anim-in { animation: blurBounce .9s cubic-bezier(.3,1.4,.5,1) both; }
-.who .name.anim-in { animation-delay:.12s; }
 .who .greet { text-transform:none; letter-spacing:.01em; font-size:16px; font-weight:600; color:rgba(255,226,154,.9); }
-@media (prefers-reduced-motion: reduce) { .who .anim-in { animation:none; } }
+/* Saat loading: tampilkan placeholder shimmer, sembunyikan teks */
+.who-skel { display:none; height:22px; width:58%; margin:6px 0 4px; border-radius:8px; background:linear-gradient(90deg, rgba(255,226,154,.08) 0%, rgba(255,226,154,.26) 50%, rgba(255,226,154,.08) 100%); background-size:200% 100%; animation: skelShimmer 1.2s linear infinite; }
+.app-header.loading .who-skel { display:block; }
+.app-header.loading .who .greet, .app-header.loading .who .name { display:none; }
+@keyframes skelShimmer { from { background-position:200% 0; } to { background-position:-200% 0; } }
+/* Setelah loading selesai: animasi blur + bounce sekali */
+.app-header.ready .who .greet { animation: blurBounce .9s cubic-bezier(.3,1.4,.5,1) both; }
+.app-header.ready .who .name { animation: blurBounce .9s cubic-bezier(.3,1.4,.5,1) .12s both; }
+@media (prefers-reduced-motion: reduce) {
+    .app-header.ready .who .greet, .app-header.ready .who .name, .who-skel { animation:none; }
+}
 </style>
 </head>
 <body>
@@ -375,9 +383,9 @@
     <button type="button" id="lockOut">Keluar dari akun</button>
 </div>
 <div class="app">
-    <header class="app-header">
+    <header class="app-header loading">
         <div class="who-av" id="whoAv" aria-hidden="true">?</div>
-        <div class="who"><small id="whoGreet" class="greet anim-in">Selamat datang,</small><b id="whoName" class="name anim-in">Pengguna</b></div>
+        <div class="who"><span class="who-skel" aria-hidden="true"></span><small id="whoGreet" class="greet">Selamat datang,</small><b id="whoName" class="name">Pengguna</b></div>
         <span class="bal" id="bal"><small>Saldo</small><span class="bal-row"><b id="balAmt">Rp -</b><button type="button" id="eye" aria-label="Tampilkan atau sembunyikan saldo"></button></span></span>
         <button type="button" id="refresh" aria-label="Refresh halaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></button>
         <span id="pageName" hidden></span>
@@ -440,12 +448,13 @@
         if (el) el.textContent = 'Selamat ' + sapaan + ',';
     }
     setGreet();
-    // Mengulang animasi masuk pada elemen header (dipanggil saat nama pengguna berubah).
-    function replayAnim(el) {
-        if (!el) return;
-        el.classList.remove('anim-in');
-        void el.offsetWidth;
-        el.classList.add('anim-in');
+    // Header: tampil loading (shimmer) sampai nama pengguna termuat, lalu sapaan dan nama animasi masuk.
+    function showHeader() {
+        const header = document.querySelector('.app-header');
+        if (!header) return;
+        header.classList.remove('loading', 'ready');
+        void header.offsetWidth;
+        header.classList.add('ready');
     }
 
     const tabs = {
@@ -746,7 +755,7 @@ function renderWho() {
   if (!user) return;
   const name = user.displayName || pendingName || (user.email || '').split('@')[0] || 'Pengguna';
   $('whoName').textContent = name;
-  replayAnim($('whoName'));
+  showHeader();
   const av = $('whoAv');
   av.textContent = name[0].toUpperCase();
   let src = '';
