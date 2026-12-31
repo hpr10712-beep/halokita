@@ -146,6 +146,7 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
         <div class="stat"><span>Penarikan menunggu</span><b id="sWdPending">0</b></div>
         <div class="stat"><span>Total user</span><b id="sUsers">0</b></div>
         <div class="stat"><span>User aktif (login 30 hari terakhir)</span><b id="sActive">0</b></div>
+        <div class="stat"><span>Punya nomor WhatsApp</span><b id="sWaHas">0</b></div>
       </div>
       <div class="card">
         <h2 style="margin:0 0 4px;font-size:1rem">Pemasukan harian bulan ini</h2>
@@ -220,6 +221,11 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
     <section id="tab-pelanggan" hidden>
       <h2>Pelanggan</h2>
       <input id="userSearch" placeholder="Cari nama atau UID" style="margin-bottom:12px" />
+      <div class="chips" data-group="wa">
+        <button class="chip on" data-f="all">Semua</button>
+        <button class="chip" data-f="has">Sudah ada WA</button>
+        <button class="chip" data-f="none">Belum ada WA</button>
+      </div>
       <div id="userList"></div>
     </section>
   </main>
@@ -254,7 +260,7 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
 }
 
-const state = { tx: {}, wd: {}, info: {}, admins: {}, subs: {}, txFilter: 'pending', wdFilter: 'pending' };
+const state = { tx: {}, wd: {}, info: {}, admins: {}, subs: {}, txFilter: 'pending', wdFilter: 'pending', waFilter: 'all' };
 let stops = [];
 
 // Langganan yang masih aktif (dari users/{uid}/subscription, ditulis oleh server saat pembelian).
@@ -276,6 +282,8 @@ function renderSummary() {
   const cutoff = Date.now() - 30 * 86400000;
   $('sUsers').textContent = users.length;
   $('sActive').textContent = users.filter(p => (p?.lastLogin || 0) >= cutoff).length;
+  // Nomor WhatsApp dari halaman Daftar (index) dan Profil disimpan di field yang sama: users/{uid}/whatsapp.
+  $('sWaHas').textContent = users.filter(p => p?.whatsapp).length + ' / ' + users.length;
 }
 
 function renderTx() {
@@ -442,7 +450,9 @@ function buildUsers() {
 
 function renderUsers() {
   const q = $('userSearch').value.trim().toLowerCase();
-  const users = buildUsers().filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (u.wa || '').includes(q) || u.uid.toLowerCase().includes(q));
+  const users = buildUsers()
+    .filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (u.wa || '').includes(q) || u.uid.toLowerCase().includes(q))
+    .filter(u => state.waFilter === 'has' ? !!u.wa : state.waFilter === 'none' ? !u.wa : true);
 
   const guest = Object.values(state.tx).filter(t => !t.uid);
   const guestOk = guest.filter(t => t.status === 'confirmed').reduce((s, t) => s + (Number(t.amount) || 0), 0);
@@ -607,6 +617,7 @@ document.querySelectorAll('.chips').forEach(group => group.addEventListener('cli
   const b = e.target.closest('.chip'); if (!b) return;
   group.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
   if (group.dataset.group === 'tx') { state.txFilter = b.dataset.f; renderTx(); }
+  else if (group.dataset.group === 'wa') { state.waFilter = b.dataset.f; renderUsers(); }
   else { state.wdFilter = b.dataset.f; renderWd(); }
 }));
 
