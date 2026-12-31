@@ -3,28 +3,28 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0e1a24" />
+    <meta name="theme-color" content="#01270d" />
     <title>NEV Merchant</title>
     <link rel="icon" type="image/png" href="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" />
     <link rel="apple-touch-icon" href="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         :root {
-            --ink: #0e1a24;
-            --surface: #15242f;
+            --ink: #01270d;
+            --surface: #12351d;
             --line: rgba(230, 201, 138, 0.14);
             --text: #f2ece0;
             --muted: #98a6b3;
             --sand: #e6c98a;
             /* Satuan header: ukuran dirancang untuk lebar 560px, lalu mengecil proporsional di layar lebih sempit */
             --u: 1px;
-            --copper: #d9824b;
+            --copper: #d7a93f;
             --nav-h: 68px;
         }
-        html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--text); font-family: 'Inter', sans-serif; }
+        html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--text); font-family: 'Urbanist', sans-serif; }
         #stage { position: absolute; left: 0; top: 0; width: 560px; transform-origin: 0 0; overflow: hidden; }
 
         .app { width: 100%; height: 100%; display: flex; flex-direction: column; background: var(--ink); }
@@ -34,12 +34,11 @@
             padding: 0 calc(6 * var(--u)); margin: calc(2px + env(safe-area-inset-top, 0px)) calc(10 * var(--u)) 0;
             width: calc(100% - 2 * calc(10 * var(--u))); border-radius: calc(26 * var(--u)); flex-shrink: 0;
             border: 1px solid rgba(230, 201, 138, .2);
-            background: rgba(21, 36, 47, .82);
-            -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-        }
+            background: rgba(18,53,29, .82);
+            }
         /* Di APK, status bar kini transparan (berada di atas konten), jadi header diberi jarak dari atas */
         html.in-app .app-header { margin-top: 0; }
-        .brand { display: flex; align-items: center; gap: calc(7 * var(--u)); padding: 0 calc(10 * var(--u)); min-height: calc(66 * var(--u)); font-family: 'Fraunces', serif; font-weight: 800; font-size: calc(17 * var(--u)); letter-spacing: -0.2px; color: var(--text); white-space: nowrap; }
+        .brand { display: flex; align-items: center; gap: calc(7 * var(--u)); padding: 0 calc(10 * var(--u)); min-height: calc(66 * var(--u)); font-family: 'Urbanist', sans-serif; font-weight: 800; font-size: calc(17 * var(--u)); letter-spacing: -0.2px; color: var(--text); white-space: nowrap; }
         .sep { width: 1px; margin: calc(14 * var(--u)) 0; background: rgba(230, 201, 138, .22); }
         .brand span { color: var(--sand); }
         .brand-logo { width: calc(30 * var(--u)); height: calc(30 * var(--u)); border-radius: calc(9 * var(--u)); object-fit: cover; }
@@ -80,7 +79,7 @@
         .bottom-nav { margin: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)); padding: 8px; width: calc(100% - 20px); max-width: 560px; align-self: center;
             border-radius: 26px; border: 1px solid rgba(255,255,255,.28);
             background: linear-gradient(135deg, rgba(190,200,255,.22), rgba(120,130,200,.12) 55%, rgba(150,120,255,.2));
-            -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+            }
         .nav-item { height: 62px; color: #e8eaff; border: 1px solid transparent; border-radius: 18px; transition: background .25s, border-color .25s, transform .15s; }
         .nav-item.active { color: #fff; background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.35); }
         .nav-item.active::before { display: none; }
@@ -95,7 +94,7 @@
         .nav-item.active { background: none; border-color: transparent; }
         @media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
         /* Warna mengikuti website */
-        .bottom-nav { background: rgba(21,36,47,.82); border-color: rgba(230,201,138,.2); }
+        .bottom-nav { background: rgba(18,53,29,.82); border-color: rgba(230,201,138,.2); }
         .nav-item { color: var(--muted); }
         .nav-item.active { color: var(--sand); }
         .pill { background: rgba(230,201,138,.12); border-color: rgba(230,201,138,.38); }
@@ -103,55 +102,55 @@
         .nav-item:focus-visible { outline-color: var(--sand); }
         /* Ikon 3D */
         .nav-item svg { width: 26px; height: 26px; overflow: visible; stroke: none; fill: url(#i3);
-            filter: drop-shadow(0 1px 0 #56687a) drop-shadow(0 1px 0 #3d4d5d) drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
-        .nav-item.active svg { fill: url(#i3on); filter: drop-shadow(0 1px 0 #a95f2f) drop-shadow(0 1px 0 #7d421f) drop-shadow(0 3px 3px rgba(0,0,0,.45)); transform: translateY(-2px) scale(1.08); }
+            filter: drop-shadow(0 1px 0 #4f7a5c) drop-shadow(0 1px 0 #2f5a3e) drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+        .nav-item.active svg { fill: url(#i3on); filter: drop-shadow(0 1px 0 #9c7624) drop-shadow(0 1px 0 #735517) drop-shadow(0 3px 3px rgba(0,0,0,.45)); transform: translateY(-2px) scale(1.08); }
         .nav-item svg { transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
         @media (prefers-reduced-motion: reduce) { .nav-item svg { transition: none; } }
         /* Muat ulang */
         .head-right { display: contents; }
-        #refresh { height: calc(34 * var(--u)); margin: calc(16 * var(--u)) calc(6 * var(--u)); padding: 0 calc(4 * var(--u)); min-width: 0; display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--u)); background: rgba(230,201,138,.1); border: 1px solid rgba(230,201,138,.35); border-radius: calc(12 * var(--u)); color: var(--sand); font: 700 calc(12 * var(--u)) Inter, sans-serif; cursor: pointer; transition: background .2s, color .2s; }
+        #refresh { height: calc(34 * var(--u)); margin: calc(16 * var(--u)) calc(6 * var(--u)); padding: 0 calc(4 * var(--u)); min-width: 0; display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--u)); background: rgba(230,201,138,.1); border: 1px solid rgba(230,201,138,.35); border-radius: calc(12 * var(--u)); color: var(--sand); font: 700 calc(12 * var(--u)) 'Urbanist', sans-serif; cursor: pointer; transition: background .2s, color .2s; }
         #refresh:active { background: rgba(230,201,138,.22); }
         #refresh:focus-visible { outline: 2px solid var(--sand); }
         #refresh svg { width: calc(13 * var(--u)); height: calc(13 * var(--u)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         #refresh.spin svg { animation: putar .6s cubic-bezier(.4,0,.2,1); }
         @keyframes putar { to { transform: rotate(360deg); } }
         /* Saldo di header */
-        .bal { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; height: calc(34 * var(--u)); margin: calc(16 * var(--u)) calc(6 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); border-radius: calc(12 * var(--u)); white-space: nowrap; color: #0e1a24; background: linear-gradient(135deg, #f8e7a6 0%, #e6c98a 45%, #b8892e 100%); border: 1px solid rgba(255, 240, 190, .7); box-shadow: 0 6px 16px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; }
+        .bal { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; height: calc(34 * var(--u)); margin: calc(16 * var(--u)) calc(6 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); border-radius: calc(12 * var(--u)); white-space: nowrap; color: #01270d; background: linear-gradient(135deg, #f8e7a6 0%, #e6c98a 45%, #b8892e 100%); border: 1px solid rgba(255, 240, 190, .7); box-shadow: 0 6px 16px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; }
         .bal::after { content: ''; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, .16) 50%, transparent 70%); pointer-events: none; }
-        .bal small { line-height: 1; font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(14, 26, 36, .7); font-weight: 700; }
-        .bal b { font: 800 calc(13.6 * var(--u))/1.1 Inter, sans-serif; color: #0e1a24; }
+        .bal small { line-height: 1; font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(1,39,13, .7); font-weight: 700; }
+        .bal b { font: 800 calc(13.6 * var(--u))/1.1 'Urbanist', sans-serif; color: #01270d; }
         .bal-row { display: flex; align-items: center; gap: calc(7 * var(--u)); }
-        #eye { width: calc(22 * var(--u)); height: calc(22 * var(--u)); padding: 0; border: 0; background: none; color: #0e1a24; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+        #eye { width: calc(22 * var(--u)); height: calc(22 * var(--u)); padding: 0; border: 0; background: none; color: #01270d; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
         #eye svg { width: calc(17 * var(--u)); height: calc(17 * var(--u)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .bal[hidden] { display: none !important; }
         #bal.bump { animation: bump .6s ease; }
         @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
         @media (prefers-reduced-motion: reduce) { #bal.bump { animation: none; } }
         /* Kunci PIN */
-        #lock { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: radial-gradient(ellipse at 50% 0%, #1d3443 0%, var(--ink) 65%); }
+        #lock { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: radial-gradient(ellipse at 50% 0%, #0d3a1c 0%, var(--ink) 65%); }
         #lock[hidden] { display: none; }
         #lock .logo { width: 56px; height: 56px; border-radius: 18px; object-fit: cover; }
-        #lock h2 { font: 800 1.4rem Fraunces, serif; }
+        #lock h2 { font: 800 1.4rem 'Urbanist', sans-serif; }
         #lock .dots { display: flex; gap: 12px; margin: 6px 0; }
         #lock .dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--sand); }
         #lock .dots i.on { background: var(--sand); }
         #lock .pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; margin-top: 6px; }
-        #lock .pad button { height: 60px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 700 1.3rem Inter, sans-serif; cursor: pointer; }
+        #lock .pad button { height: 60px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 700 1.3rem 'Urbanist', sans-serif; cursor: pointer; }
         #lock .pad button:active { background: rgba(230, 201, 138, .15); }
         #lock .pad .blank { visibility: hidden; }
         #lockErr { color: #f08a7a; font-size: .85rem; min-height: 1em; }
-        #lockOut { background: none; border: 0; color: var(--muted); font: 600 .9rem Inter, sans-serif; cursor: pointer; margin-top: 4px; }
+        #lockOut { background: none; border: 0; color: var(--muted); font: 600 .9rem 'Urbanist', sans-serif; cursor: pointer; margin-top: 4px; }
         /* Gerbang login */
-        .gate { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(ellipse at 50% 0%, #1d3443 0%, var(--ink) 65%); }
+        .gate { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 24px; background: radial-gradient(ellipse at 50% 0%, #0d3a1c 0%, var(--ink) 65%); }
         .gate[hidden] { display: none; }
-        .gate-card { width: 100%; max-width: 440px; padding: 32px 26px 22px; border-radius: 26px; background: linear-gradient(180deg, var(--surface), #0f1c26); border: 1px solid rgba(230, 201, 138, .25); border-top: 3px solid var(--sand); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: naik .6s ease-out both; }
+        .gate-card { width: 100%; max-width: 440px; padding: 32px 26px 22px; border-radius: 26px; background: linear-gradient(180deg, var(--surface), #0a2f16); border: 1px solid rgba(230, 201, 138, .25); border-top: 3px solid var(--sand); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: naik .6s ease-out both; }
         @keyframes naik { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
         .logo { width: 68px; height: 68px; border-radius: 24px; object-fit: cover; }
-        .gate h2 { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.8rem; margin-top: 2px; }
+        .gate h2 { font-family: 'Urbanist', sans-serif; font-weight: 800; font-size: 1.8rem; margin-top: 2px; }
         .gate h2 span { color: var(--sand); }
         .gate p { color: var(--muted); font-size: .92rem; line-height: 1.5; }
         .gate .note { font-size: .76rem; width: 100%; padding-top: 12px; margin-top: 0; border-top: 1px solid var(--line); }
-        .gate button { width: 100%; min-height: 50px; margin-top: 6px; font-size: 1.02rem; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; background: var(--sand); color: var(--ink); font: 700 .95rem Inter, sans-serif; cursor: pointer; position: relative; overflow: hidden; transition: transform .15s; }
+        .gate button { width: 100%; min-height: 50px; margin-top: 6px; font-size: 1.02rem; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; background: var(--sand); color: var(--ink); font: 700 .95rem 'Urbanist', sans-serif; cursor: pointer; position: relative; overflow: hidden; transition: transform .15s; }
         .gate button::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 50%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); animation: kilau 3.2s ease-in-out infinite; }
         .gate button:active { transform: scale(.98); }
         @keyframes kilau { 0%, 60% { left: -60%; } 100% { left: 130%; } }
@@ -161,14 +160,14 @@
         .gate .err:empty { display: none; }
         /* Form login email & password */
         .gate .auth-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-top: 4px; border-radius: 14px; background: rgba(230, 201, 138, .08); border: 1px solid var(--line); }
-        .gate .auth-tabs button { width: auto; min-height: 42px; margin: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 600 .9rem Inter, sans-serif; cursor: pointer; }
+        .gate .auth-tabs button { width: auto; min-height: 42px; margin: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 600 .9rem 'Urbanist', sans-serif; cursor: pointer; }
         .gate .auth-tabs button::after { display: none; }
         .gate .auth-tabs button.on { background: var(--sand); color: var(--ink); }
         .auth-form { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
         .auth-form[hidden] { display: none; }
         .auth-form label { font-size: .8rem; color: var(--muted); margin-top: 2px; }
-        .auth-form input { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--ink); color: var(--text); font: 500 .95rem Inter, sans-serif; }
-        .auth-form input::placeholder { color: #5d6c79; }
+        .auth-form input { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--ink); color: var(--text); font: 500 .95rem 'Urbanist', sans-serif; }
+        .auth-form input::placeholder { color: #7f9c87; }
         .auth-form input:focus { outline: 2px solid var(--sand); outline-offset: -1px; }
         .auth-form .field[hidden] { display: none; }
         .gate .auth-form button { margin-top: 2px; }
@@ -176,11 +175,11 @@
         .divider { width: 100%; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .78rem; }
         .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
         .gate-card { position: relative; }
-        .auth-loading { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 26px; background: linear-gradient(180deg, var(--surface), #0f1c26); }
+        .auth-loading { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 26px; background: linear-gradient(180deg, var(--surface), #0a2f16); }
         .auth-loading.show { display: flex; }
         .auth-anim { width: 160px; height: 160px; }
         .auth-loading p { color: var(--sand); font-size: .92rem; font-weight: 600; letter-spacing: .2px; }
-        .gate .notice { width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(217, 130, 75, .18), rgba(230, 201, 138, .06)); border: 1px solid rgba(217, 130, 75, .4); }
+        .gate .notice { width: 100%; display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(215,169,63, .18), rgba(230, 201, 138, .06)); border: 1px solid rgba(215,169,63, .4); }
         .gate .notice-icon { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 1px; }
         .gate .notice-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--copper); stroke-width: 2; stroke-linecap: round; }
         .gate .notice-text { display: flex; flex-direction: column; gap: 2px; }
@@ -188,22 +187,22 @@
         .gate .notice-text span { color: var(--text); font-size: .85rem; line-height: 1.5; opacity: .85; }
     
 /* Tampilan login: gaya kartu gelap dengan aksen emas */
-.gate-card { border-radius: 28px; padding: 30px 24px 22px; background: linear-gradient(180deg, #17303f, #0f1f2b); box-shadow: 0 24px 70px rgba(0,0,0,.5); }
-.gate .welcome { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.9rem; margin-top: 4px; color: var(--sand); }
+.gate-card { border-radius: 28px; padding: 30px 24px 22px; background: linear-gradient(180deg, #12351d, #0a2f16); box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+.gate .welcome { font-family: 'Urbanist', sans-serif; font-weight: 800; font-size: 1.9rem; margin-top: 4px; color: var(--sand); }
 .gate .sub { color: var(--muted); font-size: .9rem; line-height: 1.5; margin-bottom: 4px; }
 .auth-form label.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
 .auth-form .field { position: relative; width: 100%; }
 .auth-form .inp { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 14px; border-radius: 14px; background: var(--ink); border: 1px solid var(--line); transition: border-color .15s; }
 .auth-form .inp:focus-within { border-color: var(--sand); }
 .auth-form .inp > svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.auth-form .inp input { flex: 1; min-width: 0; min-height: 50px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text); font: 500 .95rem Inter, sans-serif; outline: none; }
-.auth-form .inp input::placeholder { color: #5d6c79; }
+.auth-form .inp input { flex: 1; min-width: 0; min-height: 50px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text); font: 500 .95rem 'Urbanist', sans-serif; outline: none; }
+.auth-form .inp input::placeholder { color: #7f9c87; }
 .gate .auth-form .inp .eye { flex: 0 0 auto; width: auto; min-height: 0; margin: 0; padding: 4px; border: 0; background: none; display: grid; place-items: center; color: var(--muted); }
 .gate .auth-form .inp .eye::after { display: none; }
 .gate .auth-form .inp .eye svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .gate .auth-form > button#authSubmit { margin-top: 6px; min-height: 52px; border-radius: 14px; }
 .gate .switch { margin: 6px 0 0; color: var(--muted); font-size: .9rem; text-align: center; }
-.gate .switch button { display: inline; width: auto; min-height: 0; margin: 0 0 0 4px; padding: 0; border: 0; background: none; color: var(--sand); font: 700 .9rem Inter, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.gate .switch button { display: inline; width: auto; min-height: 0; margin: 0 0 0 4px; padding: 0; border: 0; background: none; color: var(--sand); font: 700 .9rem 'Urbanist', sans-serif; text-decoration: underline; text-underline-offset: 3px; }
 .gate .switch button::after { display: none; }
 
 /* Layout mengikuti referensi: header di atas, form di panel terpisah */
@@ -216,7 +215,7 @@
 .gate .auth-row[hidden] { display: none; }
 .gate .keep { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .gate .keep input { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--sand); }
-.gate .link { display: inline; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--sand); font: 600 .85rem Inter, sans-serif; }
+.gate .link { display: inline; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--sand); font: 600 .85rem 'Urbanist', sans-serif; }
 .gate .link::after { display: none; }
 .gate .sheet .switch { margin: 0; }
 
@@ -225,20 +224,88 @@
 .gate .sheet { width: auto; }
 .gate .gate-card { width: 100%; max-width: none; margin: 0 !important; padding: 0; }
 .gate .hero { width: 100%; margin: 0; border-radius: 0; }
-.gate .hero { position: relative; height: 42vh; min-height: 260px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 64px); background: radial-gradient(circle at 70% 15%, rgba(230,201,138,.32), transparent 55%), linear-gradient(160deg, #1d3443, #0e1a24 75%); }
+.gate .hero { position: relative; height: 42vh; min-height: 260px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 64px); background: radial-gradient(circle at 70% 15%, rgba(230,201,138,.32), transparent 55%), linear-gradient(160deg, #0d3a1c, #01270d 75%); }
 .gate .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.gate .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,26,36,.25) 0%, rgba(14,26,36,.1) 45%, rgba(14,26,36,.95) 100%); pointer-events: none; }
+.gate .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(1,39,13,.25) 0%, rgba(1,39,13,.1) 45%, rgba(1,39,13,.95) 100%); pointer-events: none; }
 .gate .hero .gate-top { position: relative; z-index: 1; }
-.gate .hero .gate-top .sub { color: #c9d2db; }
-.gate .sheet { position: relative; z-index: 2; margin: -48px 14px 0; padding: 22px 20px 20px; border-radius: 28px; background: rgba(21,36,47,.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(230,201,138,.18); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.gate .hero .gate-top .sub { color: #e3eee5; }
+.gate .sheet { position: relative; z-index: 2; margin: -48px 14px 0; padding: 22px 20px 20px; border-radius: 28px; background: rgba(18,53,29,.82); border: 1px solid rgba(230,201,138,.18); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
 .gate .sheet .sub { text-align: center; }
 .gate .sheet > .switch, .gate .sheet > .note { margin: 0; }
 .gate .note { border-top: 0; padding-top: 0; }
+
+/* Tema hijau-emas, sama dengan halaman lain */
+:root { --text:#fff; --muted:rgba(255,255,255,.76); --sand:#ffe29a; --line:rgba(255,226,154,.24); --edge:rgba(255,226,154,.34); --glass:linear-gradient(140deg,rgba(255,255,255,.09),rgba(255,255,255,.04)); --gold:linear-gradient(135deg,#fff0b8,#d7a93f); }
+.app-header, .bottom-nav, .gate .sheet, #lock .pad button { background: var(--glass), var(--ink); border-color: var(--edge); }
+#lock, .gate, .gate .hero { background: var(--ink); }
+.brand { color: var(--sand); }
+.gate button#authSubmit, .gate .auth-tabs button.on { background: var(--gold); color: var(--ink); }
+.auth-anim path[stroke] { stroke: var(--sand); }
+/* Header: foto, sapaan, saldo */
+.app-header { display:flex; align-items:center; gap:14px; padding:12px 14px; margin:calc(2px + env(safe-area-inset-top, 0px)) 10px 0; width:calc(100% - 20px); }
+.who-av { flex:none; width:60px; height:60px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:var(--gold); border:2px solid var(--sand); color:var(--ink); font-size:26px; font-weight:800; }
+.who-av img { width:100%; height:100%; object-fit:cover; }
+.who { flex:1; min-width:0; line-height:1.25; }
+.who small { display:block; font-size:17px; color:var(--muted); }
+.who b { display:block; font-size:23px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bal { flex:none; height:auto; margin:0; padding:7px 14px; border-radius:16px; align-items:flex-start; }
+.bal small { font-size:14px; letter-spacing:0; text-transform:none; }
+.bal b { font-size:20px; }
+#eye { width:28px; height:24px; } #eye svg { width:21px; height:21px; }
+#refresh { flex:none; width:46px; height:46px; margin:0; padding:0; border-radius:50%; } #refresh svg { width:22px; height:22px; }
+
+/* Header: tampilan dipoles (lebih lapang, bayangan lembut, hierarki teks jelas) */
+.app-header {
+    gap:12px; padding:10px 12px 10px 10px; min-height:76px;
+    border-radius:26px; border:1px solid var(--edge);
+    box-shadow: 0 14px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.08);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.who-av {
+    width:56px; height:56px; font-size:24px; letter-spacing:-.02em;
+    border:2px solid var(--sand);
+    box-shadow: 0 0 0 4px rgba(255,226,154,.12), 0 6px 14px rgba(0,0,0,.35);
+}
+.who { display:flex; flex-direction:column; justify-content:center; gap:3px; padding-left:2px; }
+.who small {
+    font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+    color:rgba(255,226,154,.8);
+}
+.who b { font-size:21px; font-weight:800; letter-spacing:-.01em; line-height:1.15; }
+.bal {
+    padding:8px 14px 7px; min-width:116px; border-radius:18px;
+    align-items:flex-start; justify-content:center; gap:2px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.bal small { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; opacity:.8; }
+.bal b { font-size:19px; font-weight:800; letter-spacing:-.01em; }
+#eye { width:26px; height:24px; border-radius:8px; transition:background .2s; }
+#eye:active { background:rgba(1,39,13,.12); }
+#eye svg { width:19px; height:19px; }
+#refresh {
+    width:44px; height:44px; border-radius:50%;
+    background:rgba(255,226,154,.08); border:1px solid var(--edge);
+    transition: background .2s, transform .15s;
+}
+#refresh:active { transform:scale(.94); background:rgba(255,226,154,.2); }
+#refresh svg { width:20px; height:20px; }
+
+/* Animasi sapaan: blur masuk + pantulan (bounce) */
+@keyframes blurBounce {
+    0%   { opacity:0; filter:blur(12px); transform:translateY(14px) scale(.9); }
+    55%  { opacity:1; filter:blur(0); transform:translateY(-5px) scale(1.04); }
+    75%  { transform:translateY(2px) scale(.985); }
+    100% { opacity:1; filter:blur(0); transform:none; }
+}
+.who .anim-in { animation: blurBounce .9s cubic-bezier(.3,1.4,.5,1) both; }
+.who .name.anim-in { animation-delay:.12s; }
+.who .greet { text-transform:none; letter-spacing:.01em; font-size:16px; font-weight:600; color:rgba(255,226,154,.9); }
+@media (prefers-reduced-motion: reduce) { .who .anim-in { animation:none; } }
 </style>
 </head>
 <body>
 <div id="stage">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i3" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#e3e9ef"/><stop offset="1" stop-color="#7f909f"/></linearGradient><linearGradient id="i3on" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#d9824b"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="i3" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#f3f8f4"/><stop offset="1" stop-color="#9dbaa5"/></linearGradient><linearGradient id="i3on" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset="1" stop-color="#d7a93f"/></linearGradient></defs></svg>
 <div class="gate" id="gate" hidden>
     <div class="gate-card">
         <div class="hero">
@@ -309,9 +376,11 @@
 </div>
 <div class="app">
     <header class="app-header">
-        <div class="brand"><img class="brand-logo" src="https://i.ibb.co.com/HLjCFjbR/favicon-io.png" alt="" />NEV Merchant</div>
-        <span class="sep"></span>
-        <div class="head-right"><span class="page-name" id="pageName">Beranda</span><span class="sep"></span><button type="button" id="refresh" aria-label="Refresh halaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>Refresh</button><span class="sep"></span><span class="bal" id="bal"><span class="bal-row"><b id="balAmt">Rp -</b><button type="button" id="eye" aria-label="Tampilkan atau sembunyikan saldo"></button></span></span></div>
+        <div class="who-av" id="whoAv" aria-hidden="true">?</div>
+        <div class="who"><small id="whoGreet" class="greet anim-in">Selamat datang,</small><b id="whoName" class="name anim-in">Pengguna</b></div>
+        <span class="bal" id="bal"><small>Saldo</small><span class="bal-row"><b id="balAmt">Rp -</b><button type="button" id="eye" aria-label="Tampilkan atau sembunyikan saldo"></button></span></span>
+        <button type="button" id="refresh" aria-label="Refresh halaman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg></button>
+        <span id="pageName" hidden></span>
     </header>
     <main class="content">
         <div class="loader" id="loader"><div class="loader-dot"></div></div>
@@ -362,6 +431,22 @@
     }
     fitStage();
     window.addEventListener('resize', fitStage);
+
+    // Sapaan sesuai jam perangkat: pagi, siang, sore, malam.
+    function setGreet() {
+        const h = new Date().getHours();
+        const sapaan = h >= 4 && h < 10 ? 'pagi' : h >= 10 && h < 15 ? 'siang' : h >= 15 && h < 18 ? 'sore' : 'malam';
+        const el = document.getElementById('whoGreet');
+        if (el) el.textContent = 'Selamat ' + sapaan + ',';
+    }
+    setGreet();
+    // Mengulang animasi masuk pada elemen header (dipanggil saat nama pengguna berubah).
+    function replayAnim(el) {
+        if (!el) return;
+        el.classList.remove('anim-in');
+        void el.offsetWidth;
+        el.classList.add('anim-in');
+    }
 
     const tabs = {
         beranda: { frame: 'frame-beranda', name: 'Beranda' },
@@ -656,6 +741,24 @@ function updateBal() {
   bal.hidden = false;
 }
 
+// Foto dan nama di header. Foto memakai yang diunggah di halaman Profil.
+function renderWho() {
+  if (!user) return;
+  const name = user.displayName || pendingName || (user.email || '').split('@')[0] || 'Pengguna';
+  $('whoName').textContent = name;
+  replayAnim($('whoName'));
+  const av = $('whoAv');
+  av.textContent = name[0].toUpperCase();
+  let src = '';
+  try { src = localStorage.getItem('merchant_profile_photo_' + user.uid) || ''; } catch { /* abaikan */ }
+  src = src || user.photoURL || '';
+  if (!src) return;
+  const img = new Image();
+  img.referrerPolicy = 'no-referrer'; img.alt = '';
+  img.onload = () => av.replaceChildren(img);
+  img.src = src;
+}
+window.addEventListener('storage', renderWho);
 onAuthStateChanged(auth, async (u) => {
   stops.forEach(f => f()); stops = [];
   user = u; authResolved = true; admin = false; tx = null; wd = null; subs = null;
@@ -672,6 +775,7 @@ onAuthStateChanged(auth, async (u) => {
   showAuthLoading(false);
   $('gate').hidden = true;
   lockFor(u);
+  renderWho();
   if (!started) {
     started = true;
     frameBeranda.src = fresh(frameBeranda.dataset.src);
