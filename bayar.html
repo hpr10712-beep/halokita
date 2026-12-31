@@ -4,15 +4,16 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Bayar - NEV Merchant</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<meta name="theme-color" content="#01270d">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{color-scheme:dark;--ink:#0e1a24;--surface:#15242f;--surface-2:#0b141c;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--rust:#f08a7a;--ok:#7fce9f}
-body{background:var(--ink);color:var(--text);font:400 15px/1.55 Inter,sans-serif;padding:28px 18px 60px}
+:root{color-scheme:dark;--ink:#01270d;--surface:#12351d;--surface-2:#0b141c;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--rust:#f08a7a;--ok:#7fce9f}
+body{background:var(--ink);color:var(--text);font:400 15px/1.55 Urbanist,sans-serif;padding:28px 18px 60px}
 main{max-width:520px;margin:0 auto}
 [hidden]{display:none!important}
-h1{font-family:Fraunces,serif;font-weight:800;font-size:2rem;line-height:1.15;margin-bottom:6px}
-h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:24px 0 8px}
+h1{font-family:Urbanist,sans-serif;font-weight:800;font-size:2rem;line-height:1.15;margin-bottom:6px}
+h2{font-family:Urbanist,sans-serif;font-weight:800;font-size:1.1rem;margin:24px 0 8px}
 .sub{color:var(--muted);font-size:.92rem;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .hint{color:var(--muted);font-size:.84rem;margin:0 0 10px}
 .hint a{color:var(--sand)}
@@ -22,13 +23,13 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);backgrou
 input:focus,textarea:focus{outline:0;border-color:var(--sand)}
 textarea{min-height:70px;resize:vertical}
 .nominal{display:flex;gap:8px;margin-top:10px}
-.nominal button{flex:1;min-height:38px;border:0;border-radius:10px;background:var(--surface-2);color:var(--muted);font:600 .84rem Inter,sans-serif;cursor:pointer}
+.nominal button{flex:1;min-height:38px;border:0;border-radius:10px;background:var(--surface-2);color:var(--muted);font:600 .84rem Urbanist,sans-serif;cursor:pointer}
 .nominal button:active{color:var(--sand)}
 .upload{display:block;border:2px dashed var(--sand);border-radius:14px;background:var(--surface-2);padding:18px;text-align:center;color:var(--muted);cursor:pointer;margin-top:6px}
 .upload input{display:none}
 .preview{display:none;width:100%;max-height:320px;object-fit:contain;margin-top:12px;border-radius:12px}
 .preview.on{display:block}
-.btn{display:block;width:100%;min-height:50px;margin-top:18px;border:0;border-radius:12px;background:var(--sand);color:var(--ink);font:700 .95rem Inter,sans-serif;cursor:pointer}
+.btn{display:block;width:100%;min-height:50px;margin-top:18px;border:0;border-radius:12px;background:var(--sand);color:var(--ink);font:700 .95rem Urbanist,sans-serif;cursor:pointer}
 .btn:disabled{opacity:.5;cursor:wait}
 #msg{color:var(--sand);font-size:.88rem;text-align:center;margin-top:10px;min-height:1.2em}
 #msg.err{color:var(--rust)}
@@ -40,6 +41,19 @@ textarea{min-height:70px;resize:vertical}
 .help svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .help span{font-weight:700;line-height:1.35}
 .help small{display:block;font-weight:400;color:var(--muted)}
+/* Tema kaca hijau-emas, sama dengan beranda */
+:root{--ink:#01270d;--surface:#12351d;--surface-2:#021f0b;--line:rgba(255,226,154,.26);--edge:rgba(255,226,154,.34);--text:#fff;--muted:rgba(255,255,255,.76);--sand:#ffe29a;--wait:#ffe29a;--ok:#8ee6ae;--rust:#ff9d8c;--glass:linear-gradient(140deg,rgba(255,255,255,.09),rgba(255,255,255,.04));--gold:linear-gradient(135deg,#fff0b8,#d7a93f)}
+body{font-weight:500}
+h1{background:linear-gradient(90deg,#fff6d2,#e9bd52);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card,.help,.channel-card,.help-row a,.plan:not(.vvip):not(.supreme){background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,18,5,.3)}
+.card.hero{background:linear-gradient(150deg,rgba(255,226,154,.2),rgba(255,255,255,.04) 70%)}
+#account,.modal-box,dialog{border-color:var(--edge)}
+input,textarea,select{border-radius:14px}
+button,.btn,.chip.on{background:var(--gold);color:var(--ink)}
+button,.btn,.chip,.acts button,.nominal button{border-radius:14px}
+.help i{background:var(--gold)}
+.help svg{stroke:var(--ink)}
+#bootAnim path[stroke]{stroke:var(--sand)}
 </style>
 </head>
 <body>
