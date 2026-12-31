@@ -483,7 +483,7 @@ function renderUsers() {
             <div class="amt">${rp(u.balance)}</div>
           </div>
         </summary>
-        <div class="acts" style="margin:0 16px 12px">${u.wa ? `<a class="btn" href="https://wa.me/62${esc(u.wa.replace(/^0/, ''))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Chat WhatsApp</a>` : ''}<button class="ok" data-topup="${esc(u.uid)}" data-name="${esc(u.name || '')}">Tambah saldo</button><button class="no" data-del="${esc(u.uid)}"${u.uid === auth.currentUser?.uid ? 'disabled' : ''}>Hapus user</button></div>
+        <div class="acts" style="margin:0 16px 12px">${u.wa ? `<a class="btn" href="https://wa.me/62${esc(u.wa.replace(/^0/, ''))}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Chat WhatsApp</a>` : ''}<button class="ok" data-topup="${esc(u.uid)}" data-name="${esc(u.name || '')}">Tambah saldo</button><button data-editwa="${esc(u.uid)}" data-wa="${esc(u.wa || '')}">Ubah nomor WA</button><button class="no" data-del="${esc(u.uid)}"${u.uid === auth.currentUser?.uid ? 'disabled' : ''}>Hapus user</button></div>
         <div class="ustats">
           <div><span>Total pemasukan</span><b>${rp(u.earned)}</b></div>
           <div><span>Total ditarik</span><b>${rp(u.withdrawn)}</b></div>
@@ -585,6 +585,24 @@ function renderRecent() {
         </div>
       </div>`).join('') : '<div class="empty">Tidak ada penarikan yang menunggu konfirmasi.</div>';
 }
+
+// Ubah nomor WhatsApp pelanggan oleh admin. Format disimpan sama seperti di Profil: 08xxxxxxxxxx.
+$('userList').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-editwa]'); if (!b) return;
+  const uid = b.dataset.editwa;
+  const current = b.dataset.wa ? b.dataset.wa.slice(1) : '';
+  const raw = prompt('Nomor WhatsApp baru (tanpa 0 di depan, contoh 8993360673):', current);
+  if (raw === null) return;
+  let n = raw.replace(/\D/g, '');
+  if (n.startsWith('62')) n = n.slice(2);
+  if (n.startsWith('0')) n = n.slice(1);
+  if (!/^8\d{7,12}$/.test(n)) return toast('Nomor tidak valid');
+  if (!confirm(`Ubah nomor WhatsApp menjadi +62 ${n}?`)) return;
+  try {
+    await set(ref(db, 'users/' + uid + '/whatsapp'), '0' + n);
+    toast('Nomor WhatsApp diubah');
+  } catch (err) { toast('Gagal: ' + (err.code || err.message)); }
+});
 
 // Tambah saldo: dicatat sebagai transaksi berhasil bertanda manual, sehingga saldo pelanggan ikut bertambah.
 $('userList').addEventListener('click', async (e) => {
