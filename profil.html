@@ -4,7 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Profil - NEV Merchant</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<meta name="theme-color" content="#01270d">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <script type="importmap">
 { "imports": {
   "firebase-app": "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js",
@@ -13,20 +14,20 @@
 </script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{color-scheme:dark;--ink:#0e1a24;--surface:#15242f;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--copper:#d9824b}
-body{background:var(--ink);color:var(--text);font:400 15px/1.6 Inter,sans-serif;padding:28px 18px 60px}
+:root{color-scheme:dark;--ink:#01270d;--surface:#12351d;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--copper:#d9824b}
+body{background:var(--ink);color:var(--text);font:400 15px/1.6 Urbanist,sans-serif;padding:28px 18px 60px}
 main{max-width:520px;margin:0 auto}
 [hidden]{display:none!important}
-h1,h2{font-family:Fraunces,serif;font-weight:800;line-height:1.2}
+h1,h2{font-family:Urbanist,sans-serif;font-weight:800;line-height:1.2}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:14px}
 .center{text-align:center}
-.av{width:88px;height:88px;border-radius:50%;border:2px solid var(--sand);margin:0 auto 12px;display:grid;place-items:center;overflow:hidden;font:800 2rem Fraunces,serif;color:var(--sand)}
+.av{width:88px;height:88px;border-radius:50%;border:2px solid var(--sand);margin:0 auto 12px;display:grid;place-items:center;overflow:hidden;font:800 2rem Urbanist,sans-serif;color:var(--sand)}
 .av img{width:100%;height:100%;object-fit:cover}
 .muted{color:var(--muted);overflow-wrap:anywhere}
 .role{display:inline-block;margin-top:10px;padding:3px 14px;border:1px solid var(--sand);border-radius:99px;color:var(--sand);font-size:.8rem;font-weight:600}
 label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}
 input,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
-button{width:100%;min-height:48px;margin-top:18px;border-radius:12px;border:1px solid transparent;background:var(--copper);color:#fff;font:700 .95rem Inter,sans-serif;cursor:pointer}
+button{width:100%;min-height:48px;margin-top:18px;border-radius:12px;border:1px solid transparent;background:var(--copper);color:#fff;font:700 .95rem Urbanist,sans-serif;cursor:pointer}
 button.ghost{background:none;border-color:var(--line);color:var(--text)}
 #msg{color:var(--sand);text-align:center;margin-top:12px;font-size:.88rem}
 a{color:var(--sand)}
@@ -35,13 +36,13 @@ a{color:var(--sand)}
 .menu a:last-child{border:0}
 .menu a::after{content:'›';color:var(--sand);font-size:1.3rem}
 .menu small{display:block;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
-h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
-.total{font:800 2rem Fraunces,serif;color:var(--sand)}
+h3{font-size:1rem;margin:20px 0 8px;font-family:Urbanist,sans-serif}
+.total{font:800 2rem Urbanist,sans-serif;color:var(--sand)}
 #chart{display:block;width:100%;height:140px;margin-top:14px;fill:var(--copper);border-bottom:1px solid var(--line)}
 #chart rect{cursor:pointer}
 .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem}
 /* Kartu profil */
-#account{position:relative;padding:50px 22px 26px;background:repeating-linear-gradient(45deg,rgba(230,201,138,.07) 0 2px,transparent 2px 12px) top/100% 92px no-repeat,linear-gradient(180deg,#2c5a70 0,#1d3443 92px,#15242f 92px,#0f1c26 100%);border-color:rgba(230,201,138,.28)}
+#account{position:relative;padding:50px 22px 26px;background:repeating-linear-gradient(45deg,rgba(230,201,138,.07) 0 2px,transparent 2px 12px) top/100% 92px no-repeat,linear-gradient(180deg,#1f6b34 0,#17492a 92px,#12351d 92px,#0a2a15 100%);border-color:rgba(230,201,138,.28)}
 #account::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--sand),transparent)}
 #account .av{width:100px;height:100px;margin:0 auto 12px;font-size:2.4rem;border:3px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from 200deg,#f3dba0,#b8892e,#e6c98a,#f3dba0) border-box;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 #account h2{font-size:1.55rem;margin-top:8px}
@@ -59,10 +60,10 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 .legend span{display:block;color:var(--muted);font-size:.8rem}
 .legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:#6fcf97}
 .legend div+div span::before{background:var(--copper)}
-.legend b{font:800 1.25rem Fraunces,serif;overflow-wrap:anywhere}
+.legend b{font:800 1.25rem Urbanist,sans-serif;overflow-wrap:anywhere}
 #chart .in{fill:#6fcf97}#chart .out{fill:var(--copper)}#chart .hit{fill:transparent}
 /* Perapian */
-#account{display:flex;flex-direction:column;align-items:center;padding:28px 20px 22px;background-size:100% 78px;background:linear-gradient(180deg,#2c5a70 0,#1d3443 78px,var(--surface) 78px)}
+#account{display:flex;flex-direction:column;align-items:center;padding:28px 20px 22px;background-size:100% 78px;background:linear-gradient(180deg,#1f6b34 0,#17492a 78px,var(--surface) 78px)}
 #account .av{width:96px;height:96px;margin:0}
 #account h2{margin-top:12px}
 #account .muted{background:none;border:0;padding:0;margin:2px 0 0}
@@ -81,32 +82,32 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 /* Paket digeser ke kiri/kanan */
 #plans{display:flex;gap:12px;margin:12px -22px 0;padding:4px 22px 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #plans::-webkit-scrollbar{display:none}
-.plan{flex:0 0 76%;max-width:280px;scroll-snap-align:center;position:relative;overflow:hidden;text-align:left;border-radius:16px;padding:14px;border:1px solid var(--line);background:linear-gradient(160deg,#1d3443,#15242f 70%);--tc:#b9c7d3}
+.plan{flex:0 0 76%;max-width:280px;scroll-snap-align:center;position:relative;overflow:hidden;text-align:left;border-radius:16px;padding:14px;border:1px solid var(--line);background:linear-gradient(160deg,#17492a,#12351d 70%);--tc:#b9c7d3}
 .plan::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--tc)}
-.plan.vvip,.plan.supreme{--tc:#0e1a24;background:linear-gradient(150deg,#f8e7a6,#e6c98a 50%,#b8892e);border-color:rgba(243,219,160,.8)}
+.plan.vvip,.plan.supreme{--tc:#01270d;background:linear-gradient(150deg,#f8e7a6,#e6c98a 50%,#b8892e);border-color:rgba(243,219,160,.8)}
 .plan.supreme{box-shadow:0 12px 30px rgba(184,137,46,.25)}
-.plan.vvip .plan-price,.plan.supreme .plan-price{color:#0e1a24}
-.plan.vvip .plan-price small,.plan.supreme .plan-price small{color:rgba(14,26,36,.7)}
-.plan.vvip li,.plan.supreme li{color:#0e1a24}
-.plan.vvip::before,.plan.supreme::before{background:#0e1a24}
-.plan.vvip button,.plan.supreme button{background:#0e1a24;color:#f3dba0;box-shadow:none}
-.plan-name{display:block;font:800 1.05rem Fraunces,serif;letter-spacing:.04em;color:var(--tc)}
+.plan.vvip .plan-price,.plan.supreme .plan-price{color:#01270d}
+.plan.vvip .plan-price small,.plan.supreme .plan-price small{color:rgba(1,39,13,.75)}
+.plan.vvip li,.plan.supreme li{color:#01270d}
+.plan.vvip::before,.plan.supreme::before{background:#01270d}
+.plan.vvip button,.plan.supreme button{background:#01270d;color:#f3dba0;box-shadow:none}
+.plan-name{display:block;font:800 1.05rem Urbanist,sans-serif;letter-spacing:.04em;color:var(--tc)}
 .plan.vip .plan-name{color:#b9c7d3}
 .plan-top{display:flex;justify-content:space-between;align-items:center}
-.plan-off{background:#a8321c;color:#fff;border-radius:20px;padding:3px 10px;font:800 .72rem Inter,sans-serif}
-.plan.vvip .plan-off,.plan.supreme .plan-off{background:#0e1a24;color:#f3dba0}
-.plan-was{font:500 .8rem Inter,sans-serif;color:var(--muted);text-decoration:line-through;margin-top:6px}
-.plan-price{font:800 1.4rem Fraunces,serif;color:var(--text);margin:6px 0 0;font-variant-numeric:tabular-nums}
-.plan-price small{font:500 .74rem Inter,sans-serif;color:var(--muted);margin-left:5px}
+.plan-off{background:#a8321c;color:#fff;border-radius:20px;padding:3px 10px;font:800 .72rem Urbanist,sans-serif}
+.plan.vvip .plan-off,.plan.supreme .plan-off{background:#01270d;color:#f3dba0}
+.plan-was{font:500 .8rem Urbanist,sans-serif;color:var(--muted);text-decoration:line-through;margin-top:6px}
+.plan-price{font:800 1.4rem Urbanist,sans-serif;color:var(--text);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.plan-price small{font:500 .74rem Urbanist,sans-serif;color:var(--muted);margin-left:5px}
 .plan ul{list-style:none;margin:8px 0 0;padding:0}
 .plan li{display:flex;gap:6px;font-size:.78rem;line-height:1.35;padding:3px 0}
 .plan li::before{content:'✓';color:var(--tc);font-weight:800}
-.plan button{margin-top:12px;min-height:40px;border-radius:12px;border:0;background:linear-gradient(135deg,#f8e7a6 0%,#e6c98a 45%,#b8892e 100%);color:var(--ink);font:800 .82rem Inter,sans-serif;letter-spacing:.02em;box-shadow:0 8px 18px rgba(184,137,46,.3);cursor:pointer}
+.plan button{margin-top:12px;min-height:40px;border-radius:12px;border:0;background:linear-gradient(135deg,#f8e7a6 0%,#e6c98a 45%,#b8892e 100%);color:var(--ink);font:800 .82rem Urbanist,sans-serif;letter-spacing:.02em;box-shadow:0 8px 18px rgba(184,137,46,.3);cursor:pointer}
 .plan button:active{transform:scale(.98)}
 .plan button:disabled{opacity:.5}
 /* Kartu profil */
 #account{padding:0 22px 22px;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:var(--surface);border-color:rgba(230,201,138,.22)}
-#account .cover{align-self:stretch;height:92px;margin:0 -22px;background:radial-gradient(120% 140% at 50% 0%,#2c5a70 0%,#1d3443 55%,#15242f 100%);position:relative}
+#account .cover{align-self:stretch;height:92px;margin:0 -22px;background:radial-gradient(120% 140% at 50% 0%,#1f6b34 0%,#17492a 55%,#12351d 100%);position:relative}
 #account .cover::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--sand),transparent)}
 #account .avatar-wrap{position:relative;width:96px;height:96px;margin-top:-46px}
 #account .avatar{position:relative;display:block;cursor:pointer;width:96px;height:96px}
@@ -131,10 +132,10 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 .help-row::-webkit-scrollbar{display:none}
 .help-row svg{width:26px;height:26px;flex-shrink:0;fill:none;stroke:var(--sand);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .help-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:12px 0 0;padding:4px 0 10px;background:none;border:0;box-shadow:none}
-.help-row a{flex:0 0 82%;scroll-snap-align:start;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:80px;padding:14px 16px;margin:0;background:linear-gradient(160deg,#1d3443,#15242f 70%);border:1px solid var(--line);border-radius:16px;color:var(--text);font:700 .95rem Inter,sans-serif;text-align:left;text-decoration:none}
+.help-row a{flex:0 0 82%;scroll-snap-align:start;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:80px;padding:14px 16px;margin:0;background:linear-gradient(160deg,#17492a,#12351d 70%);border:1px solid var(--line);border-radius:16px;color:var(--text);font:700 .95rem Urbanist,sans-serif;text-align:left;text-decoration:none}
 .help-row a::after{content:none}
 .help-row a span{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;flex:1}
-.help-row .cta{display:inline-block;white-space:nowrap;padding:7px 12px;border-radius:10px;background:linear-gradient(135deg,#f8e7a6 0%,#e6c98a 45%,#b8892e 100%);color:#0e1a24;font:800 .76rem Inter,sans-serif;font-style:normal}
+.help-row .cta{display:inline-block;white-space:nowrap;padding:7px 12px;border-radius:10px;background:linear-gradient(135deg,#f8e7a6 0%,#e6c98a 45%,#b8892e 100%);color:#01270d;font:800 .76rem Urbanist,sans-serif;font-style:normal}
 #waList{list-style:none;padding:0;margin:8px 0 0}
 #waList li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
 #waList a{color:var(--sand);font-weight:700;text-decoration:none}
@@ -145,23 +146,36 @@ h3{font-size:1rem;margin:20px 0 8px;font-family:Fraunces,serif}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
 .modal[hidden]{display:none}
 .modal-box{width:100%;max-width:340px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
-.modal-box h3{margin:0 0 10px;font:800 1.1rem Fraunces,serif}
-.wa-num{font:800 1.25rem Inter,sans-serif;color:var(--sand);margin:6px 0 10px}
+.modal-box h3{margin:0 0 10px;font:800 1.1rem Urbanist,sans-serif}
+.wa-num{font:800 1.25rem Urbanist,sans-serif;color:var(--sand);margin:6px 0 10px}
 .modal-acts{display:flex;gap:10px;margin-top:16px}
 .modal-acts button{flex:1}
 #waMsg{margin-top:8px}
 #boot{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--ink);transition:opacity .35s ease,visibility .35s}
 #boot.done{opacity:0;visibility:hidden;pointer-events:none}
 #bootAnim{width:150px;height:150px}
-.channel-card { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: linear-gradient(160deg, #1d3443, #15242f 70%); border: 1px solid var(--line); margin-top: 8px; }
+.channel-card { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 16px; background: linear-gradient(160deg, #17492a, #12351d 70%); border: 1px solid var(--line); margin-top: 8px; }
 .channel-card > svg { width: 28px; height: 28px; flex-shrink: 0; fill: none; stroke: var(--sand); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .channel-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .channel-text b { font-size: .95rem; }
 .channel-text span { font-size: .8rem; color: var(--muted); }
-.channel-btn { flex-shrink: 0; padding: 10px 18px; border-radius: 12px; background: linear-gradient(135deg, #f8e7a6 0%, #e6c98a 45%, #b8892e 100%); color: #0e1a24; font: 800 .86rem Inter, sans-serif; text-decoration: none; }
+.channel-btn { flex-shrink: 0; padding: 10px 18px; border-radius: 12px; background: linear-gradient(135deg, #f8e7a6 0%, #e6c98a 45%, #b8892e 100%); color: #01270d; font: 800 .86rem Urbanist,sans-serif; text-decoration: none; }
 /* Bantuan: kartu disusun ke bawah, tidak ada kartu terpotong di kanan */
 .help-row { flex-direction: column; overflow: visible; gap: 10px; margin-top: 8px; padding: 0 0 4px; }
 .help-row a { flex: none; width: 100%; box-sizing: border-box; }
+/* Tema kaca hijau-emas, sama dengan beranda */
+:root{--ink:#01270d;--surface:#12351d;--surface-2:#021f0b;--line:rgba(255,226,154,.26);--edge:rgba(255,226,154,.34);--text:#fff;--muted:rgba(255,255,255,.76);--sand:#ffe29a;--wait:#ffe29a;--ok:#8ee6ae;--rust:#ff9d8c;--glass:linear-gradient(140deg,rgba(255,255,255,.09),rgba(255,255,255,.04));--gold:linear-gradient(135deg,#fff0b8,#d7a93f)}
+body{font-weight:500}
+h1{background:linear-gradient(90deg,#fff6d2,#e9bd52);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card,.help,.channel-card,.help-row a,.plan:not(.vvip):not(.supreme){background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,18,5,.3)}
+.card.hero{background:linear-gradient(150deg,rgba(255,226,154,.2),rgba(255,255,255,.04) 70%)}
+#account,.modal-box,dialog{border-color:var(--edge)}
+input,textarea,select{border-radius:14px}
+button,.btn,.chip.on{background:var(--gold);color:var(--ink)}
+button,.btn,.chip,.acts button,.nominal button{border-radius:14px}
+.help i{background:var(--gold)}
+.help svg{stroke:var(--ink)}
+#bootAnim path[stroke]{stroke:var(--sand)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <script>window.NEV_LOADING = {
