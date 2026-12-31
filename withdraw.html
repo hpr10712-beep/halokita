@@ -4,19 +4,20 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Withdraw - NEV Merchant</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<meta name="theme-color" content="#01270d">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{color-scheme:dark;--ink:#0e1a24;--surface:#15242f;--surface-2:#0b141c;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--ok:#7fce9f;--wait:#e6c98a;--rust:#f08a7a}
-body{background:var(--ink);color:var(--text);font:400 15px/1.55 Inter,sans-serif;padding:28px 18px 60px}
+:root{color-scheme:dark;--ink:#01270d;--surface:#12351d;--surface-2:#0b141c;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--ok:#7fce9f;--wait:#e6c98a;--rust:#f08a7a}
+body{background:var(--ink);color:var(--text);font:400 15px/1.55 Urbanist,sans-serif;padding:28px 18px 60px}
 main{max-width:520px;margin:0 auto}
 [hidden]{display:none!important}
-h1{font-family:Fraunces,serif;font-weight:800;font-size:2rem;line-height:1.15;margin-bottom:14px}
-h2{font-family:Fraunces,serif;font-weight:800;font-size:1.1rem;margin:22px 0 10px}
+h1{font-family:Urbanist,sans-serif;font-weight:800;font-size:2rem;line-height:1.15;margin-bottom:14px}
+h2{font-family:Urbanist,sans-serif;font-weight:800;font-size:1.1rem;margin:22px 0 10px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
-.hero{background:linear-gradient(150deg,#22384a,#15242f 70%);border-color:rgba(230,201,138,.3);padding:22px 20px}
+.hero{background:linear-gradient(150deg,#1c4a2b,#12351d 70%);border-color:rgba(230,201,138,.3);padding:22px 20px}
 .muted{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
-.big{font:800 2.2rem Fraunces,serif;color:var(--sand);margin:4px 0 14px;font-variant-numeric:tabular-nums}
+.big{font:800 2.2rem Urbanist,sans-serif;color:var(--sand);margin:4px 0 14px;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:14px}
 .stats span{display:block;color:var(--muted);font-size:.78rem}
 .stats b{font-size:.98rem;font-variant-numeric:tabular-nums}
@@ -25,7 +26,7 @@ input,select{width:100%;height:48px;font:inherit;font-size:16px;color:var(--text
 .calc{margin-top:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.88rem}
 .calc div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
 .calc .net{color:var(--sand);font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
-button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:var(--sand);color:var(--ink);font:700 .95rem Inter,sans-serif;cursor:pointer}
+button{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:var(--sand);color:var(--ink);font:700 .95rem Urbanist,sans-serif;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
 #msg{color:var(--sand);text-align:center;margin-top:12px;font-size:.88rem;min-height:1.2em}
@@ -45,12 +46,12 @@ button.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button,.tiles button,.pick,#banks button,#close{margin:0;background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
 .seg button{padding:8px}.seg small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}
-.seg button.on,.tiles button.on{border-color:var(--sand);background:#2a3330}
+.seg button.on,.tiles button.on{border-color:var(--sand);background:#2c4a25}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tiles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;font-size:.8rem}
 .pick,#banks button{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 12px}
 .pick::after{content:'›';margin-left:auto;color:var(--sand);font-size:1.4rem}
-.logo{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;color:#fff;font:700 .72rem Inter,sans-serif}
+.logo{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;color:#fff;font:700 .72rem Urbanist,sans-serif}
 .logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 dialog{width:min(520px,100%);max-width:100%;height:88%;max-height:88%;margin:auto auto 0;padding:0 16px 24px;border:1px solid var(--line);border-radius:20px 20px 0 0;background:var(--surface);color:var(--text);overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -68,11 +69,24 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .seg button.on{border-color:var(--sand);background:linear-gradient(150deg,#e6c98a,#c9a05a);color:var(--ink)}
 .seg button.on small{color:var(--ink)}
 .seg button.on i{background:var(--ink)}
-.seg button.on::after{content:'✓';border-color:var(--ink);background:var(--ink);color:var(--sand);font:700 .75rem/16px Inter,sans-serif;text-align:center}
+.seg button.on::after{content:'✓';border-color:var(--ink);background:var(--ink);color:var(--sand);font:700 .75rem/16px Urbanist,sans-serif;text-align:center}
 #popular button{justify-content:center;min-height:56px}
 #boot{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--ink);transition:opacity .35s ease,visibility .35s}
 #boot.done{opacity:0;visibility:hidden;pointer-events:none}
 #bootAnim{width:150px;height:150px}
+/* Tema kaca hijau-emas, sama dengan beranda */
+:root{--ink:#01270d;--surface:#12351d;--surface-2:#021f0b;--line:rgba(255,226,154,.26);--edge:rgba(255,226,154,.34);--text:#fff;--muted:rgba(255,255,255,.76);--sand:#ffe29a;--wait:#ffe29a;--ok:#8ee6ae;--rust:#ff9d8c;--glass:linear-gradient(140deg,rgba(255,255,255,.09),rgba(255,255,255,.04));--gold:linear-gradient(135deg,#fff0b8,#d7a93f)}
+body{font-weight:500}
+h1{background:linear-gradient(90deg,#fff6d2,#e9bd52);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card,.help,.channel-card,.help-row a,.plan:not(.vvip):not(.supreme){background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,18,5,.3)}
+.card.hero{background:linear-gradient(150deg,rgba(255,226,154,.2),rgba(255,255,255,.04) 70%)}
+#account,.modal-box,dialog{border-color:var(--edge)}
+input,textarea,select{border-radius:14px}
+button,.btn,.chip.on{background:var(--gold);color:var(--ink)}
+button,.btn,.chip,.acts button,.nominal button{border-radius:14px}
+.help i{background:var(--gold)}
+.help svg{stroke:var(--ink)}
+#bootAnim path[stroke]{stroke:var(--sand)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <script>window.NEV_LOADING = {
