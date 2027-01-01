@@ -221,6 +221,21 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
         <p id="annMsg" class="muted" style="margin-top:8px"></p>
       </div>
 
+      <h2 style="margin-top:24px">Berita beranda</h2>
+      <div class="card">
+        <p class="muted" style="margin-bottom:6px">Hanya 3 berita terbaru yang tampil di beranda.</p>
+        <label for="nTitle">Judul</label>
+        <input id="nTitle" maxlength="120" />
+        <label for="nText">Teks singkat</label>
+        <textarea id="nText" maxlength="300" placeholder="Contoh: Jam layanan libur tahun baru."></textarea>
+        <label>Gambar (opsional)</label>
+        <input id="nFile" type="file" accept="image/*" />
+        <img id="nPreview" class="thumb" alt="" hidden />
+        <button class="btn" id="addNews" type="button">Tambahkan berita</button>
+        <p id="newsMsg" class="muted" style="margin-top:8px"></p>
+      </div>
+      <div id="newsList"></div>
+
       <h2 style="margin-top:24px">Admin</h2>
       <div class="card">
         <p class="muted" style="margin-bottom:6px">Admin yang terdaftar:</p>
@@ -769,6 +784,66 @@ $('saveAnn').onclick = async () => {
   } catch (e) { $('annMsg').textContent = 'Gagal menyimpan: ' + (e.code || e.message); }
 };
 
+// Berita beranda: tambah, lihat, dan hapus. Beranda menampilkan 3 berita terbaru.
+let newImg = null;
+$('nFile').addEventListener('change', async () => {
+  const f = $('nFile').files[0];
+  if (!f) return;
+  try {
+    newImg = await resizeImage(f, 800, 0.8);
+    $('nPreview').src = newImg;
+    $('nPreview').hidden = false;
+  } catch (err) {
+    newImg = null;
+    $('nFile').value = '';
+    $('newsMsg').textContent = err.message;
+  }
+});
+
+$('addNews').onclick = async () => {
+  const title = $('nTitle').value.trim();
+  if (!title) return toast('Judul wajib diisi');
+  const id = 'N' + Date.now();
+  const item = { id, title, text: $('nText').value.trim(), createdAt: Date.now() };
+  if (newImg) item.image = newImg;
+  try {
+    await set(ref(db, 'merchant/news/' + id), item);
+    $('nTitle').value = '';
+    $('nText').value = '';
+    $('nFile').value = '';
+    $('nPreview').hidden = true;
+    newImg = null;
+    toast('Berita ditambahkan');
+  } catch (e) { toast('Gagal: ' + (e.code || e.message)); }
+};
+
+function renderNewsList(map) {
+  const items = Object.values(map || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  $('newsList').innerHTML = items.length
+    ? items.map(n => `
+      <div class="card">
+        <div class="top">
+          <div style="min-width:0">
+            <div class="name">${esc(n.title)}</div>
+            <div class="muted">${fmtDate(n.createdAt)}</div>
+            ${n.text ? `<div class="muted">${esc(n.text)}</div>` : ''}
+          </div>
+          ${n.image ? `<img src="${esc(n.image)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px" />` : ''}
+        </div>
+        <div class="acts"><button class="no" data-delnews="${esc(n.id)}">Hapus berita</button></div>
+      </div>`).join('')
+    : '<div class="empty">Belum ada berita.</div>';
+}
+
+$('newsList').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-delnews]'); if (!b) return;
+  if (!confirm('Hapus berita ini?')) return;
+  try {
+    await set(ref(db, 'merchant/news/' + b.dataset.delnews), null);
+    toast('Berita dihapus');
+  } catch (err) { toast('Gagal: ' + (err.code || err.message)); }
+});
+
 $('addAdmin').onclick = async () => {
   const uid = $('newUid').value.trim();
   if (!uid) return toast('Isi UID dulu');
@@ -801,6 +876,7 @@ function startListeners() {
     onValue(ref(db, 'merchant/transactions'), s => { state.tx = s.val() || {}; renderAll(); }, e => toast('Gagal memuat transaksi: ' + e.message)),
     onValue(ref(db, 'merchant/withdrawals'), s => { state.wd = s.val() || {}; renderAll(); }, e => toast('Gagal memuat penarikan: ' + e.message)),
     onValue(ref(db, 'merchant/info'), s => { state.info = s.val() || {}; fillInfo(); }),
+    onValue(ref(db, 'merchant/news'), s => { renderNewsList(s.val()); }, () => {}),
     onValue(ref(db, 'merchant/announcementImage'), s => {
       if (annImg !== undefined) return; // jangan timpa gambar yang sedang dipilih admin
       const v = s.val();
