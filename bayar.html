@@ -2,72 +2,106 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Bayar - NEV Merchant</title>
 <meta name="theme-color" content="#01270d">
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{color-scheme:dark;--ink:#01270d;--surface:#12351d;--surface-2:#0b141c;--line:rgba(230,201,138,.14);--text:#f2ece0;--muted:#98a6b3;--sand:#e6c98a;--rust:#f08a7a;--ok:#7fce9f}
-body{background:var(--ink);color:var(--text);font:400 15px/1.55 Urbanist,sans-serif;padding:28px 18px 60px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  color-scheme:dark;
+  --ink:#01270d;
+  --card:#0b2c16;
+  --field:#021f0b;
+  --edge:rgba(255,226,154,.22);
+  --line:rgba(255,226,154,.14);
+  --text:#fff;
+  --muted:rgba(255,255,255,.72);
+  --sand:#ffe29a;
+  --ok:#8ee6ae;
+  --rust:#ff9d8c;
+  --gold:linear-gradient(135deg,#fff0b8 0%,#e6c98a 45%,#d7a93f 100%);
+}
+html,body{min-height:100%;background:var(--ink);color:var(--text);font:500 15px/1.55 Urbanist,sans-serif}
+body{padding:22px 16px 60px;background:radial-gradient(ellipse at 90% -5%,rgba(230,201,138,.16),transparent 55%),var(--ink)}
 main{max-width:520px;margin:0 auto}
 [hidden]{display:none!important}
-h1{font-family:Urbanist,sans-serif;font-weight:800;font-size:2rem;line-height:1.15;margin-bottom:6px}
-h2{font-family:Urbanist,sans-serif;font-weight:800;font-size:1.1rem;margin:24px 0 8px}
-.sub{color:var(--muted);font-size:.92rem;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
-.hint{color:var(--muted);font-size:.84rem;margin:0 0 10px}
-.hint a{color:var(--sand)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
-label{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}
-input,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+
+/* Judul */
+.eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sand);opacity:.7}
+h1{font-size:1.9rem;font-weight:800;line-height:1.1;margin-top:4px;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin-top:6px;margin-bottom:16px}
+
+/* Kartu dan langkah */
+.card{background:var(--card);border:1px solid var(--edge);border-radius:22px;padding:18px;margin-bottom:12px}
+.step{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.num{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--gold);color:var(--ink);font-weight:800}
+.step h2{font-size:1.05rem;font-weight:800;line-height:1.2}
+.step p{color:var(--muted);font-size:.9rem}
+.hint{color:var(--muted);font-size:.86rem;margin-top:4px}
+.hint a{color:var(--sand);font-weight:700}
+
+/* Tombol ke beranda untuk QRIS */
+.link-btn{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:12px;border-radius:14px;border:1px solid var(--edge);color:var(--sand);text-decoration:none;font-weight:700}
+
+/* Form */
+label{display:block;font-size:.86rem;font-weight:700;margin:14px 0 6px;color:var(--sand)}
+label:first-of-type{margin-top:0}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 input:focus,textarea:focus{outline:0;border-color:var(--sand)}
-textarea{min-height:70px;resize:vertical}
+textarea{min-height:72px;resize:vertical}
+
+/* Nominal cepat */
 .nominal{display:flex;gap:8px;margin-top:10px}
-.nominal button{flex:1;min-height:38px;border:0;border-radius:10px;background:var(--surface-2);color:var(--muted);font:600 .84rem Urbanist,sans-serif;cursor:pointer}
-.nominal button:active{color:var(--sand)}
-.upload{display:block;border:2px dashed var(--sand);border-radius:14px;background:var(--surface-2);padding:18px;text-align:center;color:var(--muted);cursor:pointer;margin-top:6px}
+.nominal button{flex:1;min-height:40px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--muted);font:700 .86rem Urbanist,sans-serif;cursor:pointer}
+.nominal button:active{color:var(--sand);border-color:var(--sand)}
+
+/* Unggah bukti */
+.upload{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed rgba(255,226,154,.45);border-radius:18px;background:var(--field);padding:20px 16px;text-align:center;color:var(--muted);cursor:pointer}
 .upload input{display:none}
-.preview{display:none;width:100%;max-height:320px;object-fit:contain;margin-top:12px;border-radius:12px}
+.upload b{color:var(--sand);font-size:.98rem}
+.preview{display:none;width:100%;max-height:340px;object-fit:contain;margin-top:12px;border-radius:14px;background:rgba(0,0,0,.25)}
 .preview.on{display:block}
-.btn{display:block;width:100%;min-height:50px;margin-top:18px;border:0;border-radius:12px;background:var(--sand);color:var(--ink);font:700 .95rem Urbanist,sans-serif;cursor:pointer}
+
+/* Kirim */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:16px;border:0;border-radius:16px;background:var(--gold);color:var(--ink);font:800 1rem Urbanist,sans-serif;cursor:pointer;box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.5;cursor:wait}
-#msg{color:var(--sand);font-size:.88rem;text-align:center;margin-top:10px;min-height:1.2em}
+#msg{color:var(--sand);font-size:.9rem;text-align:center;margin-top:10px;min-height:1.2em}
 #msg.err{color:var(--rust)}
-.done{border:2px solid var(--ok);border-radius:14px;padding:14px 16px;margin-top:14px;background:var(--surface)}
+
+.done{border:1px solid var(--ok);border-radius:18px;padding:14px 16px;margin-bottom:12px;background:rgba(142,230,174,.08);color:var(--text)}
+
+/* Tips */
 .tips{padding-left:18px;color:var(--muted);font-size:.9rem}
 .tips li{margin:6px 0}
-.help{display:flex;align-items:center;gap:14px;padding:14px 16px;color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-top:12px}
-.help i{flex:0 0 44px;height:44px;border-radius:50%;background:#1faf57;display:grid;place-items:center}
-.help svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.help span{font-weight:700;line-height:1.35}
-.help small{display:block;font-weight:400;color:var(--muted)}
-/* Tema kaca hijau-emas, sama dengan beranda */
-:root{--ink:#01270d;--surface:#12351d;--surface-2:#021f0b;--line:rgba(255,226,154,.26);--edge:rgba(255,226,154,.34);--text:#fff;--muted:rgba(255,255,255,.76);--sand:#ffe29a;--wait:#ffe29a;--ok:#8ee6ae;--rust:#ff9d8c;--glass:linear-gradient(140deg,rgba(255,255,255,.09),rgba(255,255,255,.04));--gold:linear-gradient(135deg,#fff0b8,#d7a93f)}
-body{font-weight:500}
-h1{background:linear-gradient(90deg,#fff6d2,#e9bd52);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card,.help,.channel-card,.help-row a,.plan:not(.vvip):not(.supreme){background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,18,5,.3)}
-.card.hero{background:linear-gradient(150deg,rgba(255,226,154,.2),rgba(255,255,255,.04) 70%)}
-#account,.modal-box,dialog{border-color:var(--edge)}
-input,textarea,select{border-radius:14px}
-button,.btn,.chip.on{background:var(--gold);color:var(--ink)}
-button,.btn,.chip,.acts button,.nominal button{border-radius:14px}
-.help i{background:var(--gold)}
-.help svg{stroke:var(--ink)}
-#bootAnim path[stroke]{stroke:var(--sand)}
+
+/* Bantuan */
+.help{display:flex;align-items:center;gap:14px;padding:14px 16px;color:var(--text);text-decoration:none;border:1px solid var(--edge);border-radius:20px;background:var(--card);margin-top:12px}
+.help i{flex:0 0 44px;height:44px;border-radius:14px;background:var(--gold);display:grid;place-items:center}
+.help svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.help span{flex:1;font-weight:700;line-height:1.35}
+.help small{display:block;font-weight:500;color:var(--muted)}
+.help::after{content:'›';font-size:1.5rem;color:var(--muted)}
 </style>
 </head>
 <body>
 <main>
+  <div class="eyebrow">Pembayaran</div>
   <h1>Bayar</h1>
-  <p class="sub">Isi data, transfer lewat QRIS, lalu unggah bukti transfer.</p>
+  <p class="sub">Bayar lewat QRIS, lalu kirim bukti transfer di sini.</p>
 
-  <p class="hint">Masuk dulu di <a href="profil.html">Profil</a> supaya pembayaran masuk ke saldo akunmu.</p>
-  <h2>1. Bayar dengan QRIS</h2>
-  <p class="hint">Scan QRIS yang ada di <a href="beranda.html">Beranda</a>, bayar sesuai nominal, lalu simpan bukti transfernya.</p>
-
-  <h2>2. Isi data pembayaran</h2>
-  <p class="hint">Isi nama sesuai rekening pengirim dan nominal yang sama persis.</p>
   <section class="card">
+    <div class="step"><span class="num">1</span><h2>Bayar dengan QRIS</h2></div>
+    <p>Scan QRIS di Beranda, bayar sesuai nominal, lalu simpan bukti transfernya.</p>
+    <a class="link-btn" href="beranda.html">Buka QRIS di Beranda</a>
+    <p class="hint">Belum masuk? Masuk dulu lewat <a href="profil.html">Profil</a> agar pembayaran masuk ke saldo akunmu.</p>
+  </section>
+
+  <section class="card">
+    <div class="step"><span class="num">2</span><h2>Isi data pembayaran</h2></div>
+
     <label for="pName">Nama pengirim</label>
     <input id="pName" maxlength="60" placeholder="Nama sesuai rekening" />
 
@@ -81,11 +115,13 @@ button,.btn,.chip,.acts button,.nominal button{border-radius:14px}
 
     <label for="pNote">Catatan (opsional)</label>
     <textarea id="pNote" maxlength="200" placeholder="Misal: pembayaran pesanan xxx"></textarea>
+  </section>
 
-    <h2 style="margin-top:20px">3. Unggah bukti dan kirim</h2>
-    <p class="hint">Pilih tangkapan layar bukti transfer.</p>
+  <section class="card">
+    <div class="step"><span class="num">3</span><h2>Unggah bukti dan kirim</h2></div>
     <label class="upload" for="pFile">
-      <span id="uploadText">Ketuk untuk pilih gambar bukti transfer</span>
+      <b id="uploadText">Ketuk untuk pilih bukti transfer</b>
+      <span>Tangkapan layar yang jelas, berisi tanggal, jumlah, dan status.</span>
       <input id="pFile" type="file" accept="image/*" />
     </label>
     <img class="preview" id="pPreview" alt="Pratinjau bukti" />
@@ -95,16 +131,17 @@ button,.btn,.chip,.acts button,.nominal button{border-radius:14px}
   </section>
 
   <div class="done" id="pDone" hidden></div>
+  <p class="hint" style="margin:0 4px 14px">Setelah terkirim, status awalnya Menunggu. Pantau di menu Riwayat.</p>
 
-  <p class="hint" style="margin-top:14px">Setelah terkirim, status awalnya Menunggu. Cek di menu Riwayat.</p>
-  <h2>Sebelum mengirim</h2>
   <section class="card">
+    <h2 style="font-size:1rem;font-weight:800;margin-bottom:8px">Sebelum mengirim</h2>
     <ul class="tips">
       <li>Nominal di formulir harus sama dengan yang ditransfer.</li>
       <li>Pastikan tanggal, jumlah, dan status pada bukti terbaca jelas.</li>
       <li>Jangan kirim transaksi yang sama dua kali.</li>
     </ul>
   </section>
+
   <a class="help" href="https://wa.me/628993360673" target="_blank" rel="noopener">
     <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2.5-1.2-1 1c-1.3-.6-2.2-1.5-2.8-2.8l1-1L10 7z"/></svg></i>
     <span>Butuh bantuan?<small>Chat admin lewat WhatsApp</small></span>
@@ -169,7 +206,7 @@ $('pFile').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   proof = null;
   $('pPreview').classList.remove('on');
-  if (!f) { $('uploadText').textContent = 'Ketuk untuk pilih gambar bukti transfer'; return; }
+  if (!f) { $('uploadText').textContent = 'Ketuk untuk pilih bukti transfer'; return; }
   $('uploadText').textContent = 'Memproses gambar...';
   try {
     proof = await compressImage(f);
@@ -178,7 +215,7 @@ $('pFile').addEventListener('change', async (e) => {
     $('uploadText').textContent = 'Gambar siap. Ketuk untuk ganti.';
     say('');
   } catch (err) {
-    $('uploadText').textContent = 'Ketuk untuk pilih gambar bukti transfer';
+    $('uploadText').textContent = 'Ketuk untuk pilih bukti transfer';
     e.target.value = '';
     say('Gambar tidak bisa dipakai: ' + err.message, true);
   }
@@ -209,7 +246,7 @@ $('pSubmit').addEventListener('click', async () => {
     $('pDone').hidden = false;
     $('pName').value = ''; $('pAmount').value = ''; $('pNote').value = '';
     $('pFile').value = ''; $('pPreview').classList.remove('on');
-    $('uploadText').textContent = 'Ketuk untuk pilih gambar bukti transfer';
+    $('uploadText').textContent = 'Ketuk untuk pilih bukti transfer';
     proof = null;
   } catch (err) {
     say('Gagal mengirim: ' + (err.code || err.message), true);
