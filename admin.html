@@ -209,6 +209,18 @@ details.user[open] summary{border-bottom:1px solid var(--line)}
         <p id="infoMsg" class="muted" style="margin-top:8px"></p>
       </div>
 
+      <h2 style="margin-top:24px">Pengumuman</h2>
+      <div class="card">
+        <label for="sAnn">Teks pengumuman</label>
+        <textarea id="sAnn" maxlength="500" placeholder="Contoh: Libur tahun baru, pelayanan kembali normal besok."></textarea>
+        <label>Gambar pengumuman (opsional)</label>
+        <input id="sAnnFile" type="file" accept="image/*" />
+        <img id="sAnnPreview" class="thumb" alt="Gambar pengumuman" hidden />
+        <div class="acts"><button type="button" id="sAnnClear">Hapus gambar</button></div>
+        <button class="btn" id="saveAnn" type="button">Simpan pengumuman</button>
+        <p id="annMsg" class="muted" style="margin-top:8px"></p>
+      </div>
+
       <h2 style="margin-top:24px">Admin</h2>
       <div class="card">
         <p class="muted" style="margin-bottom:6px">Admin yang terdaftar:</p>
@@ -415,6 +427,7 @@ function fillInfo() {
   $('sQris').value = i.qrisUrl || '';
   $('sOpen').value = i.open === false ? 'closed' : 'open';
   $('sReason').value = i.closedReason || '';
+  $('sAnn').value = i.announcement || '';
   $('infoMsg').textContent = i.updatedAt ? 'Terakhir disimpan: ' + fmtDate(i.updatedAt) : '';
 }
 
@@ -689,8 +702,71 @@ $('saveInfo').onclick = async () => {
     closedReason: $('sReason').value.trim()
   };
   if (!data.name) { $('infoMsg').textContent = 'Nama merchant wajib diisi.'; return; }
-  try { await set(ref(db, 'merchant/info'), data); $('infoMsg').textContent = 'Pengaturan tersimpan.'; }
+  // update (bukan set) agar pengumuman dan gambarnya tidak ikut terhapus saat pengaturan disimpan.
+  try { await update(ref(db, 'merchant/info'), data); $('infoMsg').textContent = 'Pengaturan tersimpan.'; }
   catch (e) { $('infoMsg').textContent = 'Gagal menyimpan: ' + (e.code || e.message); }
+};
+
+// Pengumuman: teks dan gambar. undefined = tidak diubah, null = gambar dihapus, string = gambar baru.
+let annImg = undefined;
+
+// Ubah gambar ke JPEG dengan lebar maksimal 1000px agar ukurannya kecil.
+function resizeImage(file, maxW = 1000, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const src = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxW / img.width);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(src);
+      const url = c.toDataURL('image/jpeg', quality);
+      url.length < 1900000 ? resolve(url) : reject(new Error('Gambar terlalu besar, pilih gambar lain.'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(src); reject(new Error('File tidak bisa dibaca sebagai gambar.')); };
+    img.src = src;
+  });
+}
+
+$('sAnnFile').addEventListener('change', async () => {
+  const f = $('sAnnFile').files[0];
+  if (!f) return;
+  $('annMsg').textContent = 'Memproses gambar...';
+  try {
+    annImg = await resizeImage(f);
+    $('sAnnPreview').src = annImg;
+    $('sAnnPreview').hidden = false;
+    $('annMsg').textContent = 'Gambar siap disimpan.';
+  } catch (err) {
+    annImg = undefined;
+    $('sAnnFile').value = '';
+    $('annMsg').textContent = err.message;
+  }
+});
+
+$('sAnnClear').onclick = () => {
+  annImg = null;
+  $('sAnnFile').value = '';
+  $('sAnnPreview').removeAttribute('src');
+  $('sAnnPreview').hidden = true;
+  $('annMsg').textContent = 'Gambar akan dihapus saat disimpan.';
+};
+
+$('saveAnn').onclick = async () => {
+  const updates = {
+    'merchant/info/announcement': $('sAnn').value.trim(),
+    'merchant/info/announcementUpdatedAt': Date.now()
+  };
+  if (annImg !== undefined) updates['merchant/announcementImage'] = annImg;
+  try {
+    await update(ref(db), updates);
+    annImg = undefined;
+    $('sAnnFile').value = '';
+    $('annMsg').textContent = 'Pengumuman tersimpan.';
+    toast('Pengumuman tersimpan');
+  } catch (e) { $('annMsg').textContent = 'Gagal menyimpan: ' + (e.code || e.message); }
 };
 
 $('addAdmin').onclick = async () => {
@@ -725,6 +801,12 @@ function startListeners() {
     onValue(ref(db, 'merchant/transactions'), s => { state.tx = s.val() || {}; renderAll(); }, e => toast('Gagal memuat transaksi: ' + e.message)),
     onValue(ref(db, 'merchant/withdrawals'), s => { state.wd = s.val() || {}; renderAll(); }, e => toast('Gagal memuat penarikan: ' + e.message)),
     onValue(ref(db, 'merchant/info'), s => { state.info = s.val() || {}; fillInfo(); }),
+    onValue(ref(db, 'merchant/announcementImage'), s => {
+      if (annImg !== undefined) return; // jangan timpa gambar yang sedang dipilih admin
+      const v = s.val();
+      $('sAnnPreview').src = v || '';
+      $('sAnnPreview').hidden = !v;
+    }),
     onValue(ref(db, 'admins'), s => { state.admins = s.val() || {}; renderAdmins(); }),
     onValue(ref(db, 'users'), s => { state.users = s.val() || {}; renderSummary(); renderUsers(); renderWd(); }, () => {}),
     onValue(ref(db, 'merchant/subscriptions'), s => { state.subs = s.val() || {}; renderSubs(); renderUsers(); renderWd(); }, () => {})
