@@ -90,6 +90,15 @@ svg.ic{width:22px;height:22px;fill:currentColor}
 .help svg{stroke:var(--ink)}
 .modal{background:rgba(0,20,6,.6)}
 .modal-box{background:rgba(1,57,20,.94)}
+/* Berita: 3 kartu kecil sekaligus di atas QRIS */
+.news{margin-bottom:14px}
+.news-head{font-size:1.05rem;font-weight:700;margin:0 4px 8px;background:linear-gradient(90deg,#fff6d2,#e9bd52);-webkit-background-clip:text;background-clip:text;color:transparent}
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.news-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:16px;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.news-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:rgba(0,0,0,.25)}
+.news-body{display:flex;flex-direction:column;gap:3px;padding:8px 9px 10px;min-width:0}
+.news-title{font-size:.8rem;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news-text{font-size:.7rem;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 <script>window.NEV_LOADING = {
@@ -1019,6 +1028,11 @@ svg.ic{width:22px;height:22px;fill:currentColor}
     <a href="profil.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg>Profil</a>
   </div>
 
+  <section class="news" id="newsSec" hidden>
+    <div class="news-head">Berita terbaru</div>
+    <div class="news-grid" id="newsGrid"></div>
+  </section>
+
   <section class="card qr" id="qrCard">
     <div class="label">Scan QRIS untuk membayar</div>
     <div class="qr-gate" id="qrGate">
@@ -1191,6 +1205,36 @@ $('qrWarnCancel').addEventListener('click', closeWarning);
 $('qrWarnOk').addEventListener('click', () => { closeWarning(); loadQris(); });
 $('qrWarn').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeWarning(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWarning(); });
+
+// Berita: 3 terbaru dari merchant/news. Bagian ini disembunyikan jika belum ada berita.
+onValue(ref(db, 'merchant/news'), (snap) => {
+  const items = Object.values(snap.val() || {})
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+    .slice(0, 3);
+  $('newsGrid').replaceChildren(...items.map((n) => {
+    const card = document.createElement('div');
+    card.className = 'news-card';
+    if (n.image) {
+      const img = document.createElement('img');
+      img.className = 'news-img';
+      img.alt = '';
+      img.src = n.image;
+      card.appendChild(img);
+    }
+    const body = document.createElement('div');
+    body.className = 'news-body';
+    const title = document.createElement('div');
+    title.className = 'news-title';
+    title.textContent = n.title || '';
+    const text = document.createElement('div');
+    text.className = 'news-text';
+    text.textContent = n.text || '';
+    body.append(title, text);
+    card.appendChild(body);
+    return card;
+  }));
+  $('newsSec').hidden = items.length === 0;
+});
 
 onValue(ref(db, 'merchant/info'), (snap) => {
   const info = { ...DEFAULT_INFO, ...(snap.val() || {}) };
